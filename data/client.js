@@ -1,0 +1,374 @@
+// updated at 11/04/2023
+
+const clentsData = {
+    employee: [
+        {
+            "employeecode": "CODE",
+            "employeename": "NAME"
+        },
+        {
+            "employeecode": "001",
+            "employeename": "SJH"
+        },
+        {
+            "employeecode": "002",
+            "employeename": "JWC"
+        },
+        {
+            "employeecode": "003",
+            "employeename": "EYJ"
+        },
+        {
+            "employeecode": "004",
+            "employeename": "DHK"
+        },
+        {
+            "employeecode": "005",
+            "employeename": "WHJ"
+        },
+        {
+            "employeecode": "006",
+            "employeename": "YSS"
+        },
+    ],    
+    clients: [
+        {
+          "clientalias": "ALIAS",
+          "clientname": "NAME"
+        },
+        {
+          "clientalias": "3E",
+          "clientname": "3E TECH LLC"
+        },
+        {
+          "clientalias": "B&J",
+          "clientname": "B&J TECH AMERICA, INC"
+        },
+        {
+          "clientalias": "BCNC",
+          "clientname": "BCNC USA INC"
+        },
+        {
+          "clientalias": "BEAN",
+          "clientname": "Bean USA Corporation"
+        },
+        {
+          "clientalias": "CKP",
+          "clientname": "CKP_AUBURN"
+        },
+        {
+          "clientalias": "COMG",
+          "clientname": "COMGEN AMERICA INC."
+        },
+        {
+          "clientalias": "DAONS",
+          "clientname": "DAON SERVICE INC"
+        },
+        {
+          "clientalias": "DAONT",
+          "clientname": "Daon Tech, Inc (Old TIUC)"
+        },
+        {
+          "clientalias": "DAW",
+          "clientname": "DAWON CORP"
+        },
+        {
+          "clientalias": "DCS_AL",
+          "clientname": "DAECHANG SEAT CO.,LTD USA (AL)"
+        },
+        {
+          "clientalias": "DCS_IN",
+          "clientname": "DAECHANG SEAT CO.,LTD USA (IN)"
+        },
+        {
+          "clientalias": "DHS",
+          "clientname": "DH SOLUTION, INC."
+        },
+        {
+          "clientalias": "DONG-A",
+          "clientname": "DONG-A USA, INC."
+        },
+        {
+          "clientalias": "DONGHEE",
+          "clientname": "DONGHEE"
+        },
+        {
+          "clientalias": "DREAM",
+          "clientname": "Dream Hankook System Inc"
+        },
+        {
+          "clientalias": "DWA",
+          "clientname": "DAEWON AMERICA INC."
+        },
+        {
+          "clientalias": "DYA",
+          "clientname": "DUCKYANG AMERICA INC"
+        },
+        {
+          "clientalias": "ETK",
+          "clientname": "ETK INC"
+        },
+        {
+          "clientalias": "FGAT",
+          "clientname": "Fursys Georgia Alabama Trading LLC"
+        },
+        {
+          "clientalias": "FRACTAL",
+          "clientname": "FRACTAL COMMUNICATION INC"
+        },
+        {
+          "clientalias": "GH",
+          "clientname": "GH America Incorporation"
+        },
+        {
+          "clientalias": "GMS",
+          "clientname": "GLOBAL MOLD SERVICE INC."
+        },
+        {
+          "clientalias": "GPS",
+          "clientname": "GOOD PLUS SOLUTIONS INC"
+        },
+        {
+          "clientalias": "GWIN",
+          "clientname": "G-WIN TECH INC"
+        },
+        {
+          "clientalias": "HAMCO",
+          "clientname": "HAMCO AMERICA INC"
+        },
+        {
+          "clientalias": "HAMSF",
+          "clientname": "HAMCO SFO CORP"
+        },
+        {
+          "clientalias": "HANA",
+          "clientname": "HANA FACTORY AUTOMATION CORPORATION"
+        },
+        {
+          "clientalias": "IMAS",
+          "clientname": "I-MASTER CORP"
+        },
+        {
+          "clientalias": "INCAR",
+          "clientname": "IN CAREER LLC"
+        },
+        {
+          "clientalias": "IND",
+          "clientname": "Individual"
+        },
+        {
+          "clientalias": "INN",
+          "clientname": "INNOTIVE TECH, INC."
+        },
+        {
+          "clientalias": "ITTIM",
+          "clientname": "ITTIM PROPERTIES LLC"
+        },
+        {
+          "clientalias": "J&J",
+          "clientname": "J&J AMERICA INC"
+        },
+        {
+          "clientalias": "J&M",
+          "clientname": "J & M GLOBAL CORP"
+        },
+        {
+          "clientalias": "JBRO",
+          "clientname": "J-BROTHERS, INC."
+        },
+        {
+          "clientalias": "JKI",
+          "clientname": "JK Investment Holdings Co LTD"
+        },
+        {
+          "clientalias": "JUMP",
+          "clientname": "JUMP FOR JOY LLC"
+        },
+        {
+          "clientalias": "KC",
+          "clientname": "KC SOL-TECH INC"
+        },
+        {
+          "clientalias": "KMIN",
+          "clientname": "KMIN USA INC."
+        },
+        {
+          "clientalias": "KOPLA",
+          "clientname": "KOPLA AMERICA INC"
+        },
+        {
+          "clientalias": "KORENS",
+          "clientname": "KORENS USA INC."
+        },
+        {
+          "clientalias": "MJSYSTEM",
+          "clientname": "MJ SYSTEM, LLC."
+        },
+        {
+          "clientalias": "MJTech",
+          "clientname": "MJ Tech Inc"
+        },
+        {
+          "clientalias": "MOBIS_AL",
+          "clientname": "MOBIS US Alabama, LLC"
+        },
+        {
+          "clientalias": "MOBIS_MNAe",
+          "clientname": "Hyundai Mobis Co., Ltd. For MNAe"
+        },
+        {
+          "clientalias": "NIFCO",
+          "clientname": "NIFCO KOREA USA, Inc."
+        },
+        {
+          "clientalias": "Nova",
+          "clientname": "Nova Strategic Holdings (GA), LLC"
+        },
+        {
+          "clientalias": "NVH",
+          "clientname": "NVH USA INC"
+        },
+        {
+          "clientalias": "Oblato",
+          "clientname": "Oblato, Inc."
+        },
+        {
+          "clientalias": "ONE/S",
+          "clientname": "ONE SOLUTIONS, LLC"
+        },
+        {
+          "clientalias": "PAILANT_C",
+          "clientname": "PAILANT CO., LTD. CORPORATION"
+        },
+        {
+          "clientalias": "PAILANT_U",
+          "clientname": "PAILANT USA INC"
+        },
+        {
+          "clientalias": "PLAMASTIC",
+          "clientname": "PLAMASTIC, LLC"
+        },
+        {
+          "clientalias": "PMG",
+          "clientname": "PM Groupwide USA, Inc."
+        },
+        {
+          "clientalias": "PRIMEPICK",
+          "clientname": "PRIMEPICK INC"
+        },
+        {
+          "clientalias": "PYUNGHWA",
+          "clientname": "PYUNGHWA AMERICA INC."
+        },
+        {
+          "clientalias": "Quinostar",
+          "clientname": "Quinostar USA, Inc"
+        },
+        {
+          "clientalias": "RAON",
+          "clientname": "RAON. INC"
+        },
+        {
+          "clientalias": "ROTEM",
+          "clientname": "HYUNDAI ROTEM CO"
+        },
+        {
+          "clientalias": "RT-TECH",
+          "clientname": "RT-TECH INC."
+        },
+        {
+          "clientalias": "SAMKEE",
+          "clientname": "SAMKEE AMERICA INC"
+        },
+        {
+          "clientalias": "SAMWON",
+          "clientname": "SAMWON AMERICA LLC"
+        },
+        {
+          "clientalias": "SANGWOO",
+          "clientname": "SANGWOO PRECISION USA INC."
+        },
+        {
+          "clientalias": "SCA",
+          "clientname": "SCA INC"
+        },
+        {
+          "clientalias": "SEOHAN_AM",
+          "clientname": "SEOHAN AMERICA CORPORATION"
+        },
+        {
+          "clientalias": "SEOHAN_AU",
+          "clientname": "SEOHAN AUTO USA CORPORATION"
+        },
+        {
+          "clientalias": "SEOHAN_GA",
+          "clientname": "SEOHAN AUTO GEORGIA Corporation"
+        },
+        {
+          "clientalias": "SEOHAN_NT",
+          "clientname": "SEOHAN NTN DRIVESHAFT CORPORATION"
+        },
+        {
+          "clientalias": "SJA",
+          "clientname": "SJA INC"
+        },
+        {
+          "clientalias": "SK",
+          "clientname": "SK Michigan Inc"
+        },
+        {
+          "clientalias": "SNJ",
+          "clientname": "SNJ AMERICA CORPORATION"
+        },
+        {
+          "clientalias": "SUWON",
+          "clientname": "SUWON BBQ INC."
+        },
+        {
+          "clientalias": "SW_AL",
+          "clientname": "SUNGWON ALABAMA CORPORATION"
+        },
+        {
+          "clientalias": "SW_GA",
+          "clientname": "SUNGWON GEORGIA CORP."
+        },
+        {
+          "clientalias": "SYM",
+          "clientname": "SHIN YOUNG MACHINERY AMERICA CORP"
+        },
+        {
+          "clientalias": "TELSTAR",
+          "clientname": "TELSTAR HOMMEL USA CORP"
+        },
+        {
+          "clientalias": "TGL",
+          "clientname": "TGL USA Inc"
+        },
+        {
+          "clientalias": "THNKRY",
+          "clientname": "THNKRY INC"
+        },
+        {
+          "clientalias": "TSA",
+          "clientname": "TSA LLC"
+        },
+        {
+          "clientalias": "WIA",
+          "clientname": "HYUNDAI WIA"
+        },
+        {
+          "clientalias": "WIN",
+          "clientname": "WINNER K GOLF INC"
+        },
+        {
+          "clientalias": "Woobo",
+          "clientname": "Woobo Tech America Corp"
+        },
+        {
+          "clientalias": "YBM",
+          "clientname": "YBM TECH, INC."
+        },
+    ],
+};
+
+module.exports = clentsData;
