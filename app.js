@@ -1,24 +1,41 @@
 require('dotenv').config();
 
 const createError = require('http-errors');
-const express = require('express');
 const path = require('path');
 const cookieParser = require('cookie-parser');
 const logger = require('morgan');
-const helmet = require('helmet');
+const helmet = require('helmet'); // Basic protection module
+const bodyParser = require('body-parser');
 
+const express = require('express');
+const passport = require('passport') // Passport
+const LocalStrategy = require('passport-local').Strategy
+
+// Controllers
+const {isAuthenticated, configureSession} = require('./controllers/middlewares'); // Adjust the path as needed
+
+// Bcrypt
+const bcrypt = require('bcrypt')
+
+// APP
+const app = express();
+
+// Routing
 const indexRouter = require('./routes/index');
 const usersRouter = require('./routes/users');
 
-const mongoose = require('mongoose');
-const bodyParser = require('body-parser');
+// view engine setup
+app.set('views', path.join(__dirname, 'views'));
+app.set('view engine', 'ejs');
 
-const app = express();
+app.use(logger('dev'));
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
+app.use(express.static(path.join(__dirname, 'public')));
 
 // helmet
-
 app.use(helmet());
-// Example of configuring Content Security Policy to allow inline scripts
 app.use(
   helmet.contentSecurityPolicy({
     directives: {
@@ -28,7 +45,9 @@ app.use(
   })
 );
 
-// Connect to MongoDB
+//MongoDB
+const mongoose = require('mongoose');
+
 const MongodbURI = process.env.MONGODB_URI
 mongoose.connect(MongodbURI);
 const db = mongoose.connection;
@@ -44,20 +63,92 @@ db.on('error', (err) => {
   process.exit(1); // Exit the application if unable to connect to MongoDB
 });
 
-// Middleware
-app.use(express.json());
+// session
+app.use(configureSession());
 
-// view engine setup
-app.set('views', path.join(__dirname, 'views'));
-app.set('view engine', 'ejs');
+// Passport Local Strategy
+app.use(passport.initialize())
+app.use(passport.session())
 
-app.use(logger('dev'));
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
-app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
+// Users
+const saltRounds = 10;
+const users = [{
+  id: 1,
+  username: 'user',
+  // Assume user1Password is the user's actual password
+  password: process.env.PASSWORD
+}];
 
-app.use('/', indexRouter);
+// Generate a salt and hash password for each user
+users.forEach(user => {
+  bcrypt.genSalt(saltRounds, (err, salt) => {
+    if (err) {
+      console.error('Error generating salt:', err);
+    } else {
+      bcrypt.hash(user.password, salt, (err, hash) => {
+        if (err) {
+          console.error('Error hashing password:', err);
+        } else {
+          // Update the user object with the hashed password
+          user.passwordHash = hash;
+        }
+      });
+    }
+  });
+});
+
+// Passport local strategy setup
+passport.use(new LocalStrategy((username, password, done) => {
+  const user = users.find(u => u.username === username);
+
+  if (!user) {
+    return done(null, false, { message: 'Incorrect username.' });
+  }
+
+  bcrypt.compare(password, user.passwordHash, (err, isValid) => {
+    if (err) {
+      return done(err);
+    }
+
+    if (!isValid) {
+      return done(null, false, { message: 'Incorrect password.' });
+    }
+
+    return done(null, user);
+  });
+}));
+
+// Serialize user to store in session
+passport.serializeUser((user, done) => {
+  done(null, user.id);
+});
+
+// Deserialize user from session
+passport.deserializeUser((id, done) => {
+  const user = users.find(u => u.id === id);
+  done(null, user);
+});
+
+app.get('/', async function(req, res, next) {
+  try {
+    res.render('entry');
+  } catch (error) {
+    // Handle any errors here
+    next(error);
+  }
+});
+
+app.post('/', function(req, res, next) {
+  next(); // Continue to passport.authenticate
+}, passport.authenticate('local', {
+  successRedirect: '/index',
+  failureRedirect: '/',
+}), function(req, res) {
+  console.log("Authentication successful.");
+  // Additional logic if needed
+});
+
+app.use('/index', isAuthenticated, indexRouter);
 app.use('/users', usersRouter);
 
 // catch 404 and forward to error handler

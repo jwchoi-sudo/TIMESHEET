@@ -4,6 +4,9 @@ router.use(express.json());
 
 // Modules
 const moment = require('moment-timezone');
+const flash = require('express-flash');
+
+router.use(flash());
 
 // MongoDB Implementation
 const mongoose = require('mongoose');
@@ -16,9 +19,11 @@ const ChangeLog = require('../model/changeLog');
 
 // Controllers
 const changelog = require('../controllers/changelog'); // Adjust the path as needed
+const {isAuthenticated} = require('../controllers/middlewares'); // Adjust the path as needed
+
 
 /* GET home page. */
-router.get('/', async function(req, res, next) {
+router.get('/', isAuthenticated, async function(req, res, next) {
   try {
     const timesheets = await Timesheet.find(); // Wait for the find operation to complete
     
@@ -35,18 +40,20 @@ router.get('/', async function(req, res, next) {
 });
 
 // Define a route to handle the POST request to save timesheet data
-router.post('/', async (req, res) => {
+router.post('/', async (req, res, next) => {
   try {
      const timesheetData = req.body;
      const timesheet = new Timesheet(timesheetData);
      await timesheet.save();
-     console.log('Timesheet data saved to MongoDB.');
-     res.redirect('/');
+     console.log('Timesheet data saved to DB.');
+     const successMessage = 'Timesheet data saved to DB';
+     req.flash('success', successMessage);
+     res.redirect('/index');
   } catch (error) {
      console.error('Error saving data:', error.message);
-     const message = error.message 
-     res.render('error', {error, message});
-     next(error);
+     const errorMessage = error.message;
+     req.flash('error', errorMessage);
+     res.redirect('/index');
   }
 });
 

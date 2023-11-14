@@ -62,7 +62,7 @@ async function updateDocumentAndLogChanges(req, res, next) {
       documentId: documentId,
       changes: changes,
     });
-    res.redirect(`/edit/${documentId}`);
+    res.redirect(`/index/edit/${documentId}`);
     
   } catch (error) {
     console.error('Error updating document and logging changes:', error);

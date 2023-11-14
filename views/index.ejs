@@ -15,10 +15,38 @@
     th, td {
       white-space: nowrap; /* Prevent text wrapping in cells */
     }
+   
+    /* Success Flash Message */
+    .alert-success {
+      background-color: #48c774;
+      color: #fff;
+      font-size: 13px; /* Adjust font size */
+      padding: 1rem; /* Set padding to zero */
+    }
+
+    /* Error Flash Message */
+    .alert-error {
+      background-color: #ff3860;
+      color: #fff;
+      font-size: 13px; /* Adjust font size */
+      padding: 1rem; /* Set padding to zero */
+    }
   </style>
 </head>
 <body>
   <section class="section">
+    <% if (messages.success) { %>
+      <div class="notification is-success alert-success">
+        <%= messages.success %>
+      </div>
+    <% } %>
+  
+    <% if (messages.error) { %>
+      <div class="notification is-danger alert-error">
+        <%= messages.error %>
+      </div>
+    <% } %>  
+    <!-- Add more sections for other types of flash messages as needed -->
     <div class="container is-fluid">
       <div class="columns">
         <div class="column">
@@ -70,7 +98,7 @@
             <tr>
               <td>
                 <div class="buttons">
-                  <a href="/edit/<%=entry._id%>" class="button is-info is-light is-small"> EDIT
+                  <a href="/index/edit/<%=entry._id%>" class="button is-info is-light is-small"> EDIT
                   </a>
                 </div>                  
               </td>
@@ -98,7 +126,7 @@
     <div class="modal-background"></div>
     <div class="modal-content">
       <div class="box">
-        <form action="/" method="post">
+        <form action="/index" method="post">
           <table class="table is-fullwidth is-striped is-hoverable">
             <thead>
               <tr>
