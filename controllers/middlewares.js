@@ -15,11 +15,10 @@ function configureSession() {
     resave: false,
     saveUninitialized: false,
     cookie: {
-      maxAge: 30 * 60 * 1000, // Set the session timeout to 30 seconds
+      maxAge: 300 * 60 * 1000, // Set the session timeout to 300 seconds
     },
   });
 }
-
 
 module.exports = {
   isAuthenticated,

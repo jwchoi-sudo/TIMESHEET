@@ -85,6 +85,10 @@ const clentsData = {
           "clientname": "DAECHANG SEAT CO.,LTD USA (AL)"
         },
         {
+          "clientalias": "DCS_GA",
+          "clientname": "DAECHANG SEAT CO.,LTD USA (GA)"
+        },
+        {
           "clientalias": "DCS_IN",
           "clientname": "DAECHANG SEAT CO.,LTD USA (IN)"
         },

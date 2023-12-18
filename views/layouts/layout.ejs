@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CKP Auburn Portal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.2/css/bulma.min.css">
+  <% if (typeof markdown !== 'undefined' && markdown) { %>
+    <link rel="stylesheet" href="/stylesheets/md.css">
+  <% } else { %>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+  <% } %>
+</head>
+<body>
+    <%- body %>
+    <script src="/javascripts/app.js"></script>
+</body>
+</html>

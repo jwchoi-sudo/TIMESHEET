@@ -1,8 +1,54 @@
+
 body {
   padding: 50px;
   font: 14px "Lucida Grande", Helvetica, Arial, sans-serif;
 }
 
+.container {
+  max-width: 600px;
+  margin: 100 auto;
+}
+
 a {
   color: #00B7FF;
+}
+
+.table-container {
+  width: auto;
+  max-width: none;
+  max-height: 700px; /* Set a maximum height for the table container */
+  overflow-x: auto; /* Enable horizontal scrolling */
+  overflow-y: auto; /* Enable vertical scrolling */
+}
+
+th, td {
+  white-space: nowrap; /* Prevent text wrapping in cells */
+}
+
+/* Success Flash Message */
+.alert-success {
+  background-color: #48c774;
+  color: #fff;
+  font-size: 13px; /* Adjust font size */
+  padding: 1rem; /* Set padding to zero */
+}
+
+/* Error Flash Message */
+.alert-error {
+  background-color: #ff3860;
+  color: #fff;
+  font-size: 13px; /* Adjust font size */
+  padding: 1rem; /* Set padding to zero */
+}
+
+.custom-navbar {
+  transition: transform 0.3s;
+}
+
+.navbar-scroll-up {
+  transform: translateY(0);
+}
+
+.navbar-scroll-down {
+  transform: translateY(-100%);
 }

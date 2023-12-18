@@ -5,7 +5,7 @@ const path = require('path');
 const cookieParser = require('cookie-parser');
 const logger = require('morgan');
 const helmet = require('helmet'); // Basic protection module
-const bodyParser = require('body-parser');
+const expressLayouts = require('express-ejs-layouts');
 
 const express = require('express');
 const passport = require('passport') // Passport
@@ -20,13 +20,17 @@ const bcrypt = require('bcrypt')
 // APP
 const app = express();
 
+// Use express-ejs-layouts middleware
+app.use(expressLayouts);
+
 // Routing
 const indexRouter = require('./routes/index');
-const usersRouter = require('./routes/users');
+const markdownRouter = require('./routes/auditguide');
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
+app.set('layout', 'layouts/layout'); // Specify the default layout file (layouts/layout.ejs)
 
 app.use(logger('dev'));
 app.use(express.json());
@@ -131,7 +135,8 @@ passport.deserializeUser((id, done) => {
 
 app.get('/', async function(req, res, next) {
   try {
-    res.render('entry');
+    const markdown = false;
+    res.render('entry', {markdown});
   } catch (error) {
     // Handle any errors here
     next(error);
@@ -149,7 +154,18 @@ app.post('/', function(req, res, next) {
 });
 
 app.use('/index', isAuthenticated, indexRouter);
-app.use('/users', usersRouter);
+app.use('/auditguide', isAuthenticated, markdownRouter);
+
+// Under Construction
+app.get('/temp', function(req, res, next) {
+  try {
+    res.render('temp');
+  } catch (error) {
+    // Handle any errors here
+    next(error);
+  }
+});
+
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

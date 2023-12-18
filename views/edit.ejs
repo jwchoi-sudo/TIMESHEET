@@ -1,151 +1,137 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <title>Timesheet</title>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.2/css/bulma.min.css">
-</head>
-<body>
-  <section class="section">
-    <div class="container">
-      <div class="columns">
-        <div class="column">
-          <h2 class="title">EDIT Timesheet</h2>
-        </div>
-        <div class="column">
-          <div class="columns">
-            <div class="column">
-              <a href="/index" class="button is-link is-outlined is-pulled-right has-text-weight-bold">Lead</a>
-            </div>
+<section class="section">
+  <div class="container">
+    <div class="columns">
+      <div class="column">
+        <h2 class="title">EDIT Timesheet</h2>
+      </div>
+      <div class="column">
+        <div class="columns">
+          <div class="column">
+            <a href="/index" class="button is-link is-outlined is-pulled-right has-text-weight-bold">Lead</a>
           </div>
-        </div>
-      </div> 
-      <form action="/index/edit/<%- timesheet._id %>" method="post">
-        <table class="table is-fullwidth is-striped is-hoverable">
-          <thead>
-            <tr>
-              <!-- Table Headers -->
-              <th>Employee Information</th>
-              <th>Client</th>
-              <th>Project</th>
-              <th>Activity</th>
-            </tr>
-          </thead>
-          <tbody>
-            <!-- Input Rows (Initial Row) -->
-            <tr class="timesheet-row">
-              <td>
-                <select name="employeeCode" id="employeecode" class="input">
-                  <% employee.forEach(option => { %>
-                    <option value="<%- option.employeecode %>" <% if (option.employeecode === timesheet.employeeCode) { %>selected<% } %>>
-                      <%= option.employeecode %> | <%= option.employeename %>
-                    </option>
-                  <% }); %>
-                </select>              
-              </td>
-              <td>
-                <select name="clientCode" id="clientcode" class="input">
-                  <% client.forEach(option => { %>
-                    <option value="<%- option.clientalias %>" <% if (option.clientalias === timesheet.clientCode) { %>selected<% } %>>
-                      <%= option.clientalias %> | <%= option.clientname %>
-                    </option>
-                  <% }); %>
-                </select>                
-              </td>
-              <td>
-                <select name="projectCode" id="projectcode" class="input">
-                  <% project.forEach(option => { %>
-                    <option value="<%- option.projectcode %>" <% if (option.projectcode === timesheet.projectCode) { %>selected<% } %>>
-                      <%= option.projectcode %> | <%= option.projectdescription %>
-                    </option>
-                  <% }); %>
-                </select>                
-              </td>
-              <td>
-                <select name="activityCode" id="activitycode" class="input">
-                  <% activity.forEach(option => { %>
-                    <option value="<%- option.activitycode %>" <% if (option.activitycode === timesheet.activityCode) { %>selected<% } %>>
-                      <%= option.activitycode %> | <%= option.activitydescription %>
-                    </option>
-                  <% }); %>
-                </select>                
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <table class="table is-striped is-hoverable">
-          <thead>
-            <tr>
-              <!-- Table Headers -->
-              <th>Entry<br></th>
-              <th>Updated<br></th>
-              <th>Date<br></th>
-              <th>Hours Worked</th>
-            </tr>
-          </thead>
-          <tbody>
-            <!-- Input Rows (Initial Row) -->
-            <tr class="timesheet-row">
-              <% const currentDate = moment().tz("America/Chicago").format() %>
-              <td><input class="input" type="date" name="entryDate" id="timesheetDate" value=<%- timesheet.entryDate.toISOString().split('T')[0] %> readonly></td>
-              <td><input class="input" type="date" name="editDate" id="timesheetDate" value=<%- currentDate.split("T")[0] %> readonly></td>
-              <td><input class="input" type="date" name="timesheetDate" id="timesheetDate" value=<%- timesheet.timesheetDate.toISOString().split('T')[0] %>></td>
-              <td><input class="input" type="number" name="hoursWorked" step="0.25" min="0" value=<%- timesheet.hoursWorked %>></td>
-            </tr>
-          </tbody>
-        </table>
-        <button class="button is-success" type="submit">Save</button>
-      </form>
-      <br>
-    </div>
-  </section>
-  <section>
-    <div class="container">
-      <div class="columns">
-        <div class="column">
-          <h5 class="title is-5">[Changelog]</h5>
         </div>
       </div>
-      
-    <div class="container">             
-      <% changelog.reverse().forEach(entry => { %>
-
-        <article class="message is-small">
-          <div class="message-header">
-            <p class="content"><%-entry.changes.editDate.newValue%></p>
-          </div>
-          <div class="message-body">
-            <table class="table is-striped is-hoverable">
-              <!-- Table Headers for Changelog -->
-              <thead>
-                <tr>
-                  <th>Change</th>
-                  <th>Old Value</th>
-                  <th>New Value</th>
-                </tr>
-              </thead>
-              <tbody>
-                  <% for (let field in entry.changes) { %>
-                    <tr>
-                      <td><%= field %></td>
-                      <td>
-                        <% if (field === "timesheetDate") { %>
-                          <%= entry.changes[field].oldValue.toISOString().split('T')[0] %>
-                        <% } else { %>
-                          <%= entry.changes[field].oldValue %>
-                        <% } %>
-                      </td>
-                      <td><%= entry.changes[field].newValue %></td>
-                    </tr>
-                  <% } %>
-              </tbody>
-            </table>
-          </div>
-        </article>
-
-      <% }) %>
-    </div>
-  </section>  
-</body>
-</html>
+    </div> 
+    <form action="/index/edit/<%- timesheet._id %>" method="post">
+      <table class="table is-fullwidth is-striped is-hoverable">
+        <thead>
+          <tr>
+            <!-- Table Headers -->
+            <th>Employee Information</th>
+            <th>Client</th>
+            <th>Project</th>
+            <th>Activity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Input Rows (Initial Row) -->
+          <tr class="timesheet-row">
+            <td>
+              <select name="employeeCode" id="employeecode" class="input">
+                <% employee.forEach(option => { %>
+                  <option value="<%- option.employeecode %>" <% if (option.employeecode === timesheet.employeeCode) { %>selected<% } %>>
+                    <%= option.employeecode %> | <%= option.employeename %>
+                  </option>
+                <% }); %>
+              </select>              
+            </td>
+            <td>
+              <select name="clientCode" id="clientcode" class="input">
+                <% company.forEach(option => { %>
+                  <option value="<%- option.clientalias %>" <% if (option.clientalias === timesheet.clientCode) { %>selected<% } %>>
+                    <%= option.clientalias %> | <%= option.clientname %>
+                  </option>
+                <% }); %>
+              </select>                
+            </td>
+            <td>
+              <select name="projectCode" id="projectcode" class="input">
+                <% project.forEach(option => { %>
+                  <option value="<%- option.projectcode %>" <% if (option.projectcode === timesheet.projectCode) { %>selected<% } %>>
+                    <%= option.projectcode %> | <%= option.projectdescription %>
+                  </option>
+                <% }); %>
+              </select>                
+            </td>
+            <td>
+              <select name="activityCode" id="activitycode" class="input">
+                <% activity.forEach(option => { %>
+                  <option value="<%- option.activitycode %>" <% if (option.activitycode === timesheet.activityCode) { %>selected<% } %>>
+                    <%= option.activitycode %> | <%= option.activitydescription %>
+                  </option>
+                <% }); %>
+              </select>                
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <table class="table is-striped is-hoverable">
+        <thead>
+          <tr>
+            <!-- Table Headers -->
+            <th>Entry<br></th>
+            <th>Updated<br></th>
+            <th>Date<br></th>
+            <th>Hours Worked</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Input Rows (Initial Row) -->
+          <tr class="timesheet-row">
+            <% const currentDate = moment().tz("America/Chicago").format() %>
+            <td><input class="input" type="date" name="entryDate" id="timesheetDate" value=<%- timesheet.entryDate.toISOString().split('T')[0] %> readonly></td>
+            <td><input class="input" type="date" name="editDate" id="timesheetDate" value=<%- currentDate.split("T")[0] %> readonly></td>
+            <td><input class="input" type="date" name="timesheetDate" id="timesheetDate" value=<%- timesheet.timesheetDate.toISOString().split('T')[0] %>></td>
+            <td><input class="input" type="number" name="hoursWorked" step="0.25" min="0" value=<%- timesheet.hoursWorked %>></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="button is-success" type="submit">Save</button>
+    </form>
+    <br>
+  </div>
+</section>
+<section>
+  <div class="container">
+    <div class="columns">
+      <div class="column">
+        <h5 class="title is-5">[Changelog]</h5>
+      </div>
+    </div>    
+  <div class="container">             
+    <% changelog.reverse().forEach(entry => { %>
+      <article class="message is-small">
+        <div class="message-header">
+          <p class="content"><%-entry.changes.editDate.newValue%></p>
+        </div>
+        <div class="message-body">
+          <table class="table is-striped is-hoverable">
+            <!-- Table Headers for Changelog -->
+            <thead>
+              <tr>
+                <th>Change</th>
+                <th>Old Value</th>
+                <th>New Value</th>
+              </tr>
+            </thead>
+            <tbody>
+                <% for (let field in entry.changes) { %>
+                  <tr>
+                    <td><%= field %></td>
+                    <td>
+                      <% if (field === "timesheetDate") { %>
+                        <%= entry.changes[field].oldValue.toISOString().split('T')[0] %>
+                      <% } else { %>
+                        <%= entry.changes[field].oldValue %>
+                      <% } %>
+                    </td>
+                    <td><%= entry.changes[field].newValue %></td>
+                  </tr>
+                <% } %>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+</section>
