@@ -16,7 +16,7 @@
 AAM의 개별 항목은 다음과 같습니다. 개별 항목은 발행 기준으로 나열합니다.
 
 1. [감사기준](#auditing-standards)
-2. [재고실사](#inventory-observation) <준비중>
+2. [재고실사입회](#inventory-observation)
 3. [감사보고서 발행절차](#report-procedures) <준비중>
 4. [감사기초이론과 Caseware 사용법](#caseware)
 
@@ -24,11 +24,11 @@ AAM의 개별 항목은 다음과 같습니다. 개별 항목은 발행 기준�
 
 *(published: 12/17/2023)*
 
-본 섹션에서는 감사업무 수행시 우리가 준수하여야 할 (현행)감사기준을 어디에서 확인할 수 있는지 설명합니다.
+본 섹션에서는 감사업무 수행시 우리가 준수하여야 할 (현행)감사기준 등을 안내합니다. 업무 수행 근거 등 필요 정보 참고 바랍니다. 
 
 우리 오피스의 감사업무 수행은 AICPA Auditing Standards를 따르는 것을 원칙으로 합니다. [PCAOB Standards](https://pcaobus.org/oversight/standards/auditing-standards), [ISA](https://eis.international-standards.org/), 한국 [회계감사기준](https://www.kicpa.or.kr/portal/default/kicpa/gnb/kr_pc/menu08/menu01/menu01.page) 등을 준수하여야 하는 예외적 업무의 경우 별도로 고려하겠습니다. 
 
-AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 다음을 참고할 수 있습니다. CKP의 Internal Policy는 전체 메일 등으로 전
+AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 다음을 참고할 수 있습니다. CKP의 Internal Policy는 전체 메일 등으로 전파됩니다. 우리 오피스는 이를 AAM에 적절히 반영하겠습니다.
 
 1. AICPA Auditing Standards
    
@@ -78,6 +78,49 @@ AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 �
 
          <a href="/images/auditmethodology/RSM-Audit_Manual_Resources.png" title="Click to view full-size image"><img src="/images/auditmethodology/RSM-Audit_Manual_Resources.png" alt="그림" width="500px"></a>
 
+### 재고실사 입회 <a name="inventory-observation" href="#inventory-observation">#</a>
+
+*(published: 12/17/2023)*
+
+재고실사 입회 절차에 관하여 설명하고, 인스트럭션을 제공하겠습니다.
+
+재고의 실재성과 상태에 관한 감사절차 요구사항은 [GAM-US 501 paragraph.07-11](https://manuals.rsmallianceportal.com/sfc/GAM/Content/Topics-US/GAM-US/500-599/GAM-US-501.htm#Inventory)를 참고해주세요. RSM은 재고 실사 관련하여 교육 자료를 제공하고 있습니다. 
+
+- [Inventory Observation Self-Study (44169)](https://rsmus.csod.com/ui/lms-learning-details/app/course/c32c3636-d8b1-42c4-ae30-f3118adba922)
+
+<br>
+
+#### 재고실사 입회 업무
+
+재고실사(inventory counting)은 회사가 수행합니다. 감사인은 재고실사를 입회(observation)하고, 회사의 실사 결과를 샘플링하여 검증(test count)합니다. 재고실사 관련하여 회사와 감사인의 역할은 다음과 같습니다.
+
+- **회사**
+   - 재고실사 수행
+   - 감사인의 Test Count support
+- **감사인**
+   - 회사의 재고실사 수행 입회(observation)
+   - Test Count 수행
+
+재고실사 입회 업무의 주요 흐름은 다음과 같습니다.
+
+||<div style="width:250px">재고실사 입회전<br>(Before the Count)</div>|<div style="width:250px">재고실사 입회<br>(During the Count)</div>|<div style="width:250px">입회 후 철수 전</div>|<div style="width:250px">현장 철수 후<br>(After the Count)</div>|
+|-|-|-|-|-|
+|절차|- 회사 재고자산에 대한 이해<br>- 회사 재고실사지침 검토<br>- Test Count 대상 결정<br>- 타처보관재고 조회서|- 재고실사에 대한 관찰 및 질문<br>- Test Count 수행<br>- 차이항목 발견 시 원인파악<br>- 진부화재고 파악|- 재고실사표(post-count sheet)와 실사결과 반영한 최종 재고리스트(Post-count sheet) 입수여부 확인<br>- 수량차이에 대한 증빙 확보|- 재고실사 입회 메모 작성<br>- 재고실사조정표 작성<br>- 재고실사표(Post-count sheet)와 최종 재고리스트와의 대사<br>- Roll-Forward(Back) 절차 수행|
+|Documentations|- 재고실사지침<br>- 타처보관재고 조회서|- 재고실사표(Count Sheet)<br>- Sampling Sheet<br>- Test Count Workpaper|- 최종 재고리스트(Post-count sheet)<br>- 수량차이 항목 증빙|- 재고실사조정표<br>- 재고실사입회 메모|
+
+(출처: 한국공인회계사 신입회계사 교육(2020) 수정)
+
+<br>
+
+#### 재고실사입회 Instruction
+
+재고실사 입회
+
+1. 실사 일정 및 인원 확정
+
+   중간 감사 결과 파악한 회사의 재고자산 및 관련 내부 프로세스를 고려합니다.
+
+
 ### 감사기초이론과 Caseware 사용법 <a name="caseware" href="#caseware">#</a>
 
 *(published: 12/17/2023)*
@@ -88,14 +131,15 @@ AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 �
 
 *(published: 12/17/2023)*
 
-감사업무에 사용할 현행 서식을 제공합니다. Link는 Document Link이며, 해당 폴더의 공유 권한을 받은 Office Member에 한하여 다운로드가 가능합니다.
+감사업무에 사용할 현행 서식을 제공합니다. Online Form은 링크로 이동하여 작성·PDF 출력하여 조서화 할 수 있습니다(현재는 제공하고 있지 않습니다). Offline Form은 다운로드하여 작성 후 조서화합니다. 
 
-- Online Form은 링크로 이동하여 작성·PDF 출력하여 조서화 할 수 있습니다(현재는 제공하고 있지 않습니다).
-- Offline Form은 다운로드하여 작성 후 조서화합니다. 
+1. Inventory Observation Form(2023) [word](https://drive.google.com/uc?export=download&id=12cCTBGIiUTB720mv4dkvLi65BylgrSZ8)
 
-1. Inventory Observation Form(2023) [<download>](https://drive.google.com/uc?export=download&id=12cCTBGIiUTB720mv4dkvLi65BylgrSZ8)
+   CKP 내부 공유 서식을 오피스 상황에 맞게 수정하였습니다. End note의 인스트럭션을 참고하여 표시한 부분을 수정합니다. 해당 서식은, 작성 및 첨부된 다른 감사증거에 부합하여야 합니다.
 
-   CKP 내부 공유 서식을 오피스 상황에 맞게 수정하였습니다. End note의 인스트럭션을 참고하여 표시한 부분을 수정합니다. 해당 서식은 작성된 다른 감사증거에 부합하여야 합니다.
+2. Report Docket(2023) [word](https://drive.google.com/uc?export=download&id=12wVJ5Y08Vl7OuLjxbKpYqsexOBpS24Uw)
+
+   보고서 발행 관리 목적으로 Report Docket를 제정합니다. 감사 종료 단계에서 발행까지 업무를 관리합니다. Report Docket은 Auditor In-Charge(AIC)가 핸들링하며, Review 종료 후 발행 시점에 Delivery 담당자에게 제출합니다. End note에 인스트럭션이 있습니다.
 
 <!-- ### Workpapers
 

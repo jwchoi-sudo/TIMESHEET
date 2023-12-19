@@ -68,3 +68,7 @@ transform: translateY(0);
 .navbar-scroll-down {
 transform: translateY(-100%);
 }
+
+p {
+    margin: 20px;
+}
