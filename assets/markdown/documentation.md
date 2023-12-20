@@ -84,7 +84,7 @@ AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 �
 
 재고실사 입회 절차에 관하여 설명하고, 인스트럭션을 제공하겠습니다.
 
-재고의 실재성과 상태에 관한 감사절차 요구사항은 [GAM-US 501 paragraph.07-11](https://manuals.rsmallianceportal.com/sfc/GAM/Content/Topics-US/GAM-US/500-599/GAM-US-501.htm#Inventory)를 참고해주세요. RSM은 재고 실사 관련하여 교육 자료를 제공하고 있습니다. 
+재고의 실재성과 상태에 관한 감사절차 요구사항은 [GAM-US 501 paragraph.07-11](https://manuals.rsmallianceportal.com/sfc/GAM/Content/Topics-US/GAM-US/500-599/GAM-US-501.htm#Inventory)에서 확인할 수 있습니다. RSM은 재고 실사 관련하여 교육 자료를 제공하고 있습니다. 
 
 - [Inventory Observation Self-Study (44169)](https://rsmus.csod.com/ui/lms-learning-details/app/course/c32c3636-d8b1-42c4-ae30-f3118adba922)
 
@@ -114,11 +114,86 @@ AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 �
 
 #### 재고실사입회 Instruction
 
-재고실사 입회
+재고실사 입회와 Test Count 관련 절차는 다음과 같습니다. 우리 오피스는 아래 Instruction로 개별 업무에 대한 재고실사입회 지시서를 대신합니다. 실무적으로 상기 재고실사 입회 업무의 Before the Count에 해당하는 항목은 입회 현장에서 수행될 가능성이 높습니다. 따라서 이하 내용은 이에 부합하게 조정하여 설명합니다.
+
+**Before the Count**
 
 1. 실사 일정 및 인원 확정
 
-   중간 감사 결과 파악한 회사의 재고자산 및 관련 내부 프로세스를 고려합니다.
+   전기 감사 수행 이력, 중간 감사 결과 파악한 회사의 재고자산 실재성과 평가 관련 내부 프로세스를 고려하여 실사 입회 장소, 일정, 인원을 확정합니다.
+
+**During the Count**
+
+2. Test Count 대상
+
+   재고실사 Test Count 대상은 실사 대상 Warehouse의 보관 재고자산입니다. 재고자산은 일반적으로 하위 계정인 Commodity, Product, Raw Material, Work in Process(WIP)로 구분할 수 있습니다. 재무제표 감사 목적의 Test Count는 해당 계정단에 대해 수행합니다. 해당 재고 항목에 대해 회사의 실사가 수행되지 않아, 실사입회 대상이 아닙니다. 이 경우, 실사가 수행된 재고가 없기 때문에 해당 항목에 대한 Test Count 역시 수행할 수 없습니다.
+
+3. 재고실시지침
+
+   재고실사지침은 일반적으로 제공되지 않습니다. 업무팀은 재고실사를 수행하기 앞서 다음을 파악하고, 재고실사 입회 메모에 기록합니다.
+
+   - 재고실사의 범위: 재고자산 하위 계정별 실사 수행 여부를 파악합니다.
+   - 재고실사 방법: 재고자산의 특성에 따라 추정의 방법으로 재고 실사를 수행할 수 있습니다. Test Count에 적용합니다.
+   - 실사중 재고 이동의 통제: 실사 도중 출고, 입고 또는 현장 내 이동이 통제되는지 여부를 확인합니다.
+
+4. 재고리스트 수령
+
+   회사로부터 항목별 재고리스트(pre-count sheet)를 수령합니다.
+
+   - Pre-count Sheet에 금액 정보가 없는 경우, 가장 최근 원가 결산의 단위 가격을 적용하는 등 최선의 추정치를 반영합니다. 금액 정보를 결국 반영하지 못하는 경우는 샘플링 수량을 샘플링 시트로 결정할 수 없습니다.
+   - Pre-count Sheet는 재고자산 하위 계정단으로 분리하여 제시받습니다.
+
+5. Sampling
+
+   Pre-count sheet의 Population 정보와 사전에 결정된 중요성 등을 통해 샘플링 수량을 결정합니다. 이 때, 샘플링은 하위 계정단에 맞춰 진행합니다.
+
+   - 실재성(Existence) Test: High Value를 제외한 나머지 항목을 MUS로 샘플링합니다. High Value 항목의 수에 따라 Sample Size가 결정된 수 보다 커질 수 있습니다. 샘플 사이즈에 해당하는 **Book-to-Floor Test**를 수행합니다.
+   - 완전성(Completeness) Test: 샘플 사이즈에 해당하는 **Floor-to-Book Test**를 수행합니다.
+
+   예외적으로 단위가격이 결정되지 못하거나, 추정의 방법도 적용하기 어려운 상황에는 다음과 같이 대응합니다.
+   
+   - Existence Test: 샘플 사이즈를 임의로 결정(ex. 25건)하며, 회사에 High Value 항목을 선정해줄 것을 요청합니다.
+   - Completeness Test: 임의로 결정한 샘플 사이즈로 수행합니다.
+
+   회사의 재고실사가 수행될 때 현장에 입회하여 실사 내용을 관찰합니다.
+   - Test Count는 샘플링 결과에 따라 Book-to-Floor, Floor-to-Book 양방향으로 수행합니다.
+   - 예외사항은 (실사 조정 후 재고리스트가 아닌 경우) 회사의 실사 결과, 또는 감사인의 Test count에서 발견될 수 있습니다. 예외사항은 모두 기재합니다.
+   - BTF 샘플에서 예외사항이 발견된 경우, 기록하고 임의의 추가 샘플을 추출하여 Test합니다.
+   - FTB 샘플에서 예외사항이 발견된 경우 재고실사리스트의 공란에 별도로 기재하고 추가 샘플을 추출하여 Test합니다.
+   - 수행 결과는 회사가 제공한 재고실사리스트에 표시합니다. 
+   - 재고실사리스트를 Test Count 조서 목적으로 다시 사용할 때는, 재고 항목에 다음과 같은 표시와 Tickmark로 Test Count 항목을 구분하고 절차수행내용을 표시합니다.
+   
+   |||
+   |-|-|
+   |**B**|Book-to-Floor. 장부에서 선택한 재고자산이 실재하는지 Test|
+   |**F**|Floor-to-Book. 재고자산 실물을 임의로 선택하여 장부에 포함되었는지 Test|
+   |**V**|수량 차이나 진부화 등 예외사항 없음|
+   |**E**|예외사항이 발견된 표본. 예외사항 관련 사실관계를 기재|
+   |**BE**|BTF에서 예외가 발견된 경우 추가 표본|
+   |**FE**|FTB에서 예외가 발견된 경우 추가 표본|
+
+**Field 철수 전**
+
+   재고실사가 마무리되고 현장 철수 전 재고실사리스트에 *"상기 실사 결과가 정확함을 확인함"*이라고 기재하고 회사 담당자와 감사인이 서명합니다. 또한, 재고실사리스트에는 Test count summary를 표시합니다. 재고실사 후 철수할 때는, 확인한 재고 차이를 설명할 수 있는 감사 증빙을 수령합니다.
+
+   아래는 재고실사 내용이 표시된 재고실사리스트 예시입니다. 실제 사례가 아니며, 회사별로 재고실사리스트의 형식이나 상태가 다를 수 있습니다.
+
+   <a href="/images/auditmethodology/inventory_example.png" title="Click to view full-size image"><img src="/images/auditmethodology/inventory_example.png" alt="그림" width="500px"></a>
+
+**After the Count**
+
+   재고실사 현장 철수 후에 수행할 절차는 다음과 같습니다.
+
+   1. 최종 재고리스트 수령 및 실사조정표 조서화
+
+   철수 후 최종 재고리스트를 수령합니다. 감사인은 재고실사리스트, 최종 재고리스트, 시산표상 계정잔액을 대사하여 차이 여부를 검증합니다. 이 때, 회사의 재고실사 결과와 Test Count 결과가 모두 반영되었는지 확인합니다.
+
+   2. 재고실사 입회메모 작성
+
+   재고실사 입회 시 알게된 정보를 기재하는 메모입니다. 주요 내용은, 장소, 날짜, 모집단, 재고금액, 담당자, 감사팀, 재고 보관 상태 및 통제, Test Count 결과 및 Follow-up 내용이 있습니다.
+
+
+
 
 
 ### 감사기초이론과 Caseware 사용법 <a name="caseware" href="#caseware">#</a>
@@ -140,6 +215,10 @@ AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 �
 2. Report Docket(2023) [word](https://drive.google.com/uc?export=download&id=12wVJ5Y08Vl7OuLjxbKpYqsexOBpS24Uw)
 
    보고서 발행 관리 목적으로 Report Docket를 제정합니다. 감사 종료 단계에서 발행까지 업무를 관리합니다. Report Docket은 Auditor In-Charge(AIC)가 핸들링하며, Review 종료 후 발행 시점에 Delivery 담당자에게 제출합니다. End note에 인스트럭션이 있습니다.
+
+3. Test of Detail Sampling(2023) [excel](https://drive.google.com/uc?export=download&id=13pnplmq07dSmjtTh6foxv40XbGQCsbzr)
+
+   TOD 수행시 MUS, Random Sampling을 수행할 수 있는 엑셀시트입니다.
 
 <!-- ### Workpapers
 
