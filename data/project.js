@@ -131,6 +131,10 @@ const projects = {
       {
         "activitycode": "609",
         "activitydescription": "Travel"
+      },
+      {
+        "activitycode": "610",
+        "activitydescription": "Management"
       }
      ],
 };
