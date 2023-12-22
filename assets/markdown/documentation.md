@@ -193,9 +193,6 @@ AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 �
    재고실사 입회 시 알게된 정보를 기재하는 메모입니다. 주요 내용은, 장소, 날짜, 모집단, 재고금액, 담당자, 감사팀, 재고 보관 상태 및 통제, Test Count 결과 및 Follow-up 내용이 있습니다.
 
 
-
-
-
 ### 감사기초이론과 Caseware 사용법 <a name="caseware" href="#caseware">#</a>
 
 *(published: 12/17/2023)*
@@ -219,6 +216,11 @@ AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 �
 3. Test of Detail Sampling(2023) [excel](https://drive.google.com/uc?export=download&id=13pnplmq07dSmjtTh6foxv40XbGQCsbzr)
 
    TOD 수행시 MUS, Random Sampling을 수행할 수 있는 엑셀시트입니다.
+
+4. Cash count form(2023) [pdf](https://drive.google.com/uc?export=download&id=14MUdiYGKyATr9JBMnmALqlPegOPIcMCx)
+
+   현금 실사에 사용하는 서식입니다. 현금 실사를 수행하고 모두 반납하였음을 보관 담당자와 확인합니다. 현금 실사 조서는 Cash and Cash Equivalent 조서에서 참조합니다.
+
 
 <!-- ### Workpapers
 
