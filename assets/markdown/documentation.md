@@ -26,7 +26,9 @@ AAM의 개별 항목은 다음과 같습니다. 개별 항목은 발행 기준�
 
 본 섹션에서는 감사업무 수행시 우리가 준수하여야 할 (현행)감사기준 등을 안내합니다. 업무 수행 근거 등 필요 정보 참고 바랍니다. 
 
-우리 오피스의 감사업무 수행은 AICPA Auditing Standards를 따르는 것을 원칙으로 합니다. [PCAOB Standards](https://pcaobus.org/oversight/standards/auditing-standards), [ISA](https://eis.international-standards.org/), 한국 [회계감사기준](https://www.kicpa.or.kr/portal/default/kicpa/gnb/kr_pc/menu08/menu01/menu01.page) 등을 준수하여야 하는 예외적 업무의 경우 별도로 고려하겠습니다. 우리는 CKP의 ['Quality Control Policies and Procedures - Accounting and Auditing Practice'(Rev. Dec 27, 2023)](https://drive.google.com/uc?export=download&id=1o-wrR49pvgriaAvPLrU674RR77HtIcx2)에 따라 감사업무 품질관리를 수행합니다. 우리 오피스는 이를 AAM에 적절히 반영하겠습니다.
+우리 오피스의 감사업무 수행은 AICPA Auditing Standards를 따르는 것을 원칙으로 합니다. [PCAOB Standards](https://pcaobus.org/oversight/standards/auditing-standards), [ISA](https://eis.international-standards.org/), 한국 [회계감사기준](https://www.kicpa.or.kr/portal/default/kicpa/gnb/kr_pc/menu08/menu01/menu01.page) 등을 준수하여야 하는 예외적 업무의 경우 별도로 고려하겠습니다. 우리는 CKP의 ['Quality Control Policies and Procedures - Accounting and Auditing Practice'(Rev. Dec 27, 2023)](https://drive.google.com/uc?export=download&id=1o-wrR49pvgriaAvPLrU674RR77HtIcx2)에 따라 감사업무 품질관리를 수행합니다. 다음은 항목별 주요 사항입니다.
+
+- 
 
 CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 다음을 참고할 수 있습니다.
 

@@ -25,7 +25,7 @@ const {isAuthenticated} = require('../controllers/middlewares'); // Adjust the p
 router.get('/', isAuthenticated, async function(req, res, next) {
   try { 
     // Fetch timesheets from the database and sort by timesheetDate and employeeCode
-    const timesheets = await Timesheet.find().sort({ timesheetDate: 1, employeeCode: 1 });
+    const timesheets = await Timesheet.find({ hoursWorked: { $ne: 0 } }).sort({ timesheetDate: 1, employeeCode: 1 });
 
     // Fetch other data (employee, company, project, activity) from the 'clients' and 'projects' objects
     const employee = clients.employee;
