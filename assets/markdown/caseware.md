@@ -90,12 +90,26 @@ File 메뉴에서 해당 작업을 수행할 수 있습니다.
     ![Alt text](/images/caseware/6-6-create-a-new-file.png)  
     \[그림]
 
-7. Engagement Properties 메뉴가 열립니다. 사업연도 개시일과 종료일을 설정하고 OK를 클릭합니다.
+7. Engagement Properties 메뉴가 열립니다. 사업연도 개시일과 종료일을 설정합니다.
 
     ![Alt text](/images/caseware/6-7-create-a-new-file.png)  
     \[그림]
 
-8. 생성된 File를 확인할 수 있습니다.
+8. 다음으로 Cloud 연결 설정을 수행합니다.
+
+    ![Alt text](/images/caseware/6-8-cloud-connection.png)
+    \[그림]
+
+9. Name/ Adress section 들어 가셔서 Cloud entity를 검색한 후 OK를 클릭합니다. 이 작업을 수행하여 Cloud와 연결할 수 있습니다.
+
+    ![Alt text](/images/caseware/6-9-cloud-connection.png)
+    \[그림]
+
+    > Cloud 파일은 Full Access가 있는 오피스 대표계정(sjhwang@ckpcpas.com)으로 로그인하여 삭제할 수 있습니다. 
+    >
+    > 구체적인 삭제 방법은 다음 [링크](/images/caseware/caseware-cloud-document-delete.pdf)를 참고해주시기 바랍니다. 
+
+10. 생성된 File를 확인할 수 있습니다.
 
 ### SmartSync
 

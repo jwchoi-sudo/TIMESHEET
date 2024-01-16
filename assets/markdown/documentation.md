@@ -17,8 +17,9 @@ AAM의 개별 항목은 다음과 같습니다. 개별 항목은 발행 기준�
 
 1. [감사기준](#auditing-standards)
 2. [재고실사입회](#inventory-observation)
-3. [감사보고서 발행절차](#report-procedures) <준비중>
-4. [감사기초이론과 Caseware 사용법](#caseware)
+3. [외부조회](#external-confirmation)
+4. [감사보고서 발행절차](#report-procedures) <준비중>
+5. [감사기초이론과 Caseware 사용법](#caseware)
 
 ### 감사기준 <a name="auditing-standards" href="#auditing-standards">#</a>
 
@@ -26,9 +27,12 @@ AAM의 개별 항목은 다음과 같습니다. 개별 항목은 발행 기준�
 
 본 섹션에서는 감사업무 수행시 우리가 준수하여야 할 (현행)감사기준 등을 안내합니다. 업무 수행 근거 등 필요 정보 참고 바랍니다. 
 
-우리 오피스의 감사업무 수행은 AICPA Auditing Standards를 따르는 것을 원칙으로 합니다. [PCAOB Standards](https://pcaobus.org/oversight/standards/auditing-standards), [ISA](https://eis.international-standards.org/), 한국 [회계감사기준](https://www.kicpa.or.kr/portal/default/kicpa/gnb/kr_pc/menu08/menu01/menu01.page) 등을 준수하여야 하는 예외적 업무의 경우 별도로 고려하겠습니다. 우리는 CKP의 ['Quality Control Policies and Procedures - Accounting and Auditing Practice'(Rev. Dec 27, 2023)](https://drive.google.com/uc?export=download&id=1o-wrR49pvgriaAvPLrU674RR77HtIcx2)에 따라 감사업무 품질관리를 수행합니다. 다음은 항목별 주요 사항입니다.
+우리 오피스의 감사업무 수행은 AICPA Auditing Standards를 따르는 것을 원칙으로 합니다. [PCAOB Standards](https://pcaobus.org/oversight/standards/auditing-standards), [ISA](https://eis.international-standards.org/), 한국 [회계감사기준](https://www.kicpa.or.kr/portal/default/kicpa/gnb/kr_pc/menu08/menu01/menu01.page) 등을 준수하여야 하는 예외적 업무의 경우 별도로 고려하겠습니다. 
 
-- 
+또한 전문가 업무의 관리는 CKP의 ['Quality Control Policies and Procedures - Accounting and Auditing Practice'(Rev. Dec 27, 2023)](https://drive.google.com/uc?export=download&id=1o-wrR49pvgriaAvPLrU674RR77HtIcx2)를 따릅니다. 다음은 항목별 주요 사항입니다. 구체적인 사항은 원래 문서를 참고해주세요.
+
+   - Introduction: CKP는 RSM US LLP의 메뉴얼에 따라 업무를 수행합니다. RSM 메뉴얼은 아래에 설명합니다. RSM 메뉴얼과 CKP의 QC 정책이 충돌할 경우 CKP QC 정책을 따릅니다.
+   - Ethical Requirements: 윤리적 요구사항을 준수하여야 할 법인 소속원은 관련 Confirmation을 매년 서면으로 제출합니다.
 
 CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 다음을 참고할 수 있습니다.
 
@@ -174,11 +178,9 @@ CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과
    |**BE**|BTF에서 예외가 발견된 경우 추가 표본|
    |**FE**|FTB에서 예외가 발견된 경우 추가 표본|
 
-**Field 철수 전**
+<b>Field 철수 전</b>
 
-   재고실사가 마무리되고 현장 철수 전 재고실사리스트에 *"상기 실사 결과가 정확함을 확인함"*이라고 기재하고 회사 담당자와 감사인이 서명합니다. 또한, 재고실사리스트에는 Test count summary를 표시합니다. 재고실사 후 철수할 때는, 확인한 재고 차이를 설명할 수 있는 감사 증빙을 수령합니다.
-
-   아래는 재고실사 내용이 표시된 재고실사리스트 예시입니다. 실제 사례가 아니며, 회사별로 재고실사리스트의 형식이나 상태가 다를 수 있습니다.
+   재고실사가 마무리되고 현장 철수 전 재고실사리스트에 <b>"상기 실사 결과가 정확함을 확인함"</b>이라고 기재하고 회사 담당자와 감사인이 서명합니다. 또한, 재고실사리스트에는 Test count summary를 표시합니다. 재고실사 후 철수할 때는, 확인한 재고 차이를 설명할 수 있는 감사 증빙을 수령합니다.
 
    <a href="/images/auditmethodology/inventory_example.png" title="Click to view full-size image"><img src="/images/auditmethodology/inventory_example.png" alt="그림" width="500px"></a>
 
@@ -194,10 +196,30 @@ CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과
 
    재고실사 입회 시 알게된 정보를 기재하는 메모입니다. 주요 내용은, 장소, 날짜, 모집단, 재고금액, 담당자, 감사팀, 재고 보관 상태 및 통제, Test Count 결과 및 Follow-up 내용이 있습니다.
 
+### 외부조회 <a name="external-confirmation" href="#external-confirmation">#</a>
+
+*(published: 1/6/2024)*
+
+외부조회 절차를 설명하고, 인스트럭션을 제공합니다. External Confirmation은 가장 강력한 감사증거를 제공하는 감사업무의 핵심절차입니다. 
+
+외부조회 절차는 다음이 크게 구분할 수 있습니다. 각각의 절차에 대해 설명하겠습니다. RSM 메뉴얼 참고하여 작성하였습니다. 관련 절차 전반은 [GAM-US 505: External Confirmations](https://manuals.rsmallianceportal.com/sfc/GAM/Content/Topics-US/GAM-US/500-599/GAM-US-505.htm)를 확인해주세요.
+
+   - 외부조회를 통해 확인할 정보 결정
+
+      외부조회로 감사인은 계정 잔액이나 공시 관련 정보를 확인합니다. 또한 감사인은 약정이나 거래에 회사로 부터 입수한 약정서에서 확인하지 못한 별도 약정이 있는지 여부도 확인할 수 있습니다. 
+
+   - 적절한 조회처 선택
+   - 조회서의 설계
+   - 조회 발송 및 회수
+<!-- 
+#### 조회대상 결정
+
+
+#### 외부조회 Instruction -->
 
 ### 감사기초이론과 Caseware 사용법 <a name="caseware" href="#caseware">#</a>
 
-*(published: 12/17/2023)*
+*(published: 12/17/2023, updated: 1/6/2024)*
 
 별도 문서인 [Introduction to Caseware Working Papers and Audit](/auditguide/caseware)에서는 감사의 기초 이론과 Caseware 사용법을 설명합니다.
 
@@ -217,7 +239,7 @@ CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과
 
 3. Test of Detail Sampling(2023) [excel](https://drive.google.com/uc?export=download&id=13pnplmq07dSmjtTh6foxv40XbGQCsbzr)
 
-   TOD 수행시 MUS, Random Sampling을 수행할 수 있는 엑셀시트입니다.
+   TOD 수행시 MUS, Random Sampling을 수행할 수 있는 엑셀시트입니다.  
 
 4. Cash count form(2023) [pdf](https://drive.google.com/uc?export=download&id=14MUdiYGKyATr9JBMnmALqlPegOPIcMCx)
 
