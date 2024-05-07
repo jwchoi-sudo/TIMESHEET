@@ -41,15 +41,14 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 // helmet
-app.use(helmet());
-app.use(
-  helmet.contentSecurityPolicy({
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'"],
-    },
-  })
-);
+// app.use(helmet());
+// app.use(
+//   helmet.contentSecurityPolicy({
+//     directives: {
+//       defaultSrc: ["'self'"],
+//     },
+//   })
+// );
 
 //MongoDB
 const mongoose = require('mongoose');
@@ -157,6 +156,16 @@ app.post('/', function(req, res, next) {
 
 app.use('/index', isAuthenticated, indexRouter);
 app.use('/auditguide', isAuthenticated, markdownRouter);
+
+// Under Construction
+app.get('/schedule', function(req, res, next) {
+  try {
+    res.render('schedule');
+  } catch (error) {
+    // Handle any errors here
+    next(error);
+  }
+});
 
 // Under Construction
 app.get('/temp', function(req, res, next) {
