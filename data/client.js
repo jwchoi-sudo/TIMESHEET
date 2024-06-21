@@ -42,6 +42,14 @@ const clentsData = {
             "employeecode": "009",
             "employeename": "HSP"
         },
+        {
+            "employeecode": "010",
+            "employeename": "SMJ"
+        },
+        {
+            "employeecode": "011",
+            "employeename": "SHL"
+        },
     ],    
     clients: [
         {
@@ -63,6 +71,10 @@ const clentsData = {
         {
           "clientalias": "BEAN",
           "clientname": "Bean USA Corporation"
+        },
+        {
+          "clientalias": "BEST",
+          "clientname": "Best Alabama Eng Inc"
         },
         {
           "clientalias": "CKP",
@@ -163,6 +175,10 @@ const clentsData = {
         {
           "clientalias": "HANA",
           "clientname": "HANA FACTORY AUTOMATION CORPORATION"
+        },
+        {
+          "clientalias": "HAPPY",
+          "clientname": "Happy Day 3 Catering INC"
         },
         {
           "clientalias": "IMAS",
