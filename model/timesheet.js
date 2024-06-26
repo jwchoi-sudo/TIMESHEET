@@ -41,6 +41,7 @@ const timesheetSchema = new mongoose.Schema({
         message: 'hoursWorked cannot be below or equal to zero',
       },
     },
+    notes: String,
   },{
     timestamps: true // Add createdAt and updatedAt fields
   });

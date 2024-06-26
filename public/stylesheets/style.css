@@ -52,3 +52,55 @@ th, td {
 .navbar-scroll-down {
   transform: translateY(-100%);
 }
+
+.textarea {
+  height: 150px;
+}
+
+#modal-note-content {
+  white-space: pre-wrap; /* Preserve whitespace and line breaks */
+  padding: 10px;
+  background-color: #ffffff;
+  border-radius: 4px;
+}
+
+.wrapped-text {
+  white-space: pre-wrap; /* Preserve white space and wrap text */
+  word-wrap: break-word; /* Break words to prevent overflow */
+  word-break: break-word; /* Break words to prevent overflow */
+  margin: 0; /* To avoid extra margins in divs */
+  padding: 0.5rem; /* Optional: to add some padding for better readability */
+  border: 1px solid transparent; /* Optional: to mimic table cell borders */
+  overflow-wrap: break-word; /* Break words to prevent overflow */
+}
+
+.table th, .table td {
+  vertical-align: middle; /* Ensure consistent vertical alignment */
+}
+
+.table.is-striped tbody tr:nth-child(odd) {
+  background-color: #ffffff; /* Optional: ensure alternate row styling is consistent */
+}
+
+/* Optional: Ensure the table itself doesn't overflow */
+.table {
+  overflow-x: auto; /* Add horizontal scroll if needed */
+  width: 100%; /* Ensure the table takes the full width of the container */
+}
+
+.changelog-table th, .changelog-table td {
+  width: auto; /* Ensure the width is auto by default */
+  vertical-align: top; /* Ensure consistent vertical alignment */
+}
+
+.changelog-table th:nth-child(1), .changelog-table td:nth-child(1) {
+  width: 20%; /* Fixed width for the "Change" column */
+}
+
+.changelog-table th:nth-child(2), .changelog-table td:nth-child(2) {
+  width: 40%; /* Fixed width for the "Old Value" column */
+}
+
+.changelog-table th:nth-child(3), .changelog-table td:nth-child(3) {
+  width: 40%; /* Fixed width for the "New Value" column */
+}

@@ -50,6 +50,7 @@
           <th></th>
           <th>Date ↓</th>
           <th>Hours Worked</th>
+          <th>Memo</th>
         </tr>
       </thead>
       <tbody>
@@ -77,6 +78,16 @@
           <td><%- activity.find(i => i.activitycode === entry.activityCode).activitydescription %></td>
           <td><%- entry.timesheetDate.toISOString().split('T')[0] %></td>
           <td><%- entry.hoursWorked %></td>
+          <td>
+            <% if (entry.notes) { %>
+              <button class="button is-link is-link is-inverted is-small has-text-weight-bold js-modal-trigger"
+                      id="new-entry-button" 
+                      data-target="modal-show-entry"
+                      data-note="<%- entry.notes %>">
+                      ❏
+              </button>
+            <% } %>             
+          </td>
         </tr>
         <% }); %>
       </tbody>
@@ -160,10 +171,50 @@
             </tr>
           </tbody>
         </table>
+        <table class="table is-fullwidth is-striped is-hoverable">
+          <thead>
+            <tr>
+              <!-- Table Headers -->
+              <th>Memo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Input Rows (Initial Row) -->
+            <tr class="timesheet-row modal-row">              
+              <td>
+                <div class="control">
+                  <div class="content is-small">
+                    <p>
+                      Please record specific entry details if necessary. Outbound or inbound phone call information is required. 
+                    </p>
+                    <ul>
+                      <li>Recipient Name: [Enter recipient name]</li>
+                      <li>Call Purpose: [Enter purpose of the call]</li>
+                      <li>Key Points Discussed: [Enter key points discussed]</li>
+                      <li>Follow-up Actions: [Enter follow-up actions]</li>
+                    </ul>
+                  </div>
+                  <textarea class="textarea is-small" placeholder="Normal textarea" name="notes" id="notes"></textarea>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
         <button class="button is-danger" type="button" id="clear-button">Clear</button>
         <button class="button is-success" type="submit">Save</button>
       </form>
     </div>
+  </div>
+  <button class="modal-close is-large" aria-label="close"></button>
+</div>
+
+<!-- Modal Structure -->
+<div id="modal-show-entry" class="modal">
+  <div class="modal-background"></div>
+  <div class="modal-content">
+      <div class="box content">
+          <p id="modal-note-content"></p>
+      </div>
   </div>
   <button class="modal-close is-large" aria-label="close"></button>
 </div>
