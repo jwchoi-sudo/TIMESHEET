@@ -81,6 +81,10 @@ const clentsData = {
           "clientname": "CKP_AUBURN"
         },
         {
+          "clientalias": "CNS",
+          "clientname": "CNS"
+        },
+        {
           "clientalias": "COMG",
           "clientname": "COMGEN AMERICA INC."
         },
@@ -195,6 +199,10 @@ const clentsData = {
         {
           "clientalias": "INN",
           "clientname": "INNOTIVE TECH, INC."
+        },
+        {
+          "clientalias": "ISTA",
+          "clientname": "ISTA, INC."
         },
         {
           "clientalias": "ITTIM",
@@ -403,6 +411,10 @@ const clentsData = {
         {
           "clientalias": "YBM",
           "clientname": "YBM TECH, INC."
+        },
+        {
+          "clientalias": "YUSUNG",
+          "clientname": "Yusung GA Corp"
         },
     ],
 };
