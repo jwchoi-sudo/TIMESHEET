@@ -1,24 +1,78 @@
-/* markdown.css */
+/* markdown.css - 수정된 버전 */
 
+/* 공통 스타일 */
 body {
     padding: 50px;
     font: 14px "Lucida Grande", Helvetica, Arial, sans-serif;
-}
-  
-.container {
-    max-width: 600px;
-    margin: 0 auto;
+    line-height: 1.6;
+    color: #333;
+    transition: background-color 0.3s, color 0.3s;
 }
 
+.container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 20px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+}
+
+/* 헤더 스타일 */
 h1, h2, h3, h4, h5, h6 {
     color: #333;
+    margin-top: 20px;
+    margin-bottom: 10px;
+    font-weight: bold;
 }
 
 h1 {
     border-bottom: 2px solid #333;
     padding-bottom: 10px;
+    font-size: 2em;
 }
 
+h2 {
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 8px;
+    font-size: 1.75em;
+}
+
+h3 {
+    font-size: 1.5em;
+}
+
+/* 문단 및 텍스트 */
+p {
+    margin: 20px 0;
+}
+
+strong {
+    font-weight: bold;
+}
+
+em {
+    font-style: italic;
+}
+
+hr {
+    border: 0;
+    height: 1px;
+    background: #ddd;
+    margin: 30px 0;
+}
+
+/* 리스트 */
+ul, ol {
+    margin: 20px;
+    padding-left: 10px; /* 들여쓰기 축소 */
+}
+
+li {
+    margin-bottom: 10px;
+    background: none; /* 배경 제거 */
+}
+
+/* 코드 스타일 */
 code {
     background-color: #f8f8f8;
     padding: 2px 5px;
@@ -29,46 +83,133 @@ code {
 
 pre {
     background-color: #f8f8f8;
-    padding: 10px;
+    padding: 15px;
     border: 1px solid #ddd;
     border-radius: 4px;
     overflow: auto;
     font-family: 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.4;
 }
 
+/* 블록 인용문 */
 blockquote {
-    border-left: 4px solid #ddd;
-    padding: 10px;
-    margin: 0 0 20px;
-    font-style: italic;
+    border-left: 4px solid #4078c0;
+    padding: 5px 5px;
+    margin: 5px 0;
+    background-color: #f1f1f1; /* 박스 배경 추가 */
+    font-style: normal;
+    color: #555;
 }
 
+blockquote p {
+    margin: 5px 0; /* 내부 텍스트의 기본 margin 제거 */
+}
+
+/* 링크 스타일 */
 a {
     color: #4078c0;
+    text-decoration: none;
+    transition: color 0.2s;
 }
 
 a:hover {
     color: #205493;
+    text-decoration: underline;
 }
 
-/* Add more styles as needed */
+/* 표 스타일 */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    background-color: #f8f8f8;
+}
 
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+}
+
+/* 이미지 스타일 */
 img {
-    border: 1px solid #0f0f0f;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin: 20px 0;
 }
 
-.custom-navbar {
-    transition: transform 0.3s;
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+    body {
+        padding: 20px;
+    }
+
+    .container {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 1.5em;
+    }
+
+    h2 {
+        font-size: 1.25em;
+    }
+
+    h3 {
+        font-size: 1.1em;
+    }
 }
 
-.navbar-scroll-up {
-transform: translateY(0);
-}
+/* 다크 모드 */
+@media (prefers-color-scheme: dark) {
+    body {
+        background-color: #121212;
+        color: #e1e1e1;
+    }
 
-.navbar-scroll-down {
-transform: translateY(-100%);
-}
+    .container {
+        background-color: #1e1e1e;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
 
-p {
-    margin: 20px;
+    h1, h2, h3, h4, h5, h6 {
+        color: #e1e1e1;
+    }
+
+    blockquote {
+        background-color: #2e2e2e;
+        border-left-color: #5294e2;
+        color: #ccc;
+    }
+
+    code, pre {
+        background-color: #2e2e2e;
+        border-color: #555;
+    }
+
+    a {
+        color: #5294e2;
+    }
+
+    a:hover {
+        color: #86b5f2;
+    }
+
+    table {
+        background-color: #2e2e2e;
+        border-color: #555;
+    }
+
+    th {
+        background-color: #3e3e3e;
+    }
 }

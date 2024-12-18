@@ -18,12 +18,12 @@ AAM의 개별 항목은 다음과 같습니다. 개별 항목은 발행 기준�
 1. [감사기준](#auditing-standards)
 2. [재고실사입회](#inventory-observation)
 3. [외부조회](#external-confirmation)
-4. [감사보고서 발행절차](#report-procedures) <준비중>
+4. [감사보고서 발행절차](#report-procedures)
 5. [감사기초이론과 Caseware 사용법](#caseware)
 
 ### 감사기준 <a name="auditing-standards" href="#auditing-standards">#</a>
 
-*(published: 12/17/2023)*
+*(published: 12/17/2023, Last updated: 12/16/2024)*
 
 본 섹션에서는 감사업무 수행시 우리가 준수하여야 할 (현행)감사기준 등을 안내합니다. 업무 수행 근거 등 필요 정보 참고 바랍니다. 
 
@@ -34,7 +34,7 @@ AAM의 개별 항목은 다음과 같습니다. 개별 항목은 발행 기준�
    - Introduction: CKP는 RSM US LLP의 메뉴얼에 따라 업무를 수행합니다. RSM 메뉴얼은 아래에 설명합니다. RSM 메뉴얼과 CKP의 QC 정책이 충돌할 경우 CKP QC 정책을 따릅니다.
    - Ethical Requirements: 윤리적 요구사항을 준수하여야 할 법인 소속원은 관련 Confirmation을 매년 서면으로 제출합니다.
 
-CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 다음을 참고할 수 있습니다.
+CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 다음을 참고할 수 있습니다. 단, RSM의 정책에 따라 RSM Alliance가 해체됨에 따라 아래 레퍼런스는 2024년 12월 현재 제한된 인원만 접근할 수 있으며, 신규 아이디 등록은 불가능합니다. RSM 이후 CKP의 Knowledge Base를 고려하여 아래 내용도 업데이트하겠습니다. 필요한 사항은 Local에 저장한 내용을 참고하시면 될 것같습니다.
 
 1. AICPA Auditing Standards
    
@@ -86,13 +86,11 @@ CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과
 
 ### 재고실사 입회 <a name="inventory-observation" href="#inventory-observation">#</a>
 
-*(published: 12/17/2023)*
+*(published: 12/17/2023, lase updated: 12/16/2024)*
 
 재고실사 입회 절차에 관하여 설명하고, 인스트럭션을 제공하겠습니다.
 
-재고의 실재성과 상태에 관한 감사절차 요구사항은 [GAM-US 501 paragraph.07-11](https://manuals.rsmallianceportal.com/sfc/GAM/Content/Topics-US/GAM-US/500-599/GAM-US-501.htm#Inventory)에서 확인할 수 있습니다. RSM은 재고 실사 관련하여 교육 자료를 제공하고 있습니다. 
-
-- [Inventory Observation Self-Study (44169)](https://rsmus.csod.com/ui/lms-learning-details/app/course/c32c3636-d8b1-42c4-ae30-f3118adba922)
+재고의 실재성과 상태에 관한 감사절차 요구사항은 [GAM-US 501 paragraph.07-11](https://manuals.rsmallianceportal.com/sfc/GAM/Content/Topics-US/GAM-US/500-599/GAM-US-501.htm#Inventory)에서 확인할 수 있습니다. 
 
 <br>
 
@@ -190,11 +188,11 @@ CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과
 
    1. 최종 재고리스트 수령 및 실사조정표 조서화
 
-   철수 후 최종 재고리스트를 수령합니다. 감사인은 재고실사리스트, 최종 재고리스트, 시산표상 계정잔액을 대사하여 차이 여부를 검증합니다. 이 때, 회사의 재고실사 결과와 Test Count 결과가 모두 반영되었는지 확인합니다.
+      철수 후 최종 재고리스트를 수령합니다. 감사인은 재고실사리스트, 최종 재고리스트, 시산표상 계정잔액을 대사하여 차이 여부를 검증합니다. 이 때, 회사의 재고실사 결과와 Test Count 결과가 모두 반영되었는지 확인합니다.
 
    2. 재고실사 입회메모 작성
 
-   재고실사 입회 시 알게된 정보를 기재하는 메모입니다. 주요 내용은, 장소, 날짜, 모집단, 재고금액, 담당자, 감사팀, 재고 보관 상태 및 통제, Test Count 결과 및 Follow-up 내용이 있습니다.
+      재고실사 입회 시 알게된 정보를 기재하는 메모입니다. 주요 내용은, 장소, 날짜, 모집단, 재고금액, 담당자, 감사팀, 재고 보관 상태 및 통제, Test Count 결과 및 Follow-up 내용이 있습니다.
 
 ### 외부조회 <a name="external-confirmation" href="#external-confirmation">#</a>
 
@@ -211,17 +209,114 @@ CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과
    - 적절한 조회처 선택
    - 조회서의 설계
    - 조회 발송 및 회수
-<!-- 
-#### 조회대상 결정
 
 
-#### 외부조회 Instruction -->
+### 감사보고서 발행절차 <a name="report-procedures" href="#report-procedures">#</a>
+
+감사보고서의 발행은, 업무 수임부터 감사보고서 발행 후 Archive까지 감사계약 사이클의 Key milestone입니다. 이하, 감사보고서 발행 절차를 설명하고, 관련하여 감사보고서 발행 전·후 수행되어야 할 절차를 요약합니다. 요약 내용은 감사업무 수행 내용을 모두 포함하고 있지 않습니다. 감사 기준과 관련 메뉴얼, 조서를 참고해주시기 바랍니다.
+<p></p>
+
+#### 중간감사
+
+감사인은 중간 감사(Interim Audit)로 회사의 재무보고 내부통제를 이해하고 평가합니다. 감사인은 중간감사 절차 수행 결과를 통해 입증감사절차의 성격·범위·시기를 결정합니다.
+
+#### Post Interim Events
+
+Post Interim Event에서 감사 업무팀은 다음에 대해 논의합니다.
+
+1. 위험에 대한 평가 결과 식별된 유의적 위험
+1. 감사 절차 설계 (위험에 대한 대응)
+2. 감사 절차의 수행과 클로징을 고려한 감사업무 수행일정 고객사와 협의
+3. 요청자료 목록 작성 및 송부 (공유폴더 등 Dataroom 셋업 포함)
+
+#### Substantive Procedures
+
+입증감사절차(Substantive Procedures)는 보고기간에 대한 회사의 장부 마감 후 수행합니다. 
+
+##### Closing
+
+일반적으로 우리가 알고 있는 법인세 반영 전 장부마감 절차(Pre-tax Closing, "클로징")는 다음과 같습니다.
+
+   <a href="/images/auditmethodology/book_closing_procedures.png" title="Click to view full-size image"><img src="/images/auditmethodology/book_closing_procedures.png" alt="그림" width="500px"></a>
+
+논의된 클로징 절차는 입증감사절차의 수행에 다음을 시사합니다.
+
+1. 입증감사절차는 클로징의 진행에 따라 순차적으로 수행될 수 있습니다. 
+
+   예를 들어, 재고 실사 결과(Inventory Quantity) 혹은 Cash 계정에 대한 입증 절차는 보고기간말 직후 수행할 수 있습니다. 그러나, 매출/매입에 대한 확정은 거래 상대방 서로의 결산에 종속되어 있어, 입증감사 절차를 수행 시점이 상대적으로 더 소요될 수 있습니다.
+
+2. 클로징에 대한 검토는 감사 절차의 최소한이며, 감사 절차의 부분일 뿐입니다.
+
+   우리의 감사 절차는 회사의 일반적인 장부마감 절차에서 다루지 않는 여러 항목을 포함합니다. 예를 들어 다음과 같은 항목은 재무보고 목적의 마감 절차에 포함되어야 합니다. 그러나, 우리가 담당하고 있는 대부분의 클라이언트는 이에 대해 대응할 역량이 부족합니다.
+
+   - 리스, 금융상품, 연결, 지분법, 법인세 등  
+   - 현금흐름표, 자본변동표 작성
+   - 주석 공시사항
+
+   우리는 해당 거래 및 공시를 검토하여 필요 사항이 누락된 경우 수정을 요구하게 됩니다.
+
+#### Pre-Tax Income
+
+대부분의 고객사는 자체 클로징 2주 이내에 세후이익을 확정하기는것을 목표로 결산을 진행합니다. 입증감사절차의 1차 목표는 세전이익을 확정하는 것입니다. 
+
+업무인차지는 고객과 협의하여 보고기간 종료 후 지체없이 가능한 입증절차를 진행해야합니다. 필드웍은 인터뷰와 실물 검사의 수행 효과성·효율성을 극대화하기 위한 전략적 선택일 뿐, 감사의견을 표명하기 위한 감사인의 증거 입수는 업무 수임전부터 보고서 발행까지 계속되어야합니다. 개별 업무진행에 따라 다를 수 있으나, 일반적으로 감사 증거의 입수는 다음과 같은 내용을 포함하며, 시점과 관련 계정을 함께 표시하였습니다.
+
+1. Physical Inspection - 보고기간 종료일 직전/직후 - 재고. 현금
+2. Confirmation - 보고기간 종료일 직후 - 타처보관재고. 은행 Deposit/Borrowing
+3. Analytical Procedures - Fieldwork - 계정 전반에 대한 분석/인터뷰
+4. Test of Details - Fieldwork - 샘플링을 통한 주요 계정 증빙 확인
+   - AR/AP Confirmation 대상 샘플링 및 발송/회수 
+   - 주요 계정 샘플링 Test
+   - 주요 계정 평가/추정에 대한 절차 진행
+5. Disclosure - Fieldwork - 공시 필요 정보 입수 / 관련 증빙 확인
+6. Cashflow - Fieldwork - 투자/재무 계정 현금/비현금 거래 파악. 영업현금흐름 작성. 
+7. Adjusting Entry - Fieldwork - 주요 수정사항 검토/반영
+8. Journal Entry Test - Fieldwork - 오류/부정의 적발. 내부통제 평가.
+
+세전이익은 요청 자료를 모두 입수하여 필요 절차를 수행한 후, 중요 수정사항이 반영되어 특이사항이 없는 상태에 확정됩니다.
+
+> 업무인차지는 절차 진행과정에서 요청자료리스트를 업데이트하여 자료 수령 여부를 관리합니다.  
+> 또한, 정산표를 관리하여 세전이익이 확정되기 전 자본변동표와 현금흐름표를 작성하여 재무제표에 중요한 이슈가 없는지 확인합니다.
+
+#### Tax Provision
+
+확정 세전이익에서 세무조정을 통해 과세관청과 납세 관련 권리 의무 관계가 확정(추정)되고, 법인세 회계기준에 따른 이연법인세 역시 계산할 수 있습니다.
+
+#### After-Tax Income
+
+세후이익은 세전이익에 세무조정분개를 반영하여 확정합니다.
+
+#### Conclusion
+
+세후이익이 확정되고, 재무제표와 주석 공시 내용이 충실하게 확인된 이후 감사업무 결론 절차를 진행하여 의견을 형성합니다.
+
+#### 발행
+
+발행절차는 다음 순서로 진행합니다. 발행절차의 진행에서 최종 보고서의 소프트카피는 AIC가 핸들링합니다. AIC는 항상 최종 버전과 발행 과정에서 산출물을 관리합니다. AIC의 발행 관리책임은 Docket 사인오프 완료까지입니다.
+
+   |Task|Audit Report|FS|Description|Version|Output|Review<br>Verify|
+   |-|-|-|-|-|-|-|
+   |Audit Report - Draft|o|o|감사결과를 종합적으로 고려하여 감사보고서 초안을 작성하고, 감사받은 재무제표를 첨부|yyyymmdd draft||AIC|
+   |Proof Reading|o|o|지정된 스텝은 Proof Reading Checklist를 참고하여 Draft를 교정하고, 인차지는 교정결과를 반영하여 리뷰용 감사보고서를 준비|yyyymmdd prepared|Compare Report 1<br>Proof Reading Checklist|Designated Staff|
+   |EM Reivew|o|o|감사업무팀의 업무 결과가 반영된 감사보고서와 재무제표, 관련 감사증거를 전반적으로 검토하여 감사의견의 표명이 감사기준에 부합하는지 확인|yyyymmdd v1|Compare Report 2|Engagement Manager|
+   |EP Review|o|o|위와 같음|yyyymmdd v2|Compare Report 3|Engagement Partner|
+   |EQRP Reivew<br>(if any)|o|o|위와 같음. 다만, 해당 수정사항의 반영이나 보고서의 최종 발행 결정은 EP의 판단에 따름 |yyyymmdd v3|Compare Report 4|Engagement Quality Reviewer|
+   |Preparer to confirm||o|감사보고서에 첨부될 최종 재무제표를 회사에 송부하여, 특이사항이 없는 경우 별도로 송부하는 **Management Rep. Letter**에 첨부하여 회신 요청. 아래 Minor Adjustment가 반영될 경우 수정본 첨부. 산출물은 Delivery Staff에게 제출 |yyyymmdd v4 #|Compare Report 4 #<br>**Management Rep. Letter(including Final FS)**|Company|
+   |Minor Adjustment|o|o|회사의 수정 요청이나, 감사팀의 발행 전 검토(Delivery Check 포함)를 통해 편집상 또는 중요하지 않은 수정사항이 발견된 경우 EP에 보고 후 수정|yyyymmdd v4 #|Compare Report 4 #|AIC|
+   |Tie-out|o|o|인차지는 최종 감사보고서와 재무제표, 주석의 정보를 관련 Workpaper의 정보에 Circle-up 하여 Tie-out 조서를 작성. Tie-out 조서는 하드카피로 작성하고, EM/EP 사인을 받음. 결과물 Delivery Staff에게 제출 |yyyymmdd FINAL|**yyyymmdd FINAL Tie-out**|AIC|
+   |Delivery|o|o|Delivery Staff은 발송 전 Delivery Checklist를 작성하며, 요건에 부합하는 경우 보고서를 수신처에 송부하여 발행. 주요 요건은 다음과 같음 <br>1. Management Rep. Letter 입수<br>2. ICA의 Tie-out 조서 입수<br>3. Tie-out 조서의 FS와 Rep. Letter에 첨부된 FS 일치<br>4. Tie-out 조서 정보와 Tie-out된 관련 조서의 내용 일치<br>5. 기타 체크리스트상 요건 충족 |-|E-mail|Designated Staff|
+   |Post-Delivery|o|o|Delivery Staff은 발송 후 Delivery Checklist를 작성 후 ICA에게 송부|-|Delivery Checklist(including Management Rep. Letter and FINAL Tie-out) |Designated Staff|
+   |DOCKET Signoff|o|o|ICA는 Docket를 작성하여, Post Delivery Output을 첨부하고 업무참여자에게 사인오프 요청|-|**Docket(signed)**|AIC|
+
+#### Archive
+
+감사의견을 뒷받침하는 감사증거는 법규 혹은 전문가기준이 요구하는 기한 내에 입고처리하여야합니다.
 
 ### 감사기초이론과 Caseware 사용법 <a name="caseware" href="#caseware">#</a>
 
-*(published: 12/17/2023, updated: 1/6/2024)*
+*(published: 12/17/2023, last updated: 12/16/2024)*
 
-별도 문서인 [Introduction to Caseware Working Papers and Audit](/auditguide/caseware)에서는 감사의 기초 이론과 Caseware 사용법을 설명합니다.
+별도 문서인 [Introduction to Caseware Working Papers and Audit](/auditguide/caseware)에서는 감사의 기초 이론과 Caseware 사용법을 설명합니다. 단, 2024년 12월 현재 RSM Alliance가 해체됨에 따라 Caseware는 오피스 감사업무의 Enabler로 더 이상 사용하지 않습니다. 링크의 문서에서는 감사의 기초 이론을 확인하시면 좋을 것 같습니다.
 
 ## Forms and Templates <a name="forms-and-templates" href="#forms-and-templates">#</a>
 
@@ -248,16 +343,29 @@ CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과
 5. Inventory Confirmation Form(2023) [word](https://drive.google.com/uc?export=download&id=15Wj8EjqkMCgJKa81c2jmmZznRt0p0REO)
 
    타처보관 재고자산 조회 서식을 공유합니다. 해당 서식에는 회사에서 수령한 기말 타처보관 명세를 조회목적으로 편집하여 첨부합니다. 명세에는 Letter에서 지시한 바와 같이 상태에 대해 코멘트하고 싶은 경우 체크할 수 있는 Column을 제공합니다. 
+   
+6. Materiality(2024) [excel](/)
+
+   중요성 서식입니다. 계획부터 종료까지 중요성 설정 금액과 합리적 근거를 문서화하였습니다.
+
+7. Journal Entry Test(2024) [word](/)
+
+   분개장에 대한 완전성, 부정위험 등에 대한 확인 절차에 사용합니다.
+
+8. Proofreading Checklist(2024) [word](/)
+
+   인차지의 최초 Draft에 대한 Proofreading 절차에서 필수 수행과제를 나열합니다. 수기로 작성하여 제출합니다. 
+
+9. Delivery Checklist(2024) [word](/)
+
+   최종 발행 전후 절차에서 필수 수행과제를 나열합니다. 수기로 작성하여 제출합니다. 
+
 
 <!-- ### Workpapers
-
-#### Materiality
 
 #### Job Assignment
 
 ####  Understanding and Risk Assessments
-
-#### Interim Wrap-up Memo
 
 #### WTB
    
