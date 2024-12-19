@@ -320,19 +320,19 @@ Post Interim Event에서 감사 업무팀은 다음에 대해 논의합니다.
 
 ## Forms and Templates <a name="forms-and-templates" href="#forms-and-templates">#</a>
 
-*(published: 12/17/2023)*
+*(published: 12/17/2023, last updated: 12/19/2024)*
 
 감사업무에 사용할 현행 서식을 제공합니다. Online Form은 링크로 이동하여 작성·PDF 출력하여 조서화 할 수 있습니다(현재는 제공하고 있지 않습니다). Offline Form은 다운로드하여 작성 후 조서화합니다. 
 
-1. Inventory Observation Form(2023) [word](https://drive.google.com/uc?export=download&id=12cCTBGIiUTB720mv4dkvLi65BylgrSZ8)
+1. Inventory Observation Form(2024) [word](https://drive.google.com/uc?export=download&id=1lRiOOKBoUs_Z6te-qJGuv8mJLG6F-2ur)
 
-   CKP 내부 공유 서식을 오피스 상황에 맞게 수정하였습니다. End note의 인스트럭션을 참고하여 표시한 부분을 수정합니다. 해당 서식은, 작성 및 첨부된 다른 감사증거에 부합하여야 합니다.
+   CKP 내부 공유 서식을 오피스 상황에 맞게 수정하였습니다. Endnote의 인스트럭션을 참고하여 표시한 부분을 수정합니다. 재고실사 관련 조서와 상호 참조합니다. 또한, 전기 재고실사, 당기 중간감사까지 파악한 재고 실사 관련 리스크에 어떻게 대응하였는지 기록합니다.
 
 2. Report Docket(2023) [word](https://drive.google.com/uc?export=download&id=12wVJ5Y08Vl7OuLjxbKpYqsexOBpS24Uw)
 
    보고서 발행 관리 목적으로 Report Docket를 제정합니다. 감사 종료 단계에서 발행까지 업무를 관리합니다. Report Docket은 Auditor In-Charge(AIC)가 핸들링하며, Review 종료 후 발행 시점에 Delivery 담당자에게 제출합니다. End note에 인스트럭션이 있습니다.
 
-3. Test of Detail Sampling(2023) [excel](https://drive.google.com/uc?export=download&id=13pnplmq07dSmjtTh6foxv40XbGQCsbzr)
+3. Test of Detail Sampling(2024) [excel](https://drive.google.com/uc?export=download&id=1-EIWG0J9u2bcLiggV5ro591EFwPJB-Rn)
 
    TOD 수행시 MUS, Random Sampling을 수행할 수 있는 엑셀시트입니다.  
 
@@ -340,23 +340,23 @@ Post Interim Event에서 감사 업무팀은 다음에 대해 논의합니다.
 
    현금 실사에 사용하는 서식입니다. 현금 실사를 수행하고 모두 반납하였음을 보관 담당자와 확인합니다. 현금 실사 조서는 Cash and Cash Equivalent 조서에서 참조합니다.
 
-5. Inventory Confirmation Form(2023) [word](https://drive.google.com/uc?export=download&id=15Wj8EjqkMCgJKa81c2jmmZznRt0p0REO)
+5. Inventory Confirmation Form(2024) [word](https://drive.google.com/uc?export=download&id=1lOXvcQWC0iyxU1YFwMXtg3inR3NJdFza)
 
    타처보관 재고자산 조회 서식을 공유합니다. 해당 서식에는 회사에서 수령한 기말 타처보관 명세를 조회목적으로 편집하여 첨부합니다. 명세에는 Letter에서 지시한 바와 같이 상태에 대해 코멘트하고 싶은 경우 체크할 수 있는 Column을 제공합니다. 
-   
-6. Materiality(2024) [excel](/)
 
-   중요성 서식입니다. 계획부터 종료까지 중요성 설정 금액과 합리적 근거를 문서화하였습니다.
+6. Materiality(2024) [excel](https://drive.google.com/uc?export=download&id=1lTNpKaQ_UUb9fd39wGNpSOfhQIWmPuL3)
+
+   중요성 서식입니다. 계획부터 종료까지 중요성 설정 금액과 합리적 근거를 문서화합니다.
 
 7. Journal Entry Test(2024) [word](/)
 
    분개장에 대한 완전성, 부정위험 등에 대한 확인 절차에 사용합니다.
 
-8. Proofreading Checklist(2024) [word](/)
+8. Proofreading Checklist(2024) [word](https://drive.google.com/uc?export=download&id=1lZtEiRoEzMAyxRzje_G2xz1Ead0Hzgwm)
 
    인차지의 최초 Draft에 대한 Proofreading 절차에서 필수 수행과제를 나열합니다. 수기로 작성하여 제출합니다. 
 
-9. Delivery Checklist(2024) [word](/)
+9. Delivery Checklist(2024) [word](https://drive.google.com/uc?export=download&id=1lcyZO0jJUrm4HxfEYPjlASgkI8uVwYod)
 
    최종 발행 전후 절차에서 필수 수행과제를 나열합니다. 수기로 작성하여 제출합니다. 
 
