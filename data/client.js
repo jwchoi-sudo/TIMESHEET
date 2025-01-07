@@ -15,14 +15,6 @@ const clentsData = {
             "employeename": "JWC"
         },
         {
-            "employeecode": "003",
-            "employeename": "EYJ"
-        },
-        {
-            "employeecode": "004",
-            "employeename": "DHK"
-        },
-        {
             "employeecode": "005",
             "employeename": "WHJ"
         },
@@ -33,14 +25,6 @@ const clentsData = {
         {
             "employeecode": "007",
             "employeename": "EMJ"
-        },
-        {
-            "employeecode": "008",
-            "employeename": "HMC"
-        },
-        {
-            "employeecode": "009",
-            "employeename": "HSP"
         },
         {
             "employeecode": "010",
@@ -54,6 +38,28 @@ const clentsData = {
             "employeecode": "012",
             "employeename": "YJC"
         },
+        {
+            "employeecode": "-",
+            "employeename": "-"
+        },
+        
+        {
+          "employeecode": "003",
+          "employeename": "EYJ"
+        },
+        {
+            "employeecode": "004",
+            "employeename": "DHK"
+        },
+        
+        {
+          "employeecode": "008",
+          "employeename": "HMC"
+        },
+        {
+            "employeecode": "009",
+            "employeename": "HSP"
+        },
     ],    
     clients: [
         {
@@ -63,6 +69,10 @@ const clentsData = {
         {
           "clientalias": "3E",
           "clientname": "3E TECH LLC"
+        },
+        {
+          "clientalias": "AJECC",
+          "clientname": "AJIN ElECTRONICS COMPONENTS USA"
         },
         {
           "clientalias": "B&J",
@@ -135,10 +145,6 @@ const clentsData = {
         {
           "clientalias": "DWA",
           "clientname": "DAEWON AMERICA INC."
-        },
-        {
-          "clientalias": "DWECC",
-          "clientname": "DWECC USA INC."
         },
         {
           "clientalias": "DYA",

@@ -96,7 +96,7 @@ router.post('/', isAuthenticated, async (req, res, next) => {
      // 쿼리 유지
      const page = parseInt(req.query.page) || 1;
      const limit = parseInt(req.query.limit) || 100;
-     res.redirect(`/?page=${page}&limit=${limit}`);
+     res.redirect(`/index?page=${page}&limit=${limit}`);
   } catch (error) {
      console.error('Error saving data:', error.message);
      const errorMessage = error.message;
