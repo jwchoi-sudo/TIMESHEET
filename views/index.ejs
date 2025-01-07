@@ -12,24 +12,21 @@
   <% } %>  
   <!-- Add more sections for other types of flash messages as needed -->
 <div class="container is-fluid">
-  <div class="columns">
+  <div class="columns is-mobile is-vcentered">
+    <!-- 필터 입력 필드 -->
     <div class="column">
-      <h2 class="title"><b>Timesheet</b></h2>
-    </div>
-  </div>
-  <div class="columns is-mobile">
-    <div class="column is-four-fifths">
-      <div class="field">
-        <div class="control">
-          <input class="input" type="text" id="table-filter" placeholder="Type to filter">
-        </div>
+      <div class="field has-addons">
+        <p class="control is-expanded">
+          <input class="input is-rounded" type="text" id="table-filter" placeholder="Filter entries...">
+        </p>
       </div>
     </div>
+    
+    <!-- 버튼 그룹 -->
     <div class="column">
-      <button class="button is-link is-outlined has-text-weight-bold js-modal-trigger" id="new-entry-button" data-target="modal-new-entry">New Entry</button>
-    </div>
-    <div class="column">
-      <button class="button is-link is-outlined has-text-weight-bold" id="export-to-clipboard">Export to clipboard</button>
+      <div class="buttons has-addons">
+        <button class="button is-link is-outlined has-text-weight-bold js-modal-trigger" id="new-entry-button" data-target="modal-new-entry">New Entry</button>
+      </div>
     </div>
   </div>
   
@@ -92,7 +89,12 @@
         <% }); %>
       </tbody>
     </table>
-  </div>      
+  </div>
+  <!-- 페이지네이션 -->
+  <nav class="pagination mt-5" role="navigation" aria-label="pagination" style="justify-content: flex-end;">
+    <a class="pagination-previous button is-link is-outlined has-text-weight-bold" href="/index?page=<%= page - 1 %>&limit=<%= limit %>" <% if (page <= 1) { %> disabled <% } %>>← Previous</a>
+    <a class="pagination-next button is-link is-outlined has-text-weight-bold" href="/index?page=<%= page + 1 %>&limit=<%= limit %>" <% if (page >= totalPages) { %> disabled <% } %>>Next →</a>
+  </nav>  
 </div>
 
 <div id="modal-new-entry" class="modal is-fullwidth">

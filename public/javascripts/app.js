@@ -51,7 +51,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const filterInput = document.getElementById('table-filter');
   if (filterInput) {
     filterInput.addEventListener('input', () => {
-      filterTable(filterInput.value.toLowerCase());
+      const filterValue = filterInput.value.toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      params.set('filter', filterValue); // 필터 쿼리 추가
+      params.set('page', 1); // 필터 변경 시 첫 페이지로 이동
+      window.location.search = params.toString(); // URL 업데이트
     });
   }
 
@@ -63,14 +67,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Filter Table
+  // Filter Table - Local Filtering (Deprecated for server-side filtering)
   function filterTable(filterValue) {
     const rows = document.querySelectorAll('.table tbody tr');
 
     rows.forEach((row) => {
-      // Check if the row has the class 'modal-row'
       const isModalRow = row.classList.contains('modal-row');
-      
       if (!isModalRow) {
         const text = row.textContent.toLowerCase();
         row.style.display = text.includes(filterValue) ? '' : 'none';
@@ -84,7 +86,6 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const textToCopy = visibleRows
       .map(row => {
-        // Exclude the first cell in each row (Edit button column)
         const cells = Array.from(row.cells).slice(1);
         return cells.map(cell => cell.textContent).join('\t');
       })
@@ -105,11 +106,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // Add a click event on each of them
   $navbarBurgers.forEach(el => {
     el.addEventListener('click', () => {
-      // Get the target from the "data-target" attribute
       const target = el.dataset.target;
       const $target = document.getElementById(target);
 
-      // Toggle the "is-active" class on both the "navbar-burger" and the "navbar-menu"
       el.classList.toggle('is-active');
       $target.classList.toggle('is-active');
     });

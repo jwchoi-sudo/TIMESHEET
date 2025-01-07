@@ -147,11 +147,14 @@ app.get('/', async function(req, res, next) {
 app.post('/', function(req, res, next) {
   next(); // Continue to passport.authenticate
 }, passport.authenticate('local', {
-  successRedirect: '/index',
   failureRedirect: '/',
 }), function(req, res) {
   console.log("Authentication successful.");
-  // Additional logic if needed
+
+  // 쿼리 파라미터 유지
+  const page = req.query.page || 1;
+  const limit = req.query.limit || 100;
+  res.redirect(`/index?page=${page}&limit=${limit}`);
 });
 
 app.use('/index', isAuthenticated, indexRouter);
