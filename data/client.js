@@ -147,6 +147,10 @@ const clentsData = {
           "clientname": "DAEWON AMERICA INC."
         },
         {
+          "clientalias": "DWECC",
+          "clientname": "DWECC USA INC."
+        },
+        {
           "clientalias": "DYA",
           "clientname": "DUCKYANG AMERICA INC"
         },

@@ -52,22 +52,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (filterInput) {
     filterInput.addEventListener('input', () => {
       const filterValue = filterInput.value.toLowerCase();
-      const params = new URLSearchParams(window.location.search);
-      params.set('filter', filterValue); // 필터 쿼리 추가
-      params.set('page', 1); // 필터 변경 시 첫 페이지로 이동
-      window.location.search = params.toString(); // URL 업데이트
+      filterTable(filterValue); // 로컬 필터링 추가
     });
   }
 
-  // Add a click event listener to the export-to-clipboard button
-  const exportButton = document.getElementById('export-to-clipboard');
-  if (exportButton) {
-    exportButton.addEventListener('click', () => {
-      exportFilteredTableToClipboard();
-    });
-  }
-
-  // Filter Table - Local Filtering (Deprecated for server-side filtering)
+  // Local filtering function
   function filterTable(filterValue) {
     const rows = document.querySelectorAll('.table tbody tr');
 
@@ -77,6 +66,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const text = row.textContent.toLowerCase();
         row.style.display = text.includes(filterValue) ? '' : 'none';
       }
+    });
+  }
+
+  // Add a click event listener to the export-to-clipboard button
+  const exportButton = document.getElementById('export-to-clipboard');
+  if (exportButton) {
+    exportButton.addEventListener('click', () => {
+      exportFilteredTableToClipboard();
     });
   }
 
