@@ -163,6 +163,10 @@ const clentsData = {
           "clientname": "ETK INC"
         },
         {
+          "clientalias": "FALAND",
+          "clientname": "F.A LAND USA INC"
+        },
+        {
           "clientalias": "FGAT",
           "clientname": "Fursys Georgia Alabama Trading LLC"
         },
