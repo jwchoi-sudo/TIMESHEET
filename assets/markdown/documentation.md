@@ -298,6 +298,7 @@ Post Interim Event에서 감사 업무팀은 다음에 대해 논의합니다.
    |-|-|-|-|-|-|-|
    |Audit Report - Draft|o|o|감사결과를 종합적으로 고려하여 감사보고서 초안을 작성하고, 감사받은 재무제표를 첨부|yyyymmdd draft||AIC|
    |Proof Reading|o|o|지정된 스텝은 Proof Reading Checklist를 참고하여 Draft를 교정하고, 인차지는 교정결과를 반영하여 리뷰용 감사보고서를 준비|yyyymmdd prepared|Compare Report 1<br>Proof Reading Checklist|Designated Staff|
+   |Proof Reading|-|o|지정된 스텝은 Proof Reading Checklist를 참고하여 Draft를 교정하고, 인차지는 교정결과를 반영하여 리뷰용 감사보고서를 준비|yyyymmdd prepared|Compare Report 1<br>Proof Reading Checklist|Designated Staff|
    |EM Reivew|o|o|감사업무팀의 업무 결과가 반영된 감사보고서와 재무제표, 관련 감사증거를 전반적으로 검토하여 감사의견의 표명이 감사기준에 부합하는지 확인|yyyymmdd v1|Compare Report 2|Engagement Manager|
    |EP Review|o|o|위와 같음|yyyymmdd v2|Compare Report 3|Engagement Partner|
    |EQRP Reivew<br>(if any)|o|o|위와 같음. 다만, 해당 수정사항의 반영이나 보고서의 최종 발행 결정은 EP의 판단에 따름 |yyyymmdd v3|Compare Report 4|Engagement Quality Reviewer|
