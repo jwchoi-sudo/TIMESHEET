@@ -347,6 +347,10 @@ const clentsData = {
           "clientname": "SAMKEE AMERICA INC"
         },
         {
+          "clientalias": "SAMME",
+          "clientname": "SAMSUNG MECHATRONICS CORP."
+        },
+        {
           "clientalias": "SAMWON",
           "clientname": "SAMWON AMERICA LLC"
         },
