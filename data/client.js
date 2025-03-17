@@ -131,6 +131,10 @@ const clentsData = {
           "clientname": "DH SOLUTION, INC."
         },
         {
+          "clientalias": "DKCH",
+          "clientname": "DKCH PEARL LLC"
+        },
+        {
           "clientalias": "DONG-A",
           "clientname": "DONG-A USA, INC."
         },
@@ -249,6 +253,10 @@ const clentsData = {
         {
           "clientalias": "JUMP",
           "clientname": "JUMP FOR JOY LLC"
+        },
+        {
+          "clientalias": "JWHDNGS",
+          "clientname": "JW Holdings INC"
         },
         {
           "clientalias": "KC",
