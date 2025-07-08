@@ -3,44 +3,44 @@
 const clentsData = {
     employee: [
         {
-            "employeecode": "CODE",
-            "employeename": "NAME"
+          "employeecode": "CODE",
+          "employeename": "NAME"
         },
         {
-            "employeecode": "001",
-            "employeename": "SJH"
+          "employeecode": "001",
+          "employeename": "SJH"
         },
         {
-            "employeecode": "002",
-            "employeename": "JWC"
+          "employeecode": "002",
+          "employeename": "JWC"
         },
         {
-            "employeecode": "005",
-            "employeename": "WHJ"
+          "employeecode": "005",
+          "employeename": "WHJ"
         },
         {
-            "employeecode": "006",
-            "employeename": "YSS"
+          "employeecode": "006",
+          "employeename": "YSS"
         },
         {
-            "employeecode": "007",
-            "employeename": "EMJ"
+          "employeecode": "007",
+          "employeename": "EMJ"
         },
         {
-            "employeecode": "010",
-            "employeename": "SMJ"
+          "employeecode": "010",
+          "employeename": "SMJ"
+        },        
+        {
+          "employeecode": "012",
+          "employeename": "YJC"
         },
         {
-            "employeecode": "011",
-            "employeename": "SHL"
+          "employeecode": "013",
+          "employeename": "SDP"
         },
         {
-            "employeecode": "012",
-            "employeename": "YJC"
-        },
-        {
-            "employeecode": "-",
-            "employeename": "-"
+          "employeecode": "-",
+          "employeename": "-"
         },
         
         {
@@ -48,8 +48,8 @@ const clentsData = {
           "employeename": "EYJ"
         },
         {
-            "employeecode": "004",
-            "employeename": "DHK"
+          "employeecode": "004",
+          "employeename": "DHK"
         },
         
         {
@@ -57,8 +57,12 @@ const clentsData = {
           "employeename": "HMC"
         },
         {
-            "employeecode": "009",
-            "employeename": "HSP"
+          "employeecode": "009",
+          "employeename": "HSP"
+        },
+        {
+          "employeecode": "011",
+          "employeename": "SHL"
         },
     ],    
     clients: [
@@ -203,6 +207,10 @@ const clentsData = {
           "clientname": "HAMCO SFO CORP"
         },
         {
+          "clientalias": "HAMSV",
+          "clientname": "HAMCO SVA"
+        },
+        {
           "clientalias": "HANA",
           "clientname": "HANA FACTORY AUTOMATION CORPORATION"
         },
@@ -273,6 +281,14 @@ const clentsData = {
         {
           "clientalias": "KORENS",
           "clientname": "KORENS USA INC."
+        },
+        {
+          "clientalias": "KX",
+          "clientname": "KX LOGISTICS"
+        },
+        {
+          "clientalias": "LA2KO",
+          "clientname": "LA2KO LLC"
         },
         {
           "clientalias": "MJSYSTEM",
@@ -355,6 +371,10 @@ const clentsData = {
           "clientname": "SAMKEE AMERICA INC"
         },
         {
+          "clientalias": "SAMKWANG",
+          "clientname": "SAMKWANG USA INC"
+        },
+        {
           "clientalias": "SAMME",
           "clientname": "SAMSUNG MECHATRONICS CORP."
         },
@@ -397,6 +417,10 @@ const clentsData = {
         {
           "clientalias": "SNJ",
           "clientname": "SNJ AMERICA CORPORATION"
+        },
+        {
+          "clientalias": "SOLCO",
+          "clientname": "SOLCO BIOMEDICAL CORP"
         },
         {
           "clientalias": "SUWON",
