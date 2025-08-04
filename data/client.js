@@ -166,6 +166,10 @@ const clentsData = {
           "clientalias": "ECOCAB",
           "clientname": "ECOCAB AMERICA CORP"
         },
+                {
+          "clientalias": "EASYFLEX",
+          "clientname": "EASYFLEX INC"
+        },
         {
           "clientalias": "ETK",
           "clientname": "ETK INC"
