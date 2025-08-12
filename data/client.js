@@ -326,6 +326,10 @@ const clentsData = {
           "clientalias": "NVH",
           "clientname": "NVH USA INC"
         },
+                {
+          "clientalias": "NVH GA",
+          "clientname": "NVH GEORGIA LLC"
+        },
         {
           "clientalias": "Oblato",
           "clientname": "Oblato, Inc."
