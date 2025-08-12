@@ -275,6 +275,10 @@ const clentsData = {
           "clientname": "KC SOL-TECH INC"
         },
         {
+          "clientalias": "KGA",
+          "clientname": "KGA TECH CORP"
+        },
+        {
           "clientalias": "KMIN",
           "clientname": "KMIN USA INC."
         },
