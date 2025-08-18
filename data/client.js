@@ -435,6 +435,10 @@ const clentsData = {
           "clientname": "SOLCO BIOMEDICAL CORP"
         },
         {
+          "clientalias": "SOOSUNG",
+          "clientname": "SOOSUNG MACHINERY CORPORATION"
+        },
+        {
           "clientalias": "SUWON",
           "clientname": "SUWON BBQ INC."
         },
