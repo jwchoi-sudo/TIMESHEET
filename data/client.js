@@ -39,6 +39,10 @@ const clentsData = {
           "employeename": "SDP"
         },
         {
+          "employeecode": "014",
+          "employeename": "SCK"
+        },
+        {
           "employeecode": "-",
           "employeename": "-"
         },
