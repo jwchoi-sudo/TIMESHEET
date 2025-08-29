@@ -187,6 +187,10 @@ const clentsData = {
           "clientname": "Fursys Georgia Alabama Trading LLC"
         },
         {
+          "clientalias": "FINE",
+          "clientname": "FINE USA INC"
+        },
+        {
           "clientalias": "FRACTAL",
           "clientname": "FRACTAL COMMUNICATION INC"
         },
