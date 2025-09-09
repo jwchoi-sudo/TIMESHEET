@@ -3,6 +3,9 @@
     <div class="columns is-centered">
       <div class="column is-one-third">
         <form method="POST" action="/">
+        <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <% } %>
           <div class="field">
             <label class="label">Username</label>
             <div class="control">

@@ -1,198 +1,195 @@
+// Load env first
 require('dotenv').config();
 
-const createError = require('http-errors');
+// Core
 const path = require('path');
+const express = require('express');
 const cookieParser = require('cookie-parser');
 const logger = require('morgan');
-const helmet = require('helmet'); // Basic protection module
+
+// Security / Templates
+const helmet = require('helmet');                 // (선택) 기본 보안 헤더
+const csrf = require('csurf');                    // CSRF protection
 const expressLayouts = require('express-ejs-layouts');
 
-const express = require('express');
-const passport = require('passport') // Passport
-const LocalStrategy = require('passport-local').Strategy
+// Auth
+const passport = require('passport');
+const LocalStrategy = require('passport-local').Strategy;
+const bcrypt = require('bcrypt');
 
-// Controllers
-const {isAuthenticated, configureSession} = require('./controllers/middlewares'); // Adjust the path as needed
+// Controllers / Session
+const { isAuthenticated, configureSession } = require('./controllers/middlewares');
 
-// Bcrypt
-const bcrypt = require('bcrypt')
-
-// APP
-const app = express();
-
-// Use express-ejs-layouts middleware
-app.use(expressLayouts);
-
-// Routing
+// Routers
 const indexRouter = require('./routes/index');
 const markdownRouter = require('./routes/auditguide');
 
-// view engine setup
+// App
+const app = express();
+
+/* ---------------------------------------------------
+ * 1) View engine & layout
+ * --------------------------------------------------- */
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
-app.set('layout', 'layouts/layout'); // Specify the default layout file (layouts/layout.ejs)
+app.use(expressLayouts);
+app.set('layout', 'layouts/layout'); // views/layouts/layout.ejs
 
+/* ---------------------------------------------------
+ * 2) Logger / parsers / cookies
+ * --------------------------------------------------- */
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
-// Set Statics
-app.use(express.static(path.join(__dirname, 'public')));
+/* ---------------------------------------------------
+ * 3) Static (CSRF보다 반드시 앞에!)
+ *    개발 중 캐시를 약하게 해서 최신 파일을 바로 받도록 설정
+ * --------------------------------------------------- */
+const isDev = process.env.NODE_ENV !== 'production';
+app.locals.assetVersion = isDev ? Date.now() : (require('./package.json').version || Date.now());
+app.use(
+  express.static(path.join(__dirname, 'public'), {
+    etag: !isDev,
+    lastModified: !isDev,
+    maxAge: isDev ? 0 : '1d',
+    setHeaders: (res) => {
+      if (isDev) res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    },
+  })
+);
 
-// helmet
+/* ---------------------------------------------------
+ * 4) Session → Passport → CSRF (순서 매우 중요!)
+ * --------------------------------------------------- */
+app.use(configureSession());
+app.use(passport.initialize());
+app.use(passport.session());
+
+// CSRF (세션 기반). 기본적으로 GET/HEAD/OPTIONS는 허용됨.
+app.use(csrf());
+
+/* ---------------------------------------------------
+ * 5) res.locals (모든 뷰에서 사용 가능)
+ * --------------------------------------------------- */
+app.use((req, res, next) => {
+  try {
+    res.locals.csrfToken = req.csrfToken(); // EJS에서 <%= csrfToken %>
+  } catch {
+    res.locals.csrfToken = null;
+  }
+  // layout에서 캐시버스트
+  res.locals.assetVersion = app.locals.assetVersion;
+  next();
+});
+
+/* ---------------------------------------------------
+ * 6) (선택) Helmet - 필요하면 주석 해제
+ * --------------------------------------------------- */
 // app.use(helmet());
-// app.use(
-//   helmet.contentSecurityPolicy({
-//     directives: {
-//       defaultSrc: ["'self'"],
-//     },
-//   })
-// );
 
-//MongoDB
+/* ---------------------------------------------------
+ * 7) DB
+ * --------------------------------------------------- */
 const mongoose = require('mongoose');
-
-const MongodbURI = process.env.MONGODB_URI
+const MongodbURI = process.env.MONGODB_URI;
 mongoose.connect(MongodbURI);
 const db = mongoose.connection;
 
-db.on('error', console.error.bind(console, 'MongoDB connection error:'));
+db.on('error', (err) => {
+  console.error('MongoDB connection error:', err);
+});
 db.once('open', () => {
   console.log('Connected to MongoDB');
 });
 
-// Handle MongoDB connection error
-db.on('error', (err) => {
-  console.error('MongoDB connection error:', err);
-  process.exit(1); // Exit the application if unable to connect to MongoDB
-});
+/* ---------------------------------------------------
+ * 8) Passport Local Strategy
+ *    - 시작 시 동기 해시 생성으로 레이스컨디션 제거
+ * --------------------------------------------------- */
+const users = [
+  {
+    id: 1,
+    username: 'user',
+    passwordHash: bcrypt.hashSync(process.env.PASSWORD || 'changeme', 10),
+  },
+];
 
-// session
-app.use(configureSession());
+passport.use(
+  new LocalStrategy((username, password, done) => {
+    const user = users.find((u) => u.username === username);
+    if (!user) return done(null, false, { message: 'Incorrect username.' });
 
-// Passport Local Strategy
-app.use(passport.initialize())
-app.use(passport.session())
-
-// Users
-const saltRounds = 10;
-const users = [{
-  id: 1,
-  username: 'user',
-  // Assume user1Password is the user's actual password
-  password: process.env.PASSWORD
-}];
-
-// Generate a salt and hash password for each user
-users.forEach(user => {
-  bcrypt.genSalt(saltRounds, (err, salt) => {
-    if (err) {
-      console.error('Error generating salt:', err);
-    } else {
-      bcrypt.hash(user.password, salt, (err, hash) => {
-        if (err) {
-          console.error('Error hashing password:', err);
-        } else {
-          // Update the user object with the hashed password
-          user.passwordHash = hash;
-        }
-      });
-    }
-  });
-});
-
-// Passport local strategy setup
-passport.use(new LocalStrategy((username, password, done) => {
-  const user = users.find(u => u.username === username);
-
-  if (!user) {
-    return done(null, false, { message: 'Incorrect username.' });
-  }
-
-  bcrypt.compare(password, user.passwordHash, (err, isValid) => {
-    if (err) {
-      return done(err);
-    }
-
-    if (!isValid) {
-      return done(null, false, { message: 'Incorrect password.' });
-    }
-
+    const ok = bcrypt.compareSync(password, user.passwordHash);
+    if (!ok) return done(null, false, { message: 'Incorrect password.' });
     return done(null, user);
-  });
-}));
+  })
+);
 
-// Serialize user to store in session
-passport.serializeUser((user, done) => {
-  done(null, user.id);
-});
-
-// Deserialize user from session
+passport.serializeUser((user, done) => done(null, user.id));
 passport.deserializeUser((id, done) => {
-  const user = users.find(u => u.id === id);
-  done(null, user);
+  const user = users.find((u) => u.id === id);
+  done(null, user || false);
 });
 
-app.get('/', async function(req, res, next) {
+/* ---------------------------------------------------
+ * 9) Routes
+ * --------------------------------------------------- */
+
+// 로그인 페이지
+app.get('/', async (req, res, next) => {
   try {
     const markdown = false;
-    res.render('entry', {markdown});
-  } catch (error) {
-    // Handle any errors here
-    next(error);
+    res.render('entry', { markdown }); // entry.ejs에서 <%= csrfToken %> hidden 사용
+  } catch (err) {
+    next(err);
   }
 });
 
-app.post('/', function(req, res, next) {
-  next(); // Continue to passport.authenticate
-}, passport.authenticate('local', {
-  failureRedirect: '/',
-}), function(req, res) {
-  console.log("Authentication successful.");
+// 로그인 처리 (폼에 name="_csrf" 포함)
+app.post(
+  '/',
+  (req, res, next) => next(),
+  passport.authenticate('local', { failureRedirect: '/' }),
+  (req, res) => {
+    const page = req.query.page || 1;
+    const limit = req.query.limit || 100;
+    res.redirect(`/index?page=${page}&limit=${limit}`);
+  }
+);
 
-  // 쿼리 파라미터 유지
-  const page = req.query.page || 1;
-  const limit = req.query.limit || 100;
-  res.redirect(`/index?page=${page}&limit=${limit}`);
-});
-
+// 보호된 라우트
 app.use('/index', isAuthenticated, indexRouter);
 app.use('/auditguide', isAuthenticated, markdownRouter);
 
-// Under Construction
-app.get('/schedule', function(req, res, next) {
-  try {
-    res.render('schedule');
-  } catch (error) {
-    // Handle any errors here
-    next(error);
+// (옵션) 임시 페이지
+app.get('/schedule', isAuthenticated, (req, res, next) => res.render('schedule'));
+app.get('/temp', isAuthenticated, (req, res, next) => res.render('temp'));
+
+/* ---------------------------------------------------
+ * 10) CSRF/기타 에러 핸들러
+ * --------------------------------------------------- */
+app.use((err, req, res, next) => {
+  if (err.code === 'EBADCSRFTOKEN') {
+    // CSRF 실패
+    if (req.accepts('json')) return res.status(403).json({ ok: false, error: 'Invalid CSRF token' });
+    // 플래시 쓰신다면: req.flash('error', 'Security check failed. Please refresh and try again.');
+    return res.status(403).render('error', { message: 'Invalid CSRF token', error: err });
   }
+  next(err);
 });
 
-// Under Construction
-app.get('/temp', function(req, res, next) {
-  try {
-    res.render('temp');
-  } catch (error) {
-    // Handle any errors here
-    next(error);
-  }
-});
+/* ---------------------------------------------------
+ * 11) 404 & 일반 에러 핸들러
+ * --------------------------------------------------- */
+const createError = require('http-errors');
 
+app.use((req, res, next) => next(createError(404)));
 
-// catch 404 and forward to error handler
-app.use(function(req, res, next) {
-  next(createError(404));
-});
-
-// error handler
-app.use(function(err, req, res, next) {
-  // set locals, only providing error in development
+app.use((err, req, res, next) => {
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
-
-  // render the error page
   res.status(err.status || 500);
   res.render('error');
 });

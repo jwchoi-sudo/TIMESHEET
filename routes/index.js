@@ -161,4 +161,28 @@ router.post('/edit/:id', isAuthenticated, changelog.updateDocumentAndLogChanges,
   }
 });
 
+// routes/index.js
+router.post('/', isAuthenticated, async (req, res) => {
+  try {
+    const timesheet = new Timesheet(req.body);
+    const saved = await timesheet.save();
+
+    if (req.accepts('json')) {
+      return res.json({ ok: true, entry: saved });
+    }
+    req.flash('success', 'Timesheet data saved');
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 100;
+    return res.redirect(`/index?page=${page}&limit=${limit}`);
+  } catch (error) {
+    if (req.accepts('json')) {
+      return res.status(400).json({ ok:false, error: error.message });
+    }
+    req.flash('error', error.message);
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 100;
+    return res.redirect(`/index?page=${page}&limit=${limit}`);
+  }
+});
+
 module.exports = router;
