@@ -13,6 +13,9 @@
       </div>
     </div> 
     <form action="/index/edit/<%- timesheet._id %>" method="post">
+      <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <% } %>
       <table class="table is-fullwidth is-striped is-hoverable">
         <thead>
           <tr>
