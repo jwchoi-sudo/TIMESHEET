@@ -26,7 +26,7 @@ router.get('/', isAuthenticated, async function(req, res, next) {
   try { 
     // Pagination 설정
     const page = parseInt(req.query.page) || 1; // 기본 페이지 1
-    const limit = parseInt(req.query.limit) || 100; // 페이지당 항목 수 100
+    const limit = parseInt(req.query.limit) || 1000; // 페이지당 항목 수 1000
     const skip = (page - 1) * limit;
 
     // 필터 쿼리 설정
@@ -95,7 +95,7 @@ router.post('/', isAuthenticated, async (req, res, next) => {
      
      // 쿼리 유지
      const page = parseInt(req.query.page) || 1;
-     const limit = parseInt(req.query.limit) || 100;
+     const limit = parseInt(req.query.limit) || 1000;
      res.redirect(`/index?page=${page}&limit=${limit}`);
   } catch (error) {
      console.error('Error saving data:', error.message);
@@ -104,7 +104,7 @@ router.post('/', isAuthenticated, async (req, res, next) => {
 
      // 쿼리 유지
      const page = parseInt(req.query.page) || 1;
-     const limit = parseInt(req.query.limit) || 100;
+     const limit = parseInt(req.query.limit) || 1000;
      res.redirect(`/index?page=${page}&limit=${limit}`);
   }
 });
@@ -172,7 +172,7 @@ router.post('/', isAuthenticated, async (req, res) => {
     }
     req.flash('success', 'Timesheet data saved');
     const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 100;
+    const limit = parseInt(req.query.limit) || 1000;
     return res.redirect(`/index?page=${page}&limit=${limit}`);
   } catch (error) {
     if (req.accepts('json')) {
@@ -180,7 +180,7 @@ router.post('/', isAuthenticated, async (req, res) => {
     }
     req.flash('error', error.message);
     const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 100;
+    const limit = parseInt(req.query.limit) || 1000;
     return res.redirect(`/index?page=${page}&limit=${limit}`);
   }
 });

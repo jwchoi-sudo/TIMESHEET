@@ -154,7 +154,7 @@ app.post(
   passport.authenticate('local', { failureRedirect: '/' }),
   (req, res) => {
     const page = req.query.page || 1;
-    const limit = req.query.limit || 100;
+    const limit = req.query.limit || 1000;
     res.redirect(`/index?page=${page}&limit=${limit}`);
   }
 );
