@@ -1,19 +1,14 @@
 # Audit Guide
 
-## Table of Contents
-1. [CKP Auburn Office Audit Methodology](#audit-methodology)
-2. [Forms and Templates](#forms-and-templates)
-3. [Audit Reports](#audit-reports)
-
 ## CKP Auburn Office Audit Methodology <a name="audit-methodology" href="#audit-methodology">#</a>
 
-본 챕터에서는 CKP Auburn 오피스의 감사 방법론(Audit Methodology)("AAM")을 제공합니다. 우리는 감사업무 수행을 위한 많은 기준·가이드라인·실무지침 등("감사기준")을 준수합니다. AAM은 감사기준의 실무 적용 방법론입니다. AAM의 성격은 다음과 같습니다.
+본 챕터에서는 CKP Auburn 오피스의 감사 방법론(Audit Methodology)("Audit Guide")을 제공합니다. 우리는 감사업무 수행을 위한 많은 기준·가이드라인·실무지침 등("감사기준")을 준수합니다. 실무지침은 감사기준의 실무 적용 방법론입니다. Audit Guide의 성격은 다음과 같습니다.
 
 - 우리 오피스의 주요 고객 특성, 업무 환경 등을 고려하여 설계·운영하고 있습니다. 
-- AAM은 감사의 모든 영역을 다루지 않습니다. AAM은 오피스의 원활한 감사업무를 수행하기 위한 지침이며, 감사기준과 충돌할 경우 감사기준이 우선하며 AMM은 그에 따라 개정될 것입니다.
-- AAM은 Office Managing Partner의 결정에 따라 제·개정합니다.
+- Audit Guide는 감사의 모든 영역을 다루지 않습니다. Audit Guide는 오피스의 원활한 감사업무를 수행하기 위한 지침이며, 감사기준과 충돌할 경우 감사기준이 우선하며 Audit Guide는 그에 따라 개정될 것입니다.
+- Audit Guide는 Office Managing Partner의 결정에 따라 제·개정합니다.
 
-AAM의 개별 항목은 다음과 같습니다. 개별 항목은 발행 기준으로 나열합니다.
+Audit Guide의 개별 항목은 다음과 같습니다. 개별 항목은 발행 기준으로 나열합니다.
 
 1. [감사기준](#auditing-standards)
 2. [재고실사입회](#inventory-observation)
@@ -23,78 +18,62 @@ AAM의 개별 항목은 다음과 같습니다. 개별 항목은 발행 기준�
 
 ### 감사기준 <a name="auditing-standards" href="#auditing-standards">#</a>
 
-*(published: 12/17/2023, Last updated: 12/16/2024)*
+*(published: 12/17/2023, Last updated: 9/15/2025)*
 
 본 섹션에서는 감사업무 수행시 우리가 준수하여야 할 (현행)감사기준 등을 안내합니다. 업무 수행 근거 등 필요 정보 참고 바랍니다. 
 
 우리 오피스의 감사업무 수행은 AICPA Auditing Standards를 따르는 것을 원칙으로 합니다. [PCAOB Standards](https://pcaobus.org/oversight/standards/auditing-standards), [ISA](https://eis.international-standards.org/), 한국 [회계감사기준](https://www.kicpa.or.kr/portal/default/kicpa/gnb/kr_pc/menu08/menu01/menu01.page) 등을 준수하여야 하는 예외적 업무의 경우 별도로 고려하겠습니다. 
 
-또한 전문가 업무의 관리는 CKP의 ['Quality Control Policies and Procedures - Accounting and Auditing Practice'(Rev. Dec 27, 2023)](https://drive.google.com/uc?export=download&id=1o-wrR49pvgriaAvPLrU674RR77HtIcx2)를 따릅니다. 다음은 항목별 주요 사항입니다. 구체적인 사항은 원래 문서를 참고해주세요.
+또한 전문가 업무의 관리는 CKP의 ['Quality Control Policies and Procedures - Accounting and Auditing Practice'(Rev. Dec 27, 2023)](https://drive.google.com/file/d/1voLl-ElZiSiRHOHJE_hqxe4HMSDTy4wH/view?usp=drive_link)를 따릅니다. 다음은 항목별 주요 사항입니다. 구체적인 사항은 원래 문서를 참고해주세요.
 
-   - Introduction: CKP는 RSM US LLP의 메뉴얼에 따라 업무를 수행합니다. RSM 메뉴얼은 아래에 설명합니다. RSM 메뉴얼과 CKP의 QC 정책이 충돌할 경우 CKP QC 정책을 따릅니다.
+   - Introduction: CKP는 RSM US LLP의 메뉴얼에 따라 업무를 수행합니다. RSM 메뉴얼은 아래에 설명합니다. RSM 메뉴얼과 CKP의 QC 정책이 상충할 경우 CKP QC 정책을 따릅니다.
    - Ethical Requirements: 윤리적 요구사항을 준수하여야 할 법인 소속원은 관련 Confirmation을 매년 서면으로 제출합니다.
 
-CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 다음을 참고할 수 있습니다. 단, RSM의 정책에 따라 RSM Alliance가 해체됨에 따라 아래 레퍼런스는 2024년 12월 현재 제한된 인원만 접근할 수 있으며, 신규 아이디 등록은 불가능합니다. RSM 이후 CKP의 Knowledge Base를 고려하여 아래 내용도 업데이트하겠습니다. 필요한 사항은 Local에 저장한 내용을 참고하시면 될 것같습니다.
+CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 다음을 참고할 수 있습니다. 
 
-1. AICPA Auditing Standards
-   
-   ① AICPA Online Professional Library (RSM 로그인 필요)
-
-      - RSM US에 로그인합니다. Index Page에서 Alliance Portal을 클릭합니다.
-
-         <a href="/images/auditmethodology/RSM-Alliance_Portal.png" title="Click to view full-size image"><img src="/images/auditmethodology/RSM-Alliance_Portal.png" alt="그림" width="500px"></a>
-
-      - New Tab에서 RSM Portal이 열립니다. Functional Area의 Audit을 클릭하고, 우측 Quick Links에서 AICPA Library를 클릭하여 이동합니다.
-
-         <a href="/images/auditmethodology/RSM-AICPA_Library.png" title="Click to view full-size image"><img src="/images/auditmethodology/RSM-AICPA_Library.png" alt="그림" width="500px"></a>
-
-      - 다시, New Tab에서 AICPA Online Professional Library가 열립니다. 현행 기준은 AICPA Professional Standards를 참고합니다. 
-
-         <a href="/images/auditmethodology/RSM-AICPA_Library_Redirected.png" title="Click to view full-size image"><img src="/images/auditmethodology/RSM-AICPA_Library_Redirected.png" alt="그림" width="500px"></a>
-
-2. RSM Manuals (로그인 필요)
-
-   RSM Audit Guide의 General Manual과 Resources Tab은 감사 수행에 필요한 여러 실무적 가이드를 제공하고 있습니다.
-
-   ① RSM Audit Guide - General Manual
-
-      - [RSM US](https://manuals.rsmallianceportal.com/sfc/GAM/Content/Topics-US/Welcome-Pages/Welcome-GAM-US-HTM.htm)에 로그인하여 Alliance Portal-Functional Area-Audit으로 이동합니다. GAM-US Manual을 클릭합니다. 
-
-         <a href="/images/auditmethodology/RSM-Audit_Manual.png" title="Click to view full-size image"><img src="/images/auditmethodology/RSM-Audit_Manual.png" alt="그림" width="500px"></a>
-
-      - New Tab에서 General Manuals의 Global Audit Manual: United States를 확인할 수 있습니다. 참고할 항목을 선택하여 검토할 수 있습니다.
-
-         <a href="/images/auditmethodology/RSM-Audit_Manual_index.png" title="Click to view full-size image"><img src="/images/auditmethodology/RSM-Audit_Manual_index.png" alt="그림" width="500px"></a>
-      
-      - RSM은 GAM Index를 AICPA Auditing Standards와 매핑하였습니다.
-
-         <a href="/images/auditmethodology/AUC_RSM-Indexing.png" title="Click to view full-size image"><img src="/images/auditmethodology/AUC_RSM-Indexing.png" alt="그림" width="500px"></a>
-
-      - General Manual에서는 GAM-US-Audit 뿐 아니라 GAAP과 다른 인증업무 관련 매뉴얼도 제공하고 있습니다. FARM-Accounting에서는 계정과목별 회계처리 기준을 설명합니다. SECM은 SEC Issuer에 대한 감사업무 메뉴얼, RCPM은 검토 업무 수행 메뉴얼 입니다.
-
-         <a href="/images/auditmethodology/RSM-Audit_Manual_General.png" title="Click to view full-size image"><img src="/images/auditmethodology/RSM-Audit_Manual_General.png" alt="그림" width="500px"></a>
-
-   ② RSM Audit Guide - Resources
-
-      - Resource Tab은 감사 수행에 필요한 여러 자료를 제공합니다. 특히 Audit Guides는 계정과목별 감사업무 수행을 위한 여러 가이던스를 제공하고 있습니다. 그 밖에;
-
-         - Advice and Deficiencies Database는 통제 미비점 관련 경영진 권고사항 사례를 확인합니다.
-         - Illustrative Reports and Opinions에서 상황별 감사보고서 예시를 조회할 수 있습니다.
-         - Sample Disclosures and Financial Statements는 공시 사례를 제공합니다.
-
-         <a href="/images/auditmethodology/RSM-Audit_Manual_Resources.png" title="Click to view full-size image"><img src="/images/auditmethodology/RSM-Audit_Manual_Resources.png" alt="그림" width="500px"></a>
+(12/2024) RSM Alliance가 해체됨에 따라 아래 레퍼런스는 2024년 12월 현재 제한된 인원만 접근할 수 있으며, 신규 아이디 등록은 불가능합니다. RSM 이후 CKP의 Knowledge Base를 고려하여 아래 내용도 업데이트하겠습니다. 필요한 사항은 Local에 저장한 내용 참고 바랍니다.
 
 ### 재고실사 입회 <a name="inventory-observation" href="#inventory-observation">#</a>
 
 *(published: 12/17/2023, lase updated: 12/16/2024)*
 
-재고실사 입회 절차에 관하여 설명하고, 인스트럭션을 제공하겠습니다.
+재고의 실재성과 상태에 관한 감사절차 요구사항은 [GAM-US 501 paragraph.07-11](https://manuals.rsmallianceportal.com/sfc/GAM/Content/Topics-US/GAM-US/500-599/GAM-US-501.htm#Inventory)을 따릅니다. 아래에서 요약합니다.
 
-재고의 실재성과 상태에 관한 감사절차 요구사항은 [GAM-US 501 paragraph.07-11](https://manuals.rsmallianceportal.com/sfc/GAM/Content/Topics-US/GAM-US/500-599/GAM-US-501.htm#Inventory)에서 확인할 수 있습니다. 
+<details > <summary><b>Summary of GAM-US 501 paragraph.07-11</b></summary>
 
-<br>
+> **Core requirement (.07)**  
+> If inventory is material, the auditor should obtain sufficient appropriate audit evidence regarding the existence and condition of inventory by:  
+> 1) attending physical inventory counting, unless impracticable,  
+> 2) evaluating management’s instructions and procedures,  
+> 3) observing the performance of count procedures,  
+> 4) inspecting the inventory,  
+> 5) performing test counts, and  
+> 6) performing audit procedures over final inventory records.  
+>
+> **Materiality assessment (.07.R1–R3)**  
+> Determining whether inventory is material requires judgment, affected by size, nature, understatement risk, and potential effects on results. Consider industry characteristics (consignments, bill and hold, third-party warehouses), complexity of conversion processes, pricing methods, estimates (obsolescence, shrinkage), and personnel competence. For multiple product lines or locations, risk may be assessed at line/location level.  
+>
+> **Planning and performance (.07.A11–.A17, .R5–.R12)**  
+> Before the count, understand the entity’s business, controls, cutoff procedures, and timing. During the count, obtain cutoff documentation, inspect condition (obsolete, damaged), and perform two-way test counts (book-to-floor, floor-to-book). Investigate errors by nature and frequency; perform recounts or additional samples as needed. High-value items receive special focus.  
+>
+> **Multiple locations (.07.R19–R20)**  
+> Attendance decisions depend on value, risk, timing, and observation history. Unpredictability (section 240.29c) should be incorporated.  
+>
+> **Counts not at period end (.08, .A22–.A24, .R1–.R4)**  
+> If counts are at interim dates, perform rollforward/rollback procedures. When relying on perpetual systems, test their operation and related controls (section 530).  
+>
+> **Unable to attend (.09–.10, .A25–.A27, .US1)**  
+> If attendance is impracticable, perform alternative procedures (subsequent sales, other counts). If evidence is still insufficient, modify the opinion (section 705). In some cases, **virtual attendance** may provide sufficient evidence if properly supervised.  
+>
+> **Inventory held by third parties (.11, .A28–.A29, .R1)**  
+> Obtain direct confirmation or perform inspection/other procedures (attend third-party count, review warehouse receipts, confirmations of pledged goods). Assess and document the competence and reliability of the third party.  
+>
+> **Other assertions and test failures (.11.R2–R4)**  
+> Observation addresses existence/completeness but not valuation. Additional procedures may be required. If tests fail or results are unsatisfactory, consider reperformance, rollback, or opinion modification.  
 
-#### 재고실사 입회 업무
+</details>
+
+#### 주요 업무 흐름
 
 재고실사(inventory counting)은 회사가 수행합니다. 감사인은 재고실사를 입회(observation)하고, 회사의 실사 결과를 샘플링하여 검증(test count)합니다. 재고실사 관련하여 회사와 감사인의 역할은 다음과 같습니다.
 
@@ -114,9 +93,7 @@ CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과
 
 (출처: 한국공인회계사 신입회계사 교육(2020) 수정)
 
-<br>
-
-#### 재고실사입회 Instruction
+#### 업무 지침
 
 재고실사 입회와 Test Count 관련 절차는 다음과 같습니다. 우리 오피스는 아래 Instruction로 개별 업무에 대한 재고실사입회 지시서를 대신합니다. 실무적으로 상기 재고실사 입회 업무의 Before the Count에 해당하는 항목은 입회 현장에서 수행될 가능성이 높습니다. 따라서 이하 내용은 이에 부합하게 조정하여 설명합니다.
 
@@ -202,21 +179,81 @@ CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과
 
 외부조회 절차는 다음이 크게 구분할 수 있습니다. 각각의 절차에 대해 설명하겠습니다. RSM 메뉴얼 참고하여 작성하였습니다. 관련 절차 전반은 [GAM-US 505: External Confirmations](https://manuals.rsmallianceportal.com/sfc/GAM/Content/Topics-US/GAM-US/500-599/GAM-US-505.htm)를 확인해주세요.
 
-   - 외부조회를 통해 확인할 정보 결정
+<details > <summary><b>Summary of GAM-US 505: External Confirmations</b></summary>
 
-      외부조회로 감사인은 계정 잔액이나 공시 관련 정보를 확인합니다. 또한 감사인은 약정이나 거래에 회사로 부터 입수한 약정서에서 확인하지 못한 별도 약정이 있는지 여부도 확인할 수 있습니다. 
+> **Scope & Basis**  
+> - Based on **AU-C 505, External Confirmations**. Numeric paragraphs mirror AU-C; “A” are application, “R” are global policy/guidance, “US” are firm policies.  
+> - Addresses use of **external confirmation procedures** to obtain audit evidence per **AU-C 330** and **AU-C 500**.  
+>
+> **Objective**  
+> - Design and perform external confirmation procedures to obtain **relevant and reliable audit evidence**.  
+>
+> **Key Definitions**  
+> - **External confirmation**: direct written response to the auditor from a third party (paper/electronic/other medium).  
+> - **Positive confirmation request** / **Negative confirmation request** / **Exception** / **Nonresponse**.  
+>
+> **Why Confirmations Matter (AU-C 500 & 330 linkages)**  
+> - Evidence from **independent sources** is generally more reliable; **direct** evidence by the auditor > indirect.  
+> - Auditor must perform substantive procedures for all relevant assertions; consider confirmations, and **presumption to confirm A/R** unless (1) immaterial, (2) ineffective, or (3) low RoMM with other procedures addressing risk.  
+> - Higher risk ⇒ more persuasive evidence, potentially via third-party confirmations.  
+>
+> **Maintaining Control Over Requests (Req .07)**  
+> - Auditor controls:  
+>   - **Information** to be confirmed,  
+>   - **Confirming party** selection (knowledgeable respondent),  
+>   - **Request design & addressing** (properly directed; responds **directly to auditor**),  
+>   - **Sending & follow-ups**.  
+> - **Design considerations**: assertions, identified risks (including fraud), layout, prior experience, method (paper/electronic), need for **management authorization**, respondent’s ability (item vs. balance).  
+> - **Blank positives** (no stated amount) can reduce “rubber-stamp” risk but may lower response rates.  
+> - **Address validation** is required; higher-risk confirmations may need more extensive validation.  
+> - Track sends/responses (e.g., **Form 3800, Confirmation Control**).  
+>
+> **When Management Won’t Allow Confirmations (Req .08–.09)**  
+> - **Inquire** and seek evidence about the reasonableness of refusal.  
+> - **Reassess risks** (incl. fraud) and **modify procedures**.  
+> - Perform **alternative procedures**; if insufficient, **communicate with TCWG** and consider **opinion modification** (AU-C 705).  
+>
+> **Evaluating Responses (Req .10–.11)**  
+> - If doubts about **reliability**, obtain **further evidence** (e.g., validate identity by direct contact; consider secure systems, encryption, digital signatures, or SOC/assurance reports).  
+> - Postal replies generally okay; **email replies** require sender validation.  
+> - If response deemed **unreliable**, **revise risk assessment** and **modify procedures** (may indicate fraud risk factor).  
+>
+> **Handling Nonresponses (Req .12)**  
+> - Perform **alternative procedures**:  
+>   - A/R: subsequent **cash receipts**, **shipping docs**, other evidence of **existence**.  
+>   - A/P: **subsequent disbursements**, vendor **statements**, receiving reports for **completeness**.  
+> - Nonresponse patterns may signal **previously unidentified risk** or fraud indicators.  
+> - **Undelivered** confirmations: perform additional procedures to verify intended recipient/address (fraud risk).  
+> - **Oral responses** are not external confirmations, but may inform the **nature/extent** of alternative procedures; document who/when/what.  
+>
+> **When a Written Positive Response Is Necessary (Req .13)**  
+> - If a **written response** is necessary (e.g., evidence only available externally; risks of override/collusion), **alternatives do not suffice**. Lack of such response ⇒ consider **audit/report implications** (AU-C 705).  
+>
+> **Exceptions (Req .14)**  
+> - **Investigate exceptions** — may indicate misstatements or control deficiencies; some differences are timing/measurement/clerical.  
+>
+> **Negative Confirmations (Req .15)**  
+> - **Less persuasive** than positives; may be **sole procedure** only if **all**: low risk, effective controls tested, large homogeneous population, very low expected exception rate, and recipients unlikely to ignore.  
+>
+> **Evaluate Sufficiency (Req .16)**  
+> - Categorize results: **agree**, **unreliable**, **nonresponse**, **exception**; conclude whether evidence is **sufficient/appropriate** or whether more is needed (link back to AU-C 330).  
+>
+> **Special Topics**  
+> - Third-party **confirmation coordinators**: address risks of improper source/authorization/transmission integrity.  
+> - **PII/sensitive data**: enforce secure methods; obtain/document client permission when applicable for non-PII.  
+> - **Follow-ups**: resend after reasonable time; re-verify addresses first.  
+>
+> **Overall**  
+> - Plan confirmations responsive to **assessed risks**; maintain **control**; validate **addresses/identity**; evaluate **reliability**; perform **alternatives** where appropriate; and **document** judgments, procedures, and conclusions.
 
-   - 적절한 조회처 선택
-   - 조회서의 설계
-   - 조회 발송 및 회수
-
+</details>
 
 ### 감사보고서 발행절차 <a name="report-procedures" href="#report-procedures">#</a>
 
 감사보고서의 발행은, 업무 수임부터 감사보고서 발행 후 Archive까지 감사계약 사이클의 Key milestone입니다. 이하, 감사보고서 발행 절차를 설명하고, 관련하여 감사보고서 발행 전·후 수행되어야 할 절차를 요약합니다. 요약 내용은 감사업무 수행 내용을 모두 포함하고 있지 않습니다. 감사 기준과 관련 메뉴얼, 조서를 참고해주시기 바랍니다.
 <p></p>
 
-#### 중간감사
+#### 중간감사 <a name="risk-assessment" href="#risk-assessment">#</a>
 
 감사인은 중간 감사(Interim Audit)로 회사의 재무보고 내부통제를 이해하고 평가합니다. 감사인은 중간감사 절차 수행 결과를 통해 입증감사절차의 성격·범위·시기를 결정합니다.
 

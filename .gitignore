@@ -1,7 +1,6 @@
 admin/
 .env
 node_modules
-mkdocs/
 data/export.py
 .venv/
 data/*.csv

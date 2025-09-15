@@ -206,3 +206,86 @@ document.addEventListener('DOMContentLoaded', () => {
     btnCloseX?.addEventListener('click', () => closeModal(modal));
   }
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+  const root = document.getElementById('md-root');
+  const toc  = document.getElementById('md-toc');
+  if (!root || !toc) return;
+
+  // 1) 본문 헤딩 수집 (h1~h4)
+  const headings = Array.from(root.querySelectorAll('h1, h2, h3, h4'));
+
+  // 2) id 없으면 자동 생성 (슬러그)
+  const slugify = (s) =>
+    s.toLowerCase()
+     .trim()
+     .replace(/[^\w\uAC00-\uD7A3\s-]/g, '') // 한글 허용, 특수문자 제거
+     .replace(/\s+/g, '-');
+
+  headings.forEach(h => {
+    if (!h.id) h.id = slugify(h.textContent);
+  });
+
+// 제목에서 표시용 텍스트만 추출 (#, 앵커 제거)
+const getHeadingLabel = (h) => {
+  // 헤딩 복제 후 안의 앵커 요소 제거
+  const clone = h.cloneNode(true);
+  clone.querySelectorAll('a[href^="#"], .headerlink, .anchor').forEach(el => el.remove());
+  // 맨 앞 # 기호와 불필요한 공백 제거
+  return (clone.textContent || '')
+    .replace(/^[#\s]+/, '')     // 앞쪽 # 및 공백 제거
+    .replace(/\s+/g, ' ')       // 연속 공백 정리
+    .trim();
+};
+
+// 3) TOC DOM 생성
+const ul = document.createElement('ul');
+const getDepth = (tag) => ({H1:1,H2:2,H3:3,H4:4}[tag] || 1);
+
+headings.forEach(h => {
+  const depth = getDepth(h.tagName);
+  const li = document.createElement('li');
+  li.className = `depth-${depth}`;
+  const a = document.createElement('a');
+  a.href = `#${h.id}`;
+  a.textContent = getHeadingLabel(h);  // ← 수정된 부분
+  li.appendChild(a);
+  ul.appendChild(li);
+});
+
+toc.innerHTML = '';
+const title = document.createElement('div');
+title.className = 'toc-title';
+title.textContent = 'Table of Contents';
+toc.appendChild(title);
+toc.appendChild(ul);
+  // 4) 스무스 스크롤
+  toc.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    const target = document.getElementById(a.getAttribute('href').slice(1));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // 5) 스크롤 스파이(현재 섹션 하이라이트)
+  const links = Array.from(toc.querySelectorAll('a'));
+  const byId = Object.fromEntries(headings.map(h => [h.id, h]));
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const id = entry.target.id;
+      const link = links.find(l => l.getAttribute('href') === `#${id}`);
+      if (!link) return;
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('is-active'));
+        link.classList.add('is-active');
+      }
+    });
+  }, {
+    rootMargin: '-40% 0px -55% 0px', // 화면 중앙 근처에 오면 활성화
+    threshold: [0, 1.0]
+  });
+
+  headings.forEach(h => observer.observe(h));
+});
