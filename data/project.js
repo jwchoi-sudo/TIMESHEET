@@ -93,6 +93,18 @@ const projects = {
       "activitydescription": "Chargeable"
     },
     {
+      "activitycode": "010",
+      "activitydescription": "Chargeable-Audit-Audit"
+    },
+    {
+      "activitycode": "011",
+      "activitydescription": "Chargeable-Audit-Non·Audit-Tax"
+    },
+    {
+      "activitycode": "012",
+      "activitydescription": "Chargeable-Audit-Non·Audit-Others"
+    },
+    {
       "activitycode": "600",
       "activitydescription": "Administration"
     },
