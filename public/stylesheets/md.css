@@ -262,3 +262,12 @@
 .md-toc ul li::before {
   content: none;           /* 강제로 기호 추가하지 않음 */
 }
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-typeset h4,
+.md-typeset h5,
+.md-typeset h6 {
+  scroll-margin-top: 70px; /* NAV 바 높이에 맞게 조정 */
+}
