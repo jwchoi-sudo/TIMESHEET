@@ -98,6 +98,10 @@ const clentsData = {
           "clientname": "Best Alabama Eng Inc"
         },
         {
+          "clientalias": "BESTAFF",
+          "clientname": "Best Alabama Staffing, Inc"
+        },
+        {
           "clientalias": "CKP",
           "clientname": "CKP_AUBURN"
         },
