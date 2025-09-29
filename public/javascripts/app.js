@@ -237,20 +237,43 @@ document.addEventListener('DOMContentLoaded', () => {
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
-    // Scroll spy
+    // ----- Scroll spy (anchor-offset aware) -----
     const tocLinks = $$('a', mdToc);
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        const id = entry.target.id;
-        const link = tocLinks.find(l => l.getAttribute('href') === `#${id}`);
-        if (!link) return;
-        if (entry.isIntersecting) {
-          tocLinks.forEach(l => l.classList.remove('is-active'));
-          link.classList.add('is-active');
+
+    // CSS에서 설정한 --anchor-offset 읽기 (없으면 80px 가정)
+    const getAnchorOffset = () => {
+      const v = getComputedStyle(document.documentElement).getPropertyValue('--anchor-offset').trim();
+      const n = parseInt(v, 10);
+      return Number.isFinite(n) ? n : 80;
+    };
+
+    let ticking = false;
+    const onScrollSpy = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const offset = getAnchorOffset();
+        const pos = window.scrollY + offset + 1; // 헤더 아래 지점 기준
+        // 현재 스크롤 위치를 지나간(= 화면 상단 위로 올라간) 헤딩들 중 가장 마지막 것을 활성화
+        let currentId = null;
+        for (const h of headings) {
+          if (h.offsetTop <= pos) currentId = h.id;
+          else break; // 위에서부터 정렬되어 있어 처음 초과하면 종료
         }
+        // 맨 위로 올라온 경우 첫 헤딩이 화면 아래에 있으면 currentId가 null일 수 있음 → 첫 항목 활성화 방지
+        tocLinks.forEach(a => a.classList.remove('is-active'));
+        if (currentId) {
+          const active = tocLinks.find(a => a.getAttribute('href') === `#${currentId}`);
+          active?.classList.add('is-active');
+        }
+        ticking = false;
       });
-    }, { rootMargin: '-40% 0px -55% 0px', threshold: [0, 1] });
-    headings.forEach(h => io.observe(h));
+    };
+
+    // 스크롤/리사이즈 시 업데이트
+    window.addEventListener('scroll', onScrollSpy, { passive: true });
+    window.addEventListener('resize', onScrollSpy);
+    onScrollSpy();
 
     // Re-snap when arriving with a hash (direct link/bookmark)
     const resnapToHash = () => {

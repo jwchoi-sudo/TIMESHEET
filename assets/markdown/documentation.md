@@ -8,14 +8,6 @@
 - Audit Guide는 감사의 모든 영역을 다루지 않습니다. Audit Guide는 오피스의 원활한 감사업무를 수행하기 위한 지침이며, 감사기준과 충돌할 경우 감사기준이 우선하며 Audit Guide는 그에 따라 개정될 것입니다.
 - Audit Guide는 Office Managing Partner의 결정에 따라 제·개정합니다.
 
-Audit Guide의 개별 항목은 다음과 같습니다. 개별 항목은 발행 기준으로 나열합니다.
-
-1. [감사기준](#auditing-standards)
-2. [재고실사입회](#inventory-observation)
-3. [외부조회](#external-confirmation)
-4. [감사보고서 발행절차](#report-procedures)
-5. [감사기초이론과 Caseware 사용법](#caseware)
-
 ### 감사기준 <a name="auditing-standards" href="#auditing-standards">#</a>
 
 *(published: 12/17/2023, Last updated: 9/15/2025)*
@@ -32,6 +24,103 @@ Audit Guide의 개별 항목은 다음과 같습니다. 개별 항목은 발행 
 CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과 관련 해석·지침 및 RSM의 Audit Guide는 다음을 참고할 수 있습니다. 
 
 (12/2024) RSM Alliance가 해체됨에 따라 아래 레퍼런스는 2024년 12월 현재 제한된 인원만 접근할 수 있으며, 신규 아이디 등록은 불가능합니다. RSM 이후 CKP의 Knowledge Base를 고려하여 아래 내용도 업데이트하겠습니다. 필요한 사항은 Local에 저장한 내용 참고 바랍니다.
+
+### Audit Status <a name="audit-status" href="#audit-status">#</a>
+
+Audit Status를 설명합니다.
+
+### 중요성 <a name="materiality" href="#materiality">#</a>
+
+Materiality를 설명합니다.
+
+### 샘플링 <a name="sampling" href="#sampling">#</a>
+
+Sampling을 설명합니다.
+
+### 외부조회 <a name="external-confirmation" href="#external-confirmation">#</a>
+
+*(published: 1/6/2024)*
+
+외부조회 절차를 설명하고 관련 인스트럭션을 제공합니다. External Confirmation은 가장 강력한 감사증거를 제공하는 핵심 절차입니다. 외부조회에 관한 감사절차 요구사항은 RSM의 GAM-US 505를 참고하였습니다.
+
+<details > <summary><b>Summary of GAM-US 505: External Confirmations</b></summary>
+
+> **Scope & Basis**  
+> - Based on **AU-C 505, External Confirmations**. Numeric paragraphs mirror AU-C; “A” are application, “R” are global policy/guidance, “US” are firm policies.  
+> - Addresses use of **external confirmation procedures** to obtain audit evidence per **AU-C 330** and **AU-C 500**.  
+>
+> **Objective**  
+> - Design and perform external confirmation procedures to obtain **relevant and reliable audit evidence**.  
+>
+> **Key Definitions**  
+> - **External confirmation**: direct written response to the auditor from a third party (paper/electronic/other medium).  
+> - **Positive confirmation request** / **Negative confirmation request** / **Exception** / **Nonresponse**.  
+>
+> **Why Confirmations Matter (AU-C 500 & 330 linkages)**  
+> - Evidence from **independent sources** is generally more reliable; **direct** evidence by the auditor > indirect.  
+> - Auditor must perform substantive procedures for all relevant assertions; consider confirmations, and **presumption to confirm A/R** unless (1) immaterial, (2) ineffective, or (3) low RoMM with other procedures addressing risk.  
+> - Higher risk ⇒ more persuasive evidence, potentially via third-party confirmations.  
+>
+> **Maintaining Control Over Requests (Req .07)**  
+> - Auditor controls:  
+>   - **Information** to be confirmed,  
+>   - **Confirming party** selection (knowledgeable respondent),  
+>   - **Request design & addressing** (properly directed; responds **directly to auditor**),  
+>   - **Sending & follow-ups**.  
+> - **Design considerations**: assertions, identified risks (including fraud), layout, prior experience, method (paper/electronic), need for **management authorization**, respondent’s ability (item vs. balance).  
+> - **Blank positives** (no stated amount) can reduce “rubber-stamp” risk but may lower response rates.  
+> - **Address validation** is required; higher-risk confirmations may need more extensive validation.  
+> - Track sends/responses (e.g., **Form 3800, Confirmation Control**).  
+>
+> **When Management Won’t Allow Confirmations (Req .08–.09)**  
+> - **Inquire** and seek evidence about the reasonableness of refusal.  
+> - **Reassess risks** (incl. fraud) and **modify procedures**.  
+> - Perform **alternative procedures**; if insufficient, **communicate with TCWG** and consider **opinion modification** (AU-C 705).  
+>
+> **Evaluating Responses (Req .10–.11)**  
+> - If doubts about **reliability**, obtain **further evidence** (e.g., validate identity by direct contact; consider secure systems, encryption, digital signatures, or SOC/assurance reports).  
+> - Postal replies generally okay; **email replies** require sender validation.  
+> - If response deemed **unreliable**, **revise risk assessment** and **modify procedures** (may indicate fraud risk factor).  
+>
+> **Handling Nonresponses (Req .12)**  
+> - Perform **alternative procedures**:  
+>   - A/R: subsequent **cash receipts**, **shipping docs**, other evidence of **existence**.  
+>   - A/P: **subsequent disbursements**, vendor **statements**, receiving reports for **completeness**.  
+> - Nonresponse patterns may signal **previously unidentified risk** or fraud indicators.  
+> - **Undelivered** confirmations: perform additional procedures to verify intended recipient/address (fraud risk).  
+> - **Oral responses** are not external confirmations, but may inform the **nature/extent** of alternative procedures; document who/when/what.  
+>
+> **When a Written Positive Response Is Necessary (Req .13)**  
+> - If a **written response** is necessary (e.g., evidence only available externally; risks of override/collusion), **alternatives do not suffice**. Lack of such response ⇒ consider **audit/report implications** (AU-C 705).  
+>
+> **Exceptions (Req .14)**  
+> - **Investigate exceptions** — may indicate misstatements or control deficiencies; some differences are timing/measurement/clerical.  
+>
+> **Negative Confirmations (Req .15)**  
+> - **Less persuasive** than positives; may be **sole procedure** only if **all**: low risk, effective controls tested, large homogeneous population, very low expected exception rate, and recipients unlikely to ignore.  
+>
+> **Evaluate Sufficiency (Req .16)**  
+> - Categorize results: **agree**, **unreliable**, **nonresponse**, **exception**; conclude whether evidence is **sufficient/appropriate** or whether more is needed (link back to AU-C 330).  
+>
+> **Special Topics**  
+> - Third-party **confirmation coordinators**: address risks of improper source/authorization/transmission integrity.  
+> - **PII/sensitive data**: enforce secure methods; obtain/document client permission when applicable for non-PII.  
+> - **Follow-ups**: resend after reasonable time; re-verify addresses first.  
+>
+> **Overall**  
+> - Plan confirmations responsive to **assessed risks**; maintain **control**; validate **addresses/identity**; evaluate **reliability**; perform **alternatives** where appropriate; and **document** judgments, procedures, and conclusions.
+
+</details>
+
+이하, 외부 조회 절차의 설계와 컨퍼메이션 센터를 중심으로 한 설계 절차의 운영 방법을 설명하겠습니다.
+
+#### 외부 조회의 설계
+
+설명
+
+#### Confirmation Center
+
+설명
 
 ### 재고실사 입회 <a name="inventory-observation" href="#inventory-observation">#</a>
 
@@ -171,82 +260,16 @@ CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과
 
       재고실사 입회 시 알게된 정보를 기재하는 메모입니다. 주요 내용은, 장소, 날짜, 모집단, 재고금액, 담당자, 감사팀, 재고 보관 상태 및 통제, Test Count 결과 및 Follow-up 내용이 있습니다.
 
-### 외부조회 <a name="external-confirmation" href="#external-confirmation">#</a>
+### 일반감사절차 <a name="general-audit-procedures" href="#general-audit-procedures">#</a>
 
-*(published: 1/6/2024)*
+일반감사절차를 설명합니다. 일반감사절차는 재무제표 계정과목이나 통제 프로세스에 대한 절차
 
-외부조회 절차를 설명하고, 인스트럭션을 제공합니다. External Confirmation은 가장 강력한 감사증거를 제공하는 감사업무의 핵심절차입니다. 
+#### Journal Entry Testing
 
-외부조회 절차는 다음이 크게 구분할 수 있습니다. 각각의 절차에 대해 설명하겠습니다. RSM 메뉴얼 참고하여 작성하였습니다. 관련 절차 전반은 [GAM-US 505: External Confirmations](https://manuals.rsmallianceportal.com/sfc/GAM/Content/Topics-US/GAM-US/500-599/GAM-US-505.htm)를 확인해주세요.
+#### Subsequent Event
 
-<details > <summary><b>Summary of GAM-US 505: External Confirmations</b></summary>
+#### Related Parties
 
-> **Scope & Basis**  
-> - Based on **AU-C 505, External Confirmations**. Numeric paragraphs mirror AU-C; “A” are application, “R” are global policy/guidance, “US” are firm policies.  
-> - Addresses use of **external confirmation procedures** to obtain audit evidence per **AU-C 330** and **AU-C 500**.  
->
-> **Objective**  
-> - Design and perform external confirmation procedures to obtain **relevant and reliable audit evidence**.  
->
-> **Key Definitions**  
-> - **External confirmation**: direct written response to the auditor from a third party (paper/electronic/other medium).  
-> - **Positive confirmation request** / **Negative confirmation request** / **Exception** / **Nonresponse**.  
->
-> **Why Confirmations Matter (AU-C 500 & 330 linkages)**  
-> - Evidence from **independent sources** is generally more reliable; **direct** evidence by the auditor > indirect.  
-> - Auditor must perform substantive procedures for all relevant assertions; consider confirmations, and **presumption to confirm A/R** unless (1) immaterial, (2) ineffective, or (3) low RoMM with other procedures addressing risk.  
-> - Higher risk ⇒ more persuasive evidence, potentially via third-party confirmations.  
->
-> **Maintaining Control Over Requests (Req .07)**  
-> - Auditor controls:  
->   - **Information** to be confirmed,  
->   - **Confirming party** selection (knowledgeable respondent),  
->   - **Request design & addressing** (properly directed; responds **directly to auditor**),  
->   - **Sending & follow-ups**.  
-> - **Design considerations**: assertions, identified risks (including fraud), layout, prior experience, method (paper/electronic), need for **management authorization**, respondent’s ability (item vs. balance).  
-> - **Blank positives** (no stated amount) can reduce “rubber-stamp” risk but may lower response rates.  
-> - **Address validation** is required; higher-risk confirmations may need more extensive validation.  
-> - Track sends/responses (e.g., **Form 3800, Confirmation Control**).  
->
-> **When Management Won’t Allow Confirmations (Req .08–.09)**  
-> - **Inquire** and seek evidence about the reasonableness of refusal.  
-> - **Reassess risks** (incl. fraud) and **modify procedures**.  
-> - Perform **alternative procedures**; if insufficient, **communicate with TCWG** and consider **opinion modification** (AU-C 705).  
->
-> **Evaluating Responses (Req .10–.11)**  
-> - If doubts about **reliability**, obtain **further evidence** (e.g., validate identity by direct contact; consider secure systems, encryption, digital signatures, or SOC/assurance reports).  
-> - Postal replies generally okay; **email replies** require sender validation.  
-> - If response deemed **unreliable**, **revise risk assessment** and **modify procedures** (may indicate fraud risk factor).  
->
-> **Handling Nonresponses (Req .12)**  
-> - Perform **alternative procedures**:  
->   - A/R: subsequent **cash receipts**, **shipping docs**, other evidence of **existence**.  
->   - A/P: **subsequent disbursements**, vendor **statements**, receiving reports for **completeness**.  
-> - Nonresponse patterns may signal **previously unidentified risk** or fraud indicators.  
-> - **Undelivered** confirmations: perform additional procedures to verify intended recipient/address (fraud risk).  
-> - **Oral responses** are not external confirmations, but may inform the **nature/extent** of alternative procedures; document who/when/what.  
->
-> **When a Written Positive Response Is Necessary (Req .13)**  
-> - If a **written response** is necessary (e.g., evidence only available externally; risks of override/collusion), **alternatives do not suffice**. Lack of such response ⇒ consider **audit/report implications** (AU-C 705).  
->
-> **Exceptions (Req .14)**  
-> - **Investigate exceptions** — may indicate misstatements or control deficiencies; some differences are timing/measurement/clerical.  
->
-> **Negative Confirmations (Req .15)**  
-> - **Less persuasive** than positives; may be **sole procedure** only if **all**: low risk, effective controls tested, large homogeneous population, very low expected exception rate, and recipients unlikely to ignore.  
->
-> **Evaluate Sufficiency (Req .16)**  
-> - Categorize results: **agree**, **unreliable**, **nonresponse**, **exception**; conclude whether evidence is **sufficient/appropriate** or whether more is needed (link back to AU-C 330).  
->
-> **Special Topics**  
-> - Third-party **confirmation coordinators**: address risks of improper source/authorization/transmission integrity.  
-> - **PII/sensitive data**: enforce secure methods; obtain/document client permission when applicable for non-PII.  
-> - **Follow-ups**: resend after reasonable time; re-verify addresses first.  
->
-> **Overall**  
-> - Plan confirmations responsive to **assessed risks**; maintain **control**; validate **addresses/identity**; evaluate **reliability**; perform **alternatives** where appropriate; and **document** judgments, procedures, and conclusions.
-
-</details>
 
 ### 감사보고서 발행절차 <a name="report-procedures" href="#report-procedures">#</a>
 
@@ -255,7 +278,51 @@ CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과
 
 #### 중간감사 <a name="risk-assessment" href="#risk-assessment">#</a>
 
-감사인은 중간 감사(Interim Audit)로 회사의 재무보고 내부통제를 이해하고 평가합니다. 감사인은 중간감사 절차 수행 결과를 통해 입증감사절차의 성격·범위·시기를 결정합니다.
+감사인은 중간감사(Interim Audit)를 통해 회사의 재무보고 내부통제를 이해하고 평가합니다. 이러한 절차의 결과는 기말 입증감사(Substantive Audit)의 성격, 범위 및 시기를 결정하는 데 활용됩니다. 본 문서는 중간감사 업무 수행 과정에서 Audit In-Charge(AIC)의 역할과 책임을 중심으로 설명합니다.
+
+##### 인차지(AIC)의 역할
+
+Audit In-Charge는 중간감사 및 기말감사를 총괄하고 주도하는 위치에 있으며, 단순히 지시된 절차를 수행하는 것을 넘어 계획 → 진행 → 종료 전 과정을 책임집니다. 주요 역할은 다음과 같습니다.
+
+- 감사팀 스텝에게 계정 및 프로세스 배정
+- 클라이언트와 자료 요청, 인터뷰 일정 협의 및 관리
+- 이슈 사항을 파트너·매니저와 논의 후 클라이언트와 조율
+- 감사 결과 보고 (스텝 수행 결과 리뷰 포함)
+- 파트너·매니저 협의 후 감사 결과를 클라이언트와 공유
+
+##### 업무상 주의사항
+
+1. 요청자료 리스트 관리
+- 필드워크 전 요청자료 리스트 작성 및 송부
+- 자료 제출 방식 및 일정 관리, 추가 요청·수령 현황 업데이트
+- 스텝은 직접 클라이언트와 접촉하지 않고 반드시 AIC를 통해 요청자료 취합·송부
+
+2. 3분기(최근 결산) 정산표 및 Analytical Procedures
+- 기말 정산표를 기초로 3분기 재무제표(BS, PL, CE) 작성
+- Analytical Procedures 수행 → 계정 특성, 거래 내용, 특이사항 파악
+
+3. ADD Workpaper 작성
+- 인터뷰 및 자료 검토를 통해 내부통제 미비점(Deficiency) 식별 및 문서화
+- 확정된 사항은 Wrap-up Memo 및 Process Narrative에 반영
+
+4. Process Narrative 및 Walk-Through Test(WTT)
+- 프로세스 인터뷰 및 자료 검토를 통해 Control Points 식별
+- Walk-Through Test 수행 → 통제 설계 및 운영 효과성 평가
+
+5. Interim Audit Wrap-up Memo 작성
+- 현장 종료 전 Wrap-up 미팅 진행
+- Memo 주요 내용: 개요, 요청자료·인터뷰 요약, 회계이슈, 내부통제 미비점, 향후 일정
+
+##### 산출물 (파일 및 폴더 관리)
+
+모든 산출물은 각 클라이언트의 Audit 폴더에 지정된 파일명·폴더명 규칙에 따라 저장합니다. 주요 산출물은 아래와 같으며, 요청자료 리스트 및 Wrap-up Memo는 클라이언트와 공유합니다.
+
+1. 요청자료 리스트 (수령·펜딩·불가 상태 표시 포함)
+2. 3분기 정산표 및 Analytical Procedures
+3. Interim Audit Wrap-up Memo (일정, 인력, 요청자료, 이슈, 향후 일정 요약)
+4. ADD Workpaper (인터뷰 및 분석 내용)
+5. Process Narrative (담당 프로세스 문서화)
+5. Walk-Through Test(WTT) 결과 (Process Narrative에 포함 가능)
 
 #### Post Interim Events
 
@@ -327,7 +394,7 @@ Post Interim Event에서 감사 업무팀은 다음에 대해 논의합니다.
 
 세후이익이 확정되고, 재무제표와 주석 공시 내용이 충실하게 확인된 이후 감사업무 결론 절차를 진행하여 의견을 형성합니다.
 
-#### 발행
+#### 발행 <a name="go-public" href="#go-public">#</a>
 
 발행절차는 다음 순서로 진행합니다. 발행절차의 진행에서 최종 보고서의 소프트카피는 AIC가 핸들링합니다. AIC는 항상 최종 버전과 발행 과정에서 산출물을 관리합니다. AIC의 발행 관리책임은 Docket 사인오프 완료까지입니다.
 

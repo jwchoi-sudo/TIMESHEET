@@ -114,6 +114,14 @@ const clentsData = {
           "clientname": "COMGEN AMERICA INC."
         },
         {
+          "clientalias": "DAONM",
+          "clientname": "DAON MANAGEMENT INC"
+        },
+        {
+          "clientalias": "DAONP",
+          "clientname": "DAON PROPERTY LLC"
+        },
+        {
           "clientalias": "DAONS",
           "clientname": "DAON SERVICE INC"
         },
@@ -402,6 +410,10 @@ const clentsData = {
           "clientname": "SAMSUNG MECHATRONICS CORP."
         },
         {
+          "clientalias": "SAMMA",
+          "clientname": "SAMMA ENGINEERING INC"
+        },
+        {
           "clientalias": "SAMWON",
           "clientname": "SAMWON AMERICA LLC"
         },
@@ -436,6 +448,10 @@ const clentsData = {
         {
           "clientalias": "SK",
           "clientname": "SK Michigan Inc"
+        },
+        {
+          "clientalias": "SKY_ONE",
+          "clientname": "SKY ONE SOLUTION INC"
         },
         {
           "clientalias": "SNJ",
