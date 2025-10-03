@@ -342,6 +342,10 @@ const clentsData = {
           "clientname": "Nova Strategic Holdings (GA), LLC"
         },
         {
+          "clientalias": "NSOFT",
+          "clientname": "Nsoft America, Inc."
+        },
+        {
           "clientalias": "NVH",
           "clientname": "NVH USA INC"
         },

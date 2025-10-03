@@ -27,7 +27,20 @@ CKP의 Policy에 따라 우리의 준거기준인 AICPA의 회계감사기준과
 
 ### Audit Status <a name="audit-status" href="#audit-status">#</a>
 
-Audit Status를 설명합니다.
+본 섹션에서는 감사업무 수행 시 진행 상황을 체계적으로 관리하기 위한 Audit Status를 안내합니다. 우리 오피스의 Audit Status는 Planning/Risk Assessment와 Execution/Reporting으로 크게 구분하여 운영합니다. Status는 본 페이지 상단 Navigation Bar의 Control에서 찾을 수 있습니다.
+
+#### 문서 개요
+
+Audit Status는 감사 대상 회사별 Engagement Team Member 배정과 <b>감사 절차별 진행 상태(Status)</b>를 종합적으로 관리합니다. 이를 통해 각 절차의 완료 여부를 확인하고 감사 품질 및 일정 준수를 지원합니다.
+
+##### Audit Status - Planning/Risk Assessment
+- PBC List (요청자료 리스트): 회사에 요청한 자료의 수집 및 검토 현황
+- Analytical Procedures (정산표): 주요 재무 항목에 대한 정산표 작성 및 분석적 절차 수행 여부
+- COGS Sheet 생성: 매출원가 관련 정산표 작성 여부
+- Understanding: 회사 주요 업무 프로세스 이해를 위한 각 Cycle별 Process Narrative 작성 여부
+- ADD (Audit Data Document): 내부통제 프로세스 이해 및 ADD Narrative 작성 여부
+- Wrap-up Memo: 상기 절차 수행 결과를 종합한 최종 메모 작성 여부
+
 
 ### 중요성 <a name="materiality" href="#materiality">#</a>
 
