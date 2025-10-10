@@ -310,6 +310,10 @@ const clentsData = {
           "clientname": "KORENS USA INC."
         },
         {
+          "clientalias": "KS",
+          "clientname": "KYUNGSHIN - KSAA, KSCI"
+        },
+        {
           "clientalias": "KX",
           "clientname": "KX LOGISTICS"
         },
