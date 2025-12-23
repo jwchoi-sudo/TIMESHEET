@@ -326,6 +326,10 @@ const clentsData = {
           "clientname": "LA2KO LLC"
         },
         {
+          "clientalias": "Li&Li",
+          "clientname": "Li & Li LLC"
+        },
+        {
           "clientalias": "MJSYSTEM",
           "clientname": "MJ SYSTEM, LLC."
         },
