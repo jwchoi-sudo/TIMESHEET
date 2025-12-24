@@ -35,9 +35,9 @@ const clentsData = {
           "employeename": "SDP"
         },
         {
-          "employeecode": "014",
-          "employeename": "SCK"
-        },
+          "employeecode": "016",
+          "employeename": "CYK"
+        },        
         {
           "employeecode": "-",
           "employeename": "-"
@@ -66,6 +66,10 @@ const clentsData = {
         {
           "employeecode": "007",
           "employeename": "EMJ"
+        },
+        {
+          "employeecode": "014",
+          "employeename": "SCK"
         },
     ],    
     clients: [
