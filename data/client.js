@@ -71,6 +71,10 @@ const clentsData = {
           "employeecode": "014",
           "employeename": "SCK"
         },
+        {
+          "employeecode": "015",
+          "employeename": "-"
+        },
     ],    
     clients: [
         {
@@ -118,6 +122,10 @@ const clentsData = {
           "clientname": "COMGEN AMERICA INC."
         },
         {
+          "clientalias": "DAE-IL",
+          "clientname": "DAE-IL USA, INC."
+        },
+        {
           "clientalias": "DAONM",
           "clientname": "DAON MANAGEMENT INC"
         },
@@ -152,6 +160,10 @@ const clentsData = {
         {
           "clientalias": "DHS",
           "clientname": "DH SOLUTION, INC."
+        },
+        {
+          "clientalias": "DIA",
+          "clientname": "DIA USA CORP"
         },
         {
           "clientalias": "DKCH",
@@ -332,6 +344,10 @@ const clentsData = {
         {
           "clientalias": "Li&Li",
           "clientname": "Li & Li LLC"
+        },
+        {
+          "clientalias": "MIWON",
+          "clientname": "MIWON CHEMICAL"
         },
         {
           "clientalias": "MJSYSTEM",
