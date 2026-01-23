@@ -62,7 +62,7 @@ class AdminController {
       const { employeeCode, employeeName } = req.body;
       
       if (!employeeCode || !employeeName) {
-        if (req.accepts('json')) {
+        if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
           return res.status(400).json({ ok: false, error: 'Employee code and name are required' });
         }
         req.flash('error', 'Employee code and name are required');
@@ -71,7 +71,7 @@ class AdminController {
       
       const employee = await adminService.createEmployee({ employeeCode, employeeName });
       
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.json({ ok: true, employee });
       }
       
@@ -79,7 +79,7 @@ class AdminController {
       res.redirect('/admin/employees');
     } catch (error) {
       logger.error('Error creating employee:', error);
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.status(400).json({ ok: false, error: error.message });
       }
       req.flash('error', error.message);
@@ -239,7 +239,7 @@ class AdminController {
       const { clientAlias, clientName } = req.body;
       
       if (!clientAlias || !clientName) {
-        if (req.accepts('json')) {
+        if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
           return res.status(400).json({ ok: false, error: 'Client alias and name are required' });
         }
         req.flash('error', 'Client alias and name are required');
@@ -248,7 +248,7 @@ class AdminController {
       
       const client = await adminService.createClient({ clientAlias, clientName });
       
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.json({ ok: true, client });
       }
       
@@ -256,7 +256,7 @@ class AdminController {
       res.redirect('/admin/clients');
     } catch (error) {
       logger.error('Error creating client:', error);
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.status(400).json({ ok: false, error: error.message });
       }
       req.flash('error', error.message);
