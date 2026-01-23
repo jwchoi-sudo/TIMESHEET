@@ -1,0 +1,253 @@
+<%- include('../partials/navbar') %>
+
+<% if (messages.success) { %>
+  <div class="notification is-success"><%= messages.success %></div>
+<% } %>
+<% if (messages.error) { %>
+  <div class="notification is-danger"><%= messages.error %></div>
+<% } %>
+
+<div class="container is-fluid">
+  <div class="columns">
+    <div class="column">
+      <h1 class="title">Client Management</h1>
+      <p class="subtitle">Manage clients and their status</p>
+    </div>
+    <div class="column is-narrow">
+      <a href="/index" class="button is-link is-outlined">Back to Timesheet</a>
+    </div>
+  </div>
+
+  <!-- Search and Filter -->
+  <div class="box">
+    <form method="GET" action="/admin/clients">
+      <div class="field has-addons">
+        <div class="control is-expanded">
+          <input class="input" type="text" name="search" placeholder="Search by alias or name..." value="<%= search || '' %>">
+        </div>
+        <div class="control">
+          <div class="select">
+            <select name="status">
+              <option value="">All Status</option>
+              <option value="active" <%= status === 'active' ? 'selected' : '' %>>Active</option>
+              <option value="inactive" <%= status === 'inactive' ? 'selected' : '' %>>Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="control">
+          <button class="button is-link" type="submit">Search</button>
+        </div>
+        <div class="control">
+          <a href="/admin/clients" class="button">Clear</a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Add New Client -->
+  <div class="box">
+    <h2 class="title is-5">Add New Client</h2>
+    <form method="POST" action="/admin/clients">
+      <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <% } %>
+      <div class="field is-grouped">
+        <div class="control">
+          <input class="input" type="text" name="clientAlias" placeholder="Client Alias" required>
+        </div>
+        <div class="control is-expanded">
+          <input class="input" type="text" name="clientName" placeholder="Client Name" required>
+        </div>
+        <div class="control">
+          <button class="button is-success" type="submit">Add Client</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Active Clients -->
+  <div class="box">
+    <h2 class="title is-5">
+      Active Clients 
+      <span class="tag is-success is-light"><%= activeClients.length %></span>
+    </h2>
+    <div class="table-container">
+      <table class="table is-fullwidth is-striped is-hoverable">
+        <thead>
+          <tr>
+            <th>Alias</th>
+            <th>Name</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (activeClients.length === 0) { %>
+          <tr>
+            <td colspan="4" class="has-text-centered">No active clients found</td>
+          </tr>
+          <% } else { %>
+            <% activeClients.forEach(cli => { %>
+            <tr>
+              <td><strong><%= cli.clientAlias %></strong></td>
+              <td><%= cli.clientName %></td>
+              <td><%= cli.createdAt.toISOString().split('T')[0] %></td>
+              <td>
+                <div class="buttons">
+                  <button class="button is-small is-warning is-light js-edit-client" 
+                          data-id="<%= cli._id %>"
+                          data-alias="<%= cli.clientAlias %>"
+                          data-name="<%= cli.clientName %>">
+                    Edit
+                  </button>
+                  <form method="POST" action="/admin/clients/<%= cli._id %>/deactivate" style="display: inline;">
+                    <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <% } %>
+                    <button class="button is-small is-danger is-light" type="submit" 
+                            onclick="return confirm('Are you sure you want to deactivate this client?')">
+                      Deactivate
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }); %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Inactive Clients (Collapsible) -->
+  <div class="box">
+    <h2 class="title is-5">
+      <button class="button is-text" id="toggle-inactive" type="button">
+        <span id="toggle-icon">▼</span> Inactive Clients 
+        <span class="tag is-danger is-light"><%= inactiveClients.length %></span>
+      </button>
+    </h2>
+    <div id="inactive-section" style="display: none;">
+      <div class="table-container">
+        <table class="table is-fullwidth is-striped is-hoverable">
+          <thead>
+            <tr>
+              <th>Alias</th>
+              <th>Name</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (inactiveClients.length === 0) { %>
+            <tr>
+              <td colspan="4" class="has-text-centered">No inactive clients found</td>
+            </tr>
+            <% } else { %>
+              <% inactiveClients.forEach(cli => { %>
+              <tr>
+                <td><strong><%= cli.clientAlias %></strong></td>
+                <td><%= cli.clientName %></td>
+                <td><%= cli.createdAt.toISOString().split('T')[0] %></td>
+                <td>
+                  <div class="buttons">
+                    <button class="button is-small is-warning is-light js-edit-client" 
+                            data-id="<%= cli._id %>"
+                            data-alias="<%= cli.clientAlias %>"
+                            data-name="<%= cli.clientName %>">
+                      Edit
+                    </button>
+                    <form method="POST" action="/admin/clients/<%= cli._id %>/activate" style="display: inline;">
+                      <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <% } %>
+                      <button class="button is-small is-success is-light" type="submit">
+                        Activate
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Client Modal -->
+<div id="edit-client-modal" class="modal">
+  <div class="modal-background"></div>
+  <div class="modal-content">
+    <div class="box">
+      <h2 class="title is-5">Edit Client</h2>
+      <form method="POST" id="edit-client-form">
+        <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <% } %>
+        <input type="hidden" name="_method" value="PUT">
+        <div class="field">
+          <label class="label">Client Alias</label>
+          <div class="control">
+            <input class="input" type="text" name="clientAlias" id="edit-client-alias" required>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label">Client Name</label>
+          <div class="control">
+            <input class="input" type="text" name="clientName" id="edit-client-name" required>
+          </div>
+        </div>
+        <div class="field is-grouped">
+          <div class="control">
+            <button class="button is-success" type="submit">Save</button>
+          </div>
+          <div class="control">
+            <button class="button is-light" type="button" onclick="closeEditModal()">Cancel</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <button class="modal-close is-large" aria-label="close" onclick="closeEditModal()"></button>
+</div>
+
+<script>
+// Toggle inactive clients section
+document.addEventListener('DOMContentLoaded', function() {
+  const toggleButton = document.getElementById('toggle-inactive');
+  if (toggleButton) {
+    toggleButton.addEventListener('click', function() {
+      const section = document.getElementById('inactive-section');
+      const icon = document.getElementById('toggle-icon');
+      if (section.style.display === 'none' || section.style.display === '') {
+        section.style.display = 'block';
+        icon.textContent = '▲';
+      } else {
+        section.style.display = 'none';
+        icon.textContent = '▼';
+      }
+    });
+  }
+
+  // Edit client modal
+  document.querySelectorAll('.js-edit-client').forEach(button => {
+    button.addEventListener('click', function() {
+      const id = this.getAttribute('data-id');
+      const alias = this.getAttribute('data-alias');
+      const name = this.getAttribute('data-name');
+      
+      document.getElementById('edit-client-alias').value = alias;
+      document.getElementById('edit-client-name').value = name;
+      document.getElementById('edit-client-form').action = '/admin/clients/' + id;
+      document.getElementById('edit-client-modal').classList.add('is-active');
+    });
+  });
+});
+
+function closeEditModal() {
+  document.getElementById('edit-client-modal').classList.remove('is-active');
+}
+</script>

@@ -1,0 +1,253 @@
+<%- include('../partials/navbar') %>
+
+<% if (messages.success) { %>
+  <div class="notification is-success"><%= messages.success %></div>
+<% } %>
+<% if (messages.error) { %>
+  <div class="notification is-danger"><%= messages.error %></div>
+<% } %>
+
+<div class="container is-fluid">
+  <div class="columns">
+    <div class="column">
+      <h1 class="title">Employee Management</h1>
+      <p class="subtitle">Manage employees and their status</p>
+    </div>
+    <div class="column is-narrow">
+      <a href="/index" class="button is-link is-outlined">Back to Timesheet</a>
+    </div>
+  </div>
+
+  <!-- Search and Filter -->
+  <div class="box">
+    <form method="GET" action="/admin/employees">
+      <div class="field has-addons">
+        <div class="control is-expanded">
+          <input class="input" type="text" name="search" placeholder="Search by code or name..." value="<%= search || '' %>">
+        </div>
+        <div class="control">
+          <div class="select">
+            <select name="status">
+              <option value="">All Status</option>
+              <option value="active" <%= status === 'active' ? 'selected' : '' %>>Active</option>
+              <option value="inactive" <%= status === 'inactive' ? 'selected' : '' %>>Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="control">
+          <button class="button is-link" type="submit">Search</button>
+        </div>
+        <div class="control">
+          <a href="/admin/employees" class="button">Clear</a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Add New Employee -->
+  <div class="box">
+    <h2 class="title is-5">Add New Employee</h2>
+    <form method="POST" action="/admin/employees">
+      <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <% } %>
+      <div class="field is-grouped">
+        <div class="control">
+          <input class="input" type="text" name="employeeCode" placeholder="Employee Code" required>
+        </div>
+        <div class="control is-expanded">
+          <input class="input" type="text" name="employeeName" placeholder="Employee Name" required>
+        </div>
+        <div class="control">
+          <button class="button is-success" type="submit">Add Employee</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Active Employees -->
+  <div class="box">
+    <h2 class="title is-5">
+      Active Employees 
+      <span class="tag is-success is-light"><%= activeEmployees.length %></span>
+    </h2>
+    <div class="table-container">
+      <table class="table is-fullwidth is-striped is-hoverable">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (activeEmployees.length === 0) { %>
+          <tr>
+            <td colspan="4" class="has-text-centered">No active employees found</td>
+          </tr>
+          <% } else { %>
+            <% activeEmployees.forEach(emp => { %>
+            <tr>
+              <td><strong><%= emp.employeeCode %></strong></td>
+              <td><%= emp.employeeName %></td>
+              <td><%= emp.createdAt.toISOString().split('T')[0] %></td>
+              <td>
+                <div class="buttons">
+                  <button class="button is-small is-warning is-light js-edit-employee" 
+                          data-id="<%= emp._id %>"
+                          data-code="<%= emp.employeeCode %>"
+                          data-name="<%= emp.employeeName %>">
+                    Edit
+                  </button>
+                  <form method="POST" action="/admin/employees/<%= emp._id %>/deactivate" style="display: inline;">
+                    <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <% } %>
+                    <button class="button is-small is-danger is-light" type="submit" 
+                            onclick="return confirm('Are you sure you want to deactivate this employee?')">
+                      Deactivate
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }); %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Inactive Employees (Collapsible) -->
+  <div class="box">
+    <h2 class="title is-5">
+      <button class="button is-text" id="toggle-inactive" type="button">
+        <span id="toggle-icon">▼</span> Inactive Employees 
+        <span class="tag is-danger is-light"><%= inactiveEmployees.length %></span>
+      </button>
+    </h2>
+    <div id="inactive-section" style="display: none;">
+      <div class="table-container">
+        <table class="table is-fullwidth is-striped is-hoverable">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Name</th>
+              <th>Deactivated</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (inactiveEmployees.length === 0) { %>
+            <tr>
+              <td colspan="4" class="has-text-centered">No inactive employees found</td>
+            </tr>
+            <% } else { %>
+              <% inactiveEmployees.forEach(emp => { %>
+              <tr>
+                <td><strong><%= emp.employeeCode %></strong></td>
+                <td><%= emp.employeeName %></td>
+                <td><%= emp.deactivatedAt ? emp.deactivatedAt.toISOString().split('T')[0] : '-' %></td>
+                <td>
+                  <div class="buttons">
+                    <button class="button is-small is-warning is-light js-edit-employee" 
+                            data-id="<%= emp._id %>"
+                            data-code="<%= emp.employeeCode %>"
+                            data-name="<%= emp.employeeName %>">
+                      Edit
+                    </button>
+                    <form method="POST" action="/admin/employees/<%= emp._id %>/activate" style="display: inline;">
+                      <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <% } %>
+                      <button class="button is-small is-success is-light" type="submit">
+                        Activate
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Employee Modal -->
+<div id="edit-employee-modal" class="modal">
+  <div class="modal-background"></div>
+  <div class="modal-content">
+    <div class="box">
+      <h2 class="title is-5">Edit Employee</h2>
+      <form method="POST" id="edit-employee-form">
+        <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <% } %>
+        <input type="hidden" name="_method" value="PUT">
+        <div class="field">
+          <label class="label">Employee Code</label>
+          <div class="control">
+            <input class="input" type="text" name="employeeCode" id="edit-employee-code" required>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label">Employee Name</label>
+          <div class="control">
+            <input class="input" type="text" name="employeeName" id="edit-employee-name" required>
+          </div>
+        </div>
+        <div class="field is-grouped">
+          <div class="control">
+            <button class="button is-success" type="submit">Save</button>
+          </div>
+          <div class="control">
+            <button class="button is-light" type="button" onclick="closeEditModal()">Cancel</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <button class="modal-close is-large" aria-label="close" onclick="closeEditModal()"></button>
+</div>
+
+<script>
+// Toggle inactive employees section
+document.addEventListener('DOMContentLoaded', function() {
+  const toggleButton = document.getElementById('toggle-inactive');
+  if (toggleButton) {
+    toggleButton.addEventListener('click', function() {
+      const section = document.getElementById('inactive-section');
+      const icon = document.getElementById('toggle-icon');
+      if (section.style.display === 'none' || section.style.display === '') {
+        section.style.display = 'block';
+        icon.textContent = '▲';
+      } else {
+        section.style.display = 'none';
+        icon.textContent = '▼';
+      }
+    });
+  }
+
+  // Edit employee modal
+  document.querySelectorAll('.js-edit-employee').forEach(button => {
+    button.addEventListener('click', function() {
+      const id = this.getAttribute('data-id');
+      const code = this.getAttribute('data-code');
+      const name = this.getAttribute('data-name');
+      
+      document.getElementById('edit-employee-code').value = code;
+      document.getElementById('edit-employee-name').value = name;
+      document.getElementById('edit-employee-form').action = '/admin/employees/' + id;
+      document.getElementById('edit-employee-modal').classList.add('is-active');
+    });
+  });
+});
+
+function closeEditModal() {
+  document.getElementById('edit-employee-modal').classList.remove('is-active');
+}
+</script>
