@@ -1,32 +1,37 @@
 // changelog.js
 const Timesheet = require('../model/timesheet');
 const ChangeLog = require('../model/changeLog');
+const logger = require('../config/logger');
 
+/**
+ * 문서 변경사항을 로깅하는 미들웨어
+ * 문서 업데이트 전에 호출되어 변경사항을 기록
+ */
 async function updateDocumentAndLogChanges(req, res, next) {
-  const documentId = req.params.id
-  const updatedData = req.body
+  const documentId = req.params.id;
+  const updatedData = req.body;
 
-   try {
+  try {
     // Fetch the current document
     const existingDoc = await Timesheet.findById(documentId);
 
     if (!existingDoc) {
-      throw new Error('Document not found');
+      return next(new Error('Document not found'));
     }
 
     // Calculate changes
     const changes = {};
     for (const key in updatedData) {
       if (key === 'timesheetDate') {
-        if (existingDoc[key].toISOString().split('T')[0] !== updatedData[key]) {
+        if (existingDoc[key] && existingDoc[key].toISOString().split('T')[0] !== updatedData[key]) {
           changes[key] = {
             oldValue: existingDoc[key],
             newValue: updatedData[key],
           };
         }
       } else if (key === 'entryDate') {
-        //pass      
-      } else if (key === 'editDate') {      
+        // pass - entryDate는 변경하지 않음
+      } else if (key === 'editDate') {
         if (existingDoc[key] !== updatedData[key]) {
           if (existingDoc[key]) {
             changes[key] = {
@@ -40,7 +45,7 @@ async function updateDocumentAndLogChanges(req, res, next) {
             };
           }
         }
-      } else {      
+      } else {
         if (existingDoc[key] !== updatedData[key]) {
           changes[key] = {
             oldValue: existingDoc[key],
@@ -50,23 +55,20 @@ async function updateDocumentAndLogChanges(req, res, next) {
       }
     }
 
-    // Update the document
-    const updatedDoc = await Timesheet.findOneAndUpdate(
-      { _id: documentId }, // Remove the spread operation here
-      updatedData,
-      { new: true }
-    );
+    // 변경사항이 있는 경우에만 로깅
+    if (Object.keys(changes).length > 0) {
+      await ChangeLog.create({
+        documentId: documentId,
+        changes: changes,
+      });
+      logger.info('Change log created', { documentId, changes: Object.keys(changes) });
+    }
 
-    // Log changes
-    await ChangeLog.create({
-      documentId: documentId,
-      changes: changes,
-    });
-    res.redirect(`/index/edit/${documentId}`);
-    
+    // 다음 미들웨어로 진행 (리다이렉트는 컨트롤러에서 처리)
+    next();
   } catch (error) {
-    console.error('Error updating document and logging changes:', error);
-    res.status(500).json({ success: false, error: error.message });
+    logger.error('Error logging changes', { documentId, error: error.message });
+    next(error);
   }
 }
 

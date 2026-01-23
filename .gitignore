@@ -4,3 +4,15 @@ node_modules
 data/export.py
 .venv/
 data/*.csv
+logs/
+*.log
+coverage/
+*.test.js.snap
+
+# 프로덕션 관련 설정 파일
+config/production.js
+
+# 프로젝트 루트의 구현 문서 (프로덕션 관련)
+PHASE*.md
+timesheet-improvement-plan.md
+claud.md

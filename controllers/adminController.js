@@ -1,0 +1,364 @@
+const adminService = require('../services/adminService');
+const logger = require('../config/logger');
+
+/**
+ * 관리자 컨트롤러
+ * HTTP 요청/응답 처리
+ */
+class AdminController {
+  // ==================== Employee 관련 메서드 ====================
+  
+  /**
+   * 직원 관리 페이지 렌더링
+   */
+  async getEmployeesPage(req, res, next) {
+    try {
+      const search = req.query.search || '';
+      const status = req.query.status || null;
+      
+      const result = await adminService.getEmployees({ search, status });
+      
+      res.render('admin/employees', {
+        markdown: false,
+        activeEmployees: result.active,
+        inactiveEmployees: result.inactive,
+        total: result.total,
+        search,
+        status,
+        messages: res.locals.messages || {},
+      });
+    } catch (error) {
+      logger.error('Error rendering employees page:', error);
+      next(error);
+    }
+  }
+  
+  /**
+   * 직원 상세 조회 (JSON API)
+   */
+  async getEmployee(req, res, next) {
+    try {
+      const employee = await adminService.getEmployeeById(req.params.id);
+      
+      if (req.accepts('json')) {
+        return res.json({ ok: true, employee });
+      }
+      
+      res.render('admin/employee-detail', { employee, markdown: false });
+    } catch (error) {
+      logger.error('Error getting employee:', error);
+      if (req.accepts('json')) {
+        return res.status(404).json({ ok: false, error: error.message });
+      }
+      next(error);
+    }
+  }
+  
+  /**
+   * 새 직원 추가
+   */
+  async createEmployee(req, res, next) {
+    try {
+      const { employeeCode, employeeName } = req.body;
+      
+      if (!employeeCode || !employeeName) {
+        if (req.accepts('json')) {
+          return res.status(400).json({ ok: false, error: 'Employee code and name are required' });
+        }
+        req.flash('error', 'Employee code and name are required');
+        return res.redirect('/admin/employees');
+      }
+      
+      const employee = await adminService.createEmployee({ employeeCode, employeeName });
+      
+      if (req.accepts('json')) {
+        return res.json({ ok: true, employee });
+      }
+      
+      req.flash('success', `Employee ${employee.employeeCode} created successfully`);
+      res.redirect('/admin/employees');
+    } catch (error) {
+      logger.error('Error creating employee:', error);
+      if (req.accepts('json')) {
+        return res.status(400).json({ ok: false, error: error.message });
+      }
+      req.flash('error', error.message);
+      res.redirect('/admin/employees');
+    }
+  }
+  
+  /**
+   * 직원 정보 수정
+   */
+  async updateEmployee(req, res, next) {
+    try {
+      const { employeeCode, employeeName } = req.body;
+      const employee = await adminService.updateEmployee(req.params.id, {
+        employeeCode,
+        employeeName,
+      });
+      
+      if (req.accepts('json')) {
+        return res.json({ ok: true, employee });
+      }
+      
+      req.flash('success', `Employee ${employee.employeeCode} updated successfully`);
+      res.redirect('/admin/employees');
+    } catch (error) {
+      logger.error('Error updating employee:', error);
+      if (req.accepts('json')) {
+        return res.status(400).json({ ok: false, error: error.message });
+      }
+      req.flash('error', error.message);
+      res.redirect('/admin/employees');
+    }
+  }
+  
+  /**
+   * 퇴사 처리
+   */
+  async deactivateEmployee(req, res, next) {
+    try {
+      const employee = await adminService.deactivateEmployee(req.params.id);
+      
+      if (req.accepts('json')) {
+        return res.json({ ok: true, employee });
+      }
+      
+      req.flash('success', `Employee ${employee.employeeCode} deactivated successfully`);
+      res.redirect('/admin/employees');
+    } catch (error) {
+      logger.error('Error deactivating employee:', error);
+      if (req.accepts('json')) {
+        return res.status(400).json({ ok: false, error: error.message });
+      }
+      req.flash('error', error.message);
+      res.redirect('/admin/employees');
+    }
+  }
+  
+  /**
+   * 복직 처리
+   */
+  async activateEmployee(req, res, next) {
+    try {
+      const employee = await adminService.activateEmployee(req.params.id);
+      
+      if (req.accepts('json')) {
+        return res.json({ ok: true, employee });
+      }
+      
+      req.flash('success', `Employee ${employee.employeeCode} activated successfully`);
+      res.redirect('/admin/employees');
+    } catch (error) {
+      logger.error('Error activating employee:', error);
+      if (req.accepts('json')) {
+        return res.status(400).json({ ok: false, error: error.message });
+      }
+      req.flash('error', error.message);
+      res.redirect('/admin/employees');
+    }
+  }
+  
+  /**
+   * 직원 삭제
+   */
+  async deleteEmployee(req, res, next) {
+    try {
+      await adminService.deleteEmployee(req.params.id);
+      
+      if (req.accepts('json')) {
+        return res.json({ ok: true });
+      }
+      
+      req.flash('success', 'Employee deleted successfully');
+      res.redirect('/admin/employees');
+    } catch (error) {
+      logger.error('Error deleting employee:', error);
+      if (req.accepts('json')) {
+        return res.status(400).json({ ok: false, error: error.message });
+      }
+      req.flash('error', error.message);
+      res.redirect('/admin/employees');
+    }
+  }
+  
+  // ==================== Client 관련 메서드 ====================
+  
+  /**
+   * 고객 관리 페이지 렌더링
+   */
+  async getClientsPage(req, res, next) {
+    try {
+      const search = req.query.search || '';
+      const status = req.query.status || null;
+      
+      const result = await adminService.getClients({ search, status });
+      
+      res.render('admin/clients', {
+        markdown: false,
+        activeClients: result.active,
+        inactiveClients: result.inactive,
+        total: result.total,
+        search,
+        status,
+        messages: res.locals.messages || {},
+      });
+    } catch (error) {
+      logger.error('Error rendering clients page:', error);
+      next(error);
+    }
+  }
+  
+  /**
+   * 고객 상세 조회 (JSON API)
+   */
+  async getClient(req, res, next) {
+    try {
+      const client = await adminService.getClientById(req.params.id);
+      
+      if (req.accepts('json')) {
+        return res.json({ ok: true, client });
+      }
+      
+      res.render('admin/client-detail', { client, markdown: false });
+    } catch (error) {
+      logger.error('Error getting client:', error);
+      if (req.accepts('json')) {
+        return res.status(404).json({ ok: false, error: error.message });
+      }
+      next(error);
+    }
+  }
+  
+  /**
+   * 새 고객 추가
+   */
+  async createClient(req, res, next) {
+    try {
+      const { clientAlias, clientName } = req.body;
+      
+      if (!clientAlias || !clientName) {
+        if (req.accepts('json')) {
+          return res.status(400).json({ ok: false, error: 'Client alias and name are required' });
+        }
+        req.flash('error', 'Client alias and name are required');
+        return res.redirect('/admin/clients');
+      }
+      
+      const client = await adminService.createClient({ clientAlias, clientName });
+      
+      if (req.accepts('json')) {
+        return res.json({ ok: true, client });
+      }
+      
+      req.flash('success', `Client ${client.clientAlias} created successfully`);
+      res.redirect('/admin/clients');
+    } catch (error) {
+      logger.error('Error creating client:', error);
+      if (req.accepts('json')) {
+        return res.status(400).json({ ok: false, error: error.message });
+      }
+      req.flash('error', error.message);
+      res.redirect('/admin/clients');
+    }
+  }
+  
+  /**
+   * 고객 정보 수정
+   */
+  async updateClient(req, res, next) {
+    try {
+      const { clientAlias, clientName } = req.body;
+      const client = await adminService.updateClient(req.params.id, {
+        clientAlias,
+        clientName,
+      });
+      
+      if (req.accepts('json')) {
+        return res.json({ ok: true, client });
+      }
+      
+      req.flash('success', `Client ${client.clientAlias} updated successfully`);
+      res.redirect('/admin/clients');
+    } catch (error) {
+      logger.error('Error updating client:', error);
+      if (req.accepts('json')) {
+        return res.status(400).json({ ok: false, error: error.message });
+      }
+      req.flash('error', error.message);
+      res.redirect('/admin/clients');
+    }
+  }
+  
+  /**
+   * 고객 비활성화
+   */
+  async deactivateClient(req, res, next) {
+    try {
+      const client = await adminService.deactivateClient(req.params.id);
+      
+      if (req.accepts('json')) {
+        return res.json({ ok: true, client });
+      }
+      
+      req.flash('success', `Client ${client.clientAlias} deactivated successfully`);
+      res.redirect('/admin/clients');
+    } catch (error) {
+      logger.error('Error deactivating client:', error);
+      if (req.accepts('json')) {
+        return res.status(400).json({ ok: false, error: error.message });
+      }
+      req.flash('error', error.message);
+      res.redirect('/admin/clients');
+    }
+  }
+  
+  /**
+   * 고객 활성화
+   */
+  async activateClient(req, res, next) {
+    try {
+      const client = await adminService.activateClient(req.params.id);
+      
+      if (req.accepts('json')) {
+        return res.json({ ok: true, client });
+      }
+      
+      req.flash('success', `Client ${client.clientAlias} activated successfully`);
+      res.redirect('/admin/clients');
+    } catch (error) {
+      logger.error('Error activating client:', error);
+      if (req.accepts('json')) {
+        return res.status(400).json({ ok: false, error: error.message });
+      }
+      req.flash('error', error.message);
+      res.redirect('/admin/clients');
+    }
+  }
+  
+  /**
+   * 고객 삭제
+   */
+  async deleteClient(req, res, next) {
+    try {
+      await adminService.deleteClient(req.params.id);
+      
+      if (req.accepts('json')) {
+        return res.json({ ok: true });
+      }
+      
+      req.flash('success', 'Client deleted successfully');
+      res.redirect('/admin/clients');
+    } catch (error) {
+      logger.error('Error deleting client:', error);
+      if (req.accepts('json')) {
+        return res.status(400).json({ ok: false, error: error.message });
+      }
+      req.flash('error', error.message);
+      res.redirect('/admin/clients');
+    }
+  }
+}
+
+module.exports = new AdminController();

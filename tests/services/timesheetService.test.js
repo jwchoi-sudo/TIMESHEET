@@ -1,0 +1,129 @@
+const timesheetService = require('../../services/timesheetService');
+const Timesheet = require('../../model/timesheet');
+const AppError = require('../../utils/AppError');
+
+// MongoDB 모델 모킹
+jest.mock('../../model/timesheet');
+
+describe('TimesheetService', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('getTimesheets', () => {
+    it('should return timesheets with pagination', async () => {
+      const mockTimesheets = [
+        { _id: '1', employeeCode: '001', hoursWorked: 8 },
+        { _id: '2', employeeCode: '002', hoursWorked: 7 },
+      ];
+
+      Timesheet.find = jest.fn().mockReturnValue({
+        sort: jest.fn().mockReturnValue({
+          skip: jest.fn().mockReturnValue({
+            limit: jest.fn().mockResolvedValue(mockTimesheets),
+          }),
+        }),
+      });
+
+      Timesheet.countDocuments = jest.fn().mockResolvedValue(2);
+
+      const result = await timesheetService.getTimesheets({ page: 1, limit: 10 });
+
+      expect(result.timesheets).toEqual(mockTimesheets);
+      expect(result.pagination.total).toBe(2);
+      expect(result.pagination.page).toBe(1);
+      expect(result.pagination.limit).toBe(10);
+    });
+
+    it('should filter timesheets by search term', async () => {
+      const mockTimesheets = [{ _id: '1', employeeCode: '001', hoursWorked: 8 }];
+
+      Timesheet.find = jest.fn().mockReturnValue({
+        sort: jest.fn().mockReturnValue({
+          skip: jest.fn().mockReturnValue({
+            limit: jest.fn().mockResolvedValue(mockTimesheets),
+          }),
+        }),
+      });
+
+      Timesheet.countDocuments = jest.fn().mockResolvedValue(1);
+
+      const result = await timesheetService.getTimesheets({ page: 1, limit: 10, filter: '001' });
+
+      expect(Timesheet.find).toHaveBeenCalled();
+      expect(result.timesheets).toEqual(mockTimesheets);
+    });
+  });
+
+  describe('getTimesheetById', () => {
+    it('should return timesheet by id', async () => {
+      const mockTimesheet = { _id: '1', employeeCode: '001' };
+      Timesheet.findById = jest.fn().mockResolvedValue(mockTimesheet);
+
+      const result = await timesheetService.getTimesheetById('1');
+
+      expect(result).toEqual(mockTimesheet);
+      expect(Timesheet.findById).toHaveBeenCalledWith('1');
+    });
+
+    it('should throw AppError if timesheet not found', async () => {
+      Timesheet.findById = jest.fn().mockResolvedValue(null);
+
+      await expect(timesheetService.getTimesheetById('1')).rejects.toThrow(AppError);
+    });
+  });
+
+  describe('createTimesheet', () => {
+    it('should create and save timesheet', async () => {
+      const mockData = { employeeCode: '001', clientCode: 'CLIENT1', hoursWorked: 8 };
+      const mockSaved = { _id: '1', ...mockData };
+
+      const mockTimesheet = {
+        save: jest.fn().mockResolvedValue(mockSaved),
+      };
+
+      Timesheet.mockImplementation(() => mockTimesheet);
+
+      const result = await timesheetService.createTimesheet(mockData);
+
+      expect(result).toEqual(mockSaved);
+      expect(mockTimesheet.save).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateTimesheet', () => {
+    it('should update timesheet', async () => {
+      const mockUpdated = { _id: '1', employeeCode: '001', hoursWorked: 9 };
+      Timesheet.findByIdAndUpdate = jest.fn().mockResolvedValue(mockUpdated);
+
+      const result = await timesheetService.updateTimesheet('1', { hoursWorked: 9 });
+
+      expect(result).toEqual(mockUpdated);
+      expect(Timesheet.findByIdAndUpdate).toHaveBeenCalledWith('1', { hoursWorked: 9 }, expect.any(Object));
+    });
+
+    it('should throw AppError if timesheet not found', async () => {
+      Timesheet.findByIdAndUpdate = jest.fn().mockResolvedValue(null);
+
+      await expect(timesheetService.updateTimesheet('1', {})).rejects.toThrow(AppError);
+    });
+  });
+
+  describe('deleteTimesheet', () => {
+    it('should delete timesheet', async () => {
+      const mockDeleted = { _id: '1', employeeCode: '001' };
+      Timesheet.findByIdAndDelete = jest.fn().mockResolvedValue(mockDeleted);
+
+      const result = await timesheetService.deleteTimesheet('1');
+
+      expect(result).toEqual(mockDeleted);
+      expect(Timesheet.findByIdAndDelete).toHaveBeenCalledWith('1');
+    });
+
+    it('should throw AppError if timesheet not found', async () => {
+      Timesheet.findByIdAndDelete = jest.fn().mockResolvedValue(null);
+
+      await expect(timesheetService.deleteTimesheet('1')).rejects.toThrow(AppError);
+    });
+  });
+});
