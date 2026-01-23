@@ -2,9 +2,15 @@
   <div class="container">
     <div class="columns is-centered">
       <div class="column is-one-third">
+        <% if (error) { %>
+          <div class="notification is-danger"><%= error %></div>
+        <% } %>
         <form method="POST" action="/">
         <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <% } else { %>
+          <!-- CSRF 토큰이 없습니다. 페이지를 새로고침해주세요. -->
+          <div class="notification is-warning">Please refresh the page to get a security token.</div>
         <% } %>
           <div class="field">
             <label class="label">Username</label>

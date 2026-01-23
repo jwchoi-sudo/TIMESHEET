@@ -1,4 +1,5 @@
 const session = require('express-session');
+const MongoStore = require('connect-mongo');
 
 // Middleware to check authentication
 function isAuthenticated(req, res, next) {
@@ -12,16 +13,26 @@ function isAuthenticated(req, res, next) {
 function configureSession() {
   const isProduction = process.env.NODE_ENV === 'production';
   
+  // 세션 스토어 설정 (프로덕션에서는 MongoDB 사용)
+  let store = undefined;
+  if (process.env.MONGODB_URI) {
+    store = MongoStore.create({
+      mongoUrl: process.env.MONGODB_URI,
+      touchAfter: 24 * 3600, // 24시간마다 업데이트 (성능 최적화)
+    });
+  }
+  
   return session({
     secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUninitialized: false,
+    saveUninitialized: true, // 로그인 전에도 세션 생성 (CSRF 토큰을 위해 필요)
+    store: store, // MongoDB 스토어 사용 (프로덕션)
     name: 'sessionId', // 기본 'connect.sid' 대신 커스텀 이름 사용
     cookie: {
       maxAge: 5 * 60 * 60 * 1000, // 5시간
       httpOnly: true, // XSS 공격 방지 (JavaScript에서 쿠키 접근 불가)
       secure: isProduction, // HTTPS에서만 전송 (프로덕션 환경)
-      sameSite: 'lax', // CSRF 공격 방지 (strict보다 호환성 좋음)
+      sameSite: isProduction ? 'lax' : 'lax', // CSRF 공격 방지
       // sameSite 옵션:
       // - 'strict': 같은 사이트에서만 쿠키 전송 (가장 엄격)
       // - 'lax': GET 요청은 외부 사이트에서도 허용 (일반적으로 권장)

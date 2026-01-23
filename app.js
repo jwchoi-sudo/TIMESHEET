@@ -297,11 +297,12 @@ passport.deserializeUser((id, done) => {
  * 9) Routes
  * --------------------------------------------------- */
 
-// 로그인 페이지
+// 로그인 페이지 - CSRF 토큰은 자동으로 생성됨 (saveUninitialized: true로 변경)
 app.get('/', async (req, res, next) => {
   try {
     const markdown = false;
-    res.render('entry', { markdown }); // entry.ejs에서 <%= csrfToken %> hidden 사용
+    const error = req.query.error === 'csrf' ? 'Security check failed. Please try again.' : null;
+    res.render('entry', { markdown, error }); // entry.ejs에서 <%= csrfToken %> hidden 사용
   } catch (err) {
     next(err);
   }
@@ -362,10 +363,31 @@ app.get('/temp', isAuthenticated, (req, res, next) => res.render('temp'));
  * --------------------------------------------------- */
 app.use((err, req, res, next) => {
   if (err.code === 'EBADCSRFTOKEN') {
-    // CSRF 실패
-    if (req.accepts('json')) return res.status(403).json({ ok: false, error: 'Invalid CSRF token' });
-    // 플래시 쓰신다면: req.flash('error', 'Security check failed. Please refresh and try again.');
-    return res.status(403).render('error', { message: 'Invalid CSRF token', error: err });
+    // CSRF 실패 - 로그인 페이지로 리다이렉트
+    logger.warn('CSRF token validation failed', { 
+      path: req.path, 
+      method: req.method,
+      ip: req.ip,
+      hasSession: !!req.session 
+    });
+    
+    if (req.accepts('json')) {
+      return res.status(403).json({ ok: false, error: 'Invalid CSRF token. Please refresh the page and try again.' });
+    }
+    
+    // 로그인 페이지로 리다이렉트 (세션 재생성)
+    if (req.path === '/' && req.method === 'POST') {
+      // 로그인 페이지에서 발생한 경우 세션 재생성 후 리다이렉트
+      req.session.regenerate(() => {
+        res.redirect('/?error=csrf');
+      });
+    } else {
+      return res.status(403).render('error', { 
+        message: 'Security check failed. Please refresh the page and try again.', 
+        error: process.env.NODE_ENV === 'development' ? err : {} 
+      });
+    }
+    return;
   }
   next(err);
 });
