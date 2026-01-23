@@ -31,8 +31,10 @@ function configureSession() {
     cookie: {
       maxAge: 5 * 60 * 60 * 1000, // 5시간
       httpOnly: true, // XSS 공격 방지 (JavaScript에서 쿠키 접근 불가)
-      secure: isProduction, // HTTPS에서만 전송 (프로덕션 환경)
-      sameSite: 'lax', // CSRF 공격 방지 (프로덕션/개발 모두 동일)
+      // Render.com 같은 프록시 환경에서는 trust proxy 설정과 함께 사용
+      // trust proxy가 설정되어 있으면 req.secure이 올바르게 작동
+      secure: isProduction, // HTTPS에서만 전송 (프로덕션 환경, trust proxy와 함께 사용)
+      sameSite: 'lax', // CSRF 공격 방지
       // sameSite 옵션:
       // - 'strict': 같은 사이트에서만 쿠키 전송 (가장 엄격)
       // - 'lax': GET 요청은 외부 사이트에서도 허용 (일반적으로 권장)

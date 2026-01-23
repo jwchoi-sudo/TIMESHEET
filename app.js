@@ -42,8 +42,12 @@ const adminRouter = require('./routes/admin');
 const app = express();
 
 /* ---------------------------------------------------
- * 1) View engine & layout
+ * 0) Trust Proxy (프로덕션 환경에서 프록시 신뢰 설정)
  * --------------------------------------------------- */
+// Render.com 같은 플랫폼은 프록시를 사용하므로 trust proxy 설정 필요
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1); // 첫 번째 프록시를 신뢰
+}
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 app.use(expressLayouts);
