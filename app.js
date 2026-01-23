@@ -307,7 +307,9 @@ app.get('/', loginCsrf, async (req, res, next) => {
     
     const markdown = false;
     const error = req.query.error === 'csrf' ? 'Security check failed. Please try again.' : null;
-    res.render('entry', { markdown, error }); // entry.ejs에서 <%= csrfToken %> hidden 사용
+    // CSRF 토큰을 명시적으로 전달 (loginCsrf 미들웨어가 req.csrfToken()을 생성)
+    const csrfToken = req.csrfToken();
+    res.render('entry', { markdown, error, csrfToken }); // entry.ejs에서 <%= csrfToken %> hidden 사용
   } catch (err) {
     next(err);
   }
