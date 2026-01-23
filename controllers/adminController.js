@@ -40,14 +40,14 @@ class AdminController {
     try {
       const employee = await adminService.getEmployeeById(req.params.id);
       
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.json({ ok: true, employee });
       }
       
       res.render('admin/employee-detail', { employee, markdown: false });
     } catch (error) {
       logger.error('Error getting employee:', error);
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.status(404).json({ ok: false, error: error.message });
       }
       next(error);
@@ -98,7 +98,7 @@ class AdminController {
         employeeName,
       });
       
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.json({ ok: true, employee });
       }
       
@@ -106,7 +106,7 @@ class AdminController {
       res.redirect('/admin/employees');
     } catch (error) {
       logger.error('Error updating employee:', error);
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.status(400).json({ ok: false, error: error.message });
       }
       req.flash('error', error.message);
@@ -115,13 +115,29 @@ class AdminController {
   }
   
   /**
-   * 퇴사 처리
+   * 퇴사 처리 (삭제 옵션 포함)
    */
   async deactivateEmployee(req, res, next) {
     try {
+      const { delete: shouldDelete } = req.body;
+      
+      if (shouldDelete === 'true' || shouldDelete === true) {
+        // 삭제 처리
+        await adminService.deleteEmployee(req.params.id);
+        
+        if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
+          return res.json({ ok: true, message: 'Employee deleted successfully' });
+        }
+        
+        req.flash('success', 'Employee deleted successfully');
+        res.redirect('/admin/employees');
+        return;
+      }
+      
+      // 비활성화 처리
       const employee = await adminService.deactivateEmployee(req.params.id);
       
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.json({ ok: true, employee });
       }
       
@@ -129,7 +145,7 @@ class AdminController {
       res.redirect('/admin/employees');
     } catch (error) {
       logger.error('Error deactivating employee:', error);
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.status(400).json({ ok: false, error: error.message });
       }
       req.flash('error', error.message);
@@ -144,7 +160,7 @@ class AdminController {
     try {
       const employee = await adminService.activateEmployee(req.params.id);
       
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.json({ ok: true, employee });
       }
       
@@ -152,7 +168,7 @@ class AdminController {
       res.redirect('/admin/employees');
     } catch (error) {
       logger.error('Error activating employee:', error);
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.status(400).json({ ok: false, error: error.message });
       }
       req.flash('error', error.message);
@@ -167,7 +183,7 @@ class AdminController {
     try {
       await adminService.deleteEmployee(req.params.id);
       
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.json({ ok: true });
       }
       
@@ -175,7 +191,7 @@ class AdminController {
       res.redirect('/admin/employees');
     } catch (error) {
       logger.error('Error deleting employee:', error);
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.status(400).json({ ok: false, error: error.message });
       }
       req.flash('error', error.message);
@@ -217,14 +233,14 @@ class AdminController {
     try {
       const client = await adminService.getClientById(req.params.id);
       
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.json({ ok: true, client });
       }
       
       res.render('admin/client-detail', { client, markdown: false });
     } catch (error) {
       logger.error('Error getting client:', error);
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.status(404).json({ ok: false, error: error.message });
       }
       next(error);
@@ -275,7 +291,7 @@ class AdminController {
         clientName,
       });
       
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.json({ ok: true, client });
       }
       
@@ -283,7 +299,7 @@ class AdminController {
       res.redirect('/admin/clients');
     } catch (error) {
       logger.error('Error updating client:', error);
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.status(400).json({ ok: false, error: error.message });
       }
       req.flash('error', error.message);
@@ -292,13 +308,29 @@ class AdminController {
   }
   
   /**
-   * 고객 비활성화
+   * 고객 비활성화 (삭제 옵션 포함)
    */
   async deactivateClient(req, res, next) {
     try {
+      const { delete: shouldDelete } = req.body;
+      
+      if (shouldDelete === 'true' || shouldDelete === true) {
+        // 삭제 처리
+        await adminService.deleteClient(req.params.id);
+        
+        if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
+          return res.json({ ok: true, message: 'Client deleted successfully' });
+        }
+        
+        req.flash('success', 'Client deleted successfully');
+        res.redirect('/admin/clients');
+        return;
+      }
+      
+      // 비활성화 처리
       const client = await adminService.deactivateClient(req.params.id);
       
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.json({ ok: true, client });
       }
       
@@ -306,7 +338,7 @@ class AdminController {
       res.redirect('/admin/clients');
     } catch (error) {
       logger.error('Error deactivating client:', error);
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.status(400).json({ ok: false, error: error.message });
       }
       req.flash('error', error.message);
@@ -321,7 +353,7 @@ class AdminController {
     try {
       const client = await adminService.activateClient(req.params.id);
       
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.json({ ok: true, client });
       }
       
@@ -329,7 +361,7 @@ class AdminController {
       res.redirect('/admin/clients');
     } catch (error) {
       logger.error('Error activating client:', error);
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.status(400).json({ ok: false, error: error.message });
       }
       req.flash('error', error.message);
@@ -344,7 +376,7 @@ class AdminController {
     try {
       await adminService.deleteClient(req.params.id);
       
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.json({ ok: true });
       }
       
@@ -352,7 +384,7 @@ class AdminController {
       res.redirect('/admin/clients');
     } catch (error) {
       logger.error('Error deleting client:', error);
-      if (req.accepts('json')) {
+      if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.status(400).json({ ok: false, error: error.message });
       }
       req.flash('error', error.message);

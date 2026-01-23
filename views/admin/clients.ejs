@@ -100,15 +100,40 @@
                           data-name="<%= cli.clientName %>">
                     Edit
                   </button>
-                  <form method="POST" action="/admin/clients/<%= cli._id %>/deactivate" style="display: inline;">
-                    <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
-                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                    <% } %>
-                    <button class="button is-small is-danger is-light" type="submit" 
-                            onclick="return confirm('Are you sure you want to deactivate this client?')">
-                      Deactivate
-                    </button>
-                  </form>
+                  <div class="dropdown is-right" id="deactivate-dropdown-<%= cli._id %>">
+                    <div class="dropdown-trigger">
+                      <button class="button is-small is-danger is-light" aria-haspopup="true" aria-controls="deactivate-menu-<%= cli._id %>">
+                        <span>Deactivate</span>
+                        <span class="icon is-small">
+                          <i class="fas fa-angle-down" aria-hidden="true"></i>
+                        </span>
+                      </button>
+                    </div>
+                    <div class="dropdown-menu" id="deactivate-menu-<%= cli._id %>" role="menu">
+                      <div class="dropdown-content">
+                        <form method="POST" action="/admin/clients/<%= cli._id %>/deactivate" style="margin: 0;">
+                          <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <% } %>
+                          <button class="dropdown-item" type="submit" 
+                                  onclick="return confirm('Are you sure you want to deactivate this client?')">
+                            Deactivate
+                          </button>
+                        </form>
+                        <hr class="dropdown-divider">
+                        <form method="POST" action="/admin/clients/<%= cli._id %>/deactivate" style="margin: 0;">
+                          <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <% } %>
+                          <input type="hidden" name="delete" value="true">
+                          <button class="dropdown-item has-text-danger" type="submit" 
+                                  onclick="return confirm('Are you sure you want to DELETE this client? This action cannot be undone!')">
+                            Delete
+                          </button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </td>
             </tr>
@@ -244,6 +269,28 @@ document.addEventListener('DOMContentLoaded', function() {
       document.getElementById('edit-client-form').action = '/admin/clients/' + id;
       document.getElementById('edit-client-modal').classList.add('is-active');
     });
+  });
+
+  // Initialize dropdowns
+  document.querySelectorAll('.dropdown-trigger').forEach(trigger => {
+    trigger.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const dropdown = this.closest('.dropdown');
+      const isActive = dropdown.classList.contains('is-active');
+      
+      // Close all dropdowns
+      document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('is-active'));
+      
+      // Toggle current dropdown
+      if (!isActive) {
+        dropdown.classList.add('is-active');
+      }
+    });
+  });
+
+  // Close dropdowns when clicking outside
+  document.addEventListener('click', function() {
+    document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('is-active'));
   });
 });
 
