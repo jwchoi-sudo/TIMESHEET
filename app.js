@@ -81,26 +81,20 @@ app.use(
 );
 
 /* ---------------------------------------------------
- * 4) Session → Passport → CSRF (순서 매우 중요!)
+ * 4) Session → Passport (순서 매우 중요!)
  * --------------------------------------------------- */
 app.use(configureSession());
 app.use(passport.initialize());
 app.use(passport.session());
 
-// CSRF (세션 기반). 기본적으로 GET/HEAD/OPTIONS는 허용됨.
-app.use(csrf());
-
 /* ---------------------------------------------------
- * 5) res.locals (모든 뷰에서 사용 가능)
+ * 5) res.locals (기본 설정, CSRF 토큰은 나중에 추가)
  * --------------------------------------------------- */
 app.use((req, res, next) => {
-  try {
-    res.locals.csrfToken = req.csrfToken(); // EJS에서 <%= csrfToken %>
-  } catch {
-    res.locals.csrfToken = null;
-  }
   // layout에서 캐시버스트
   res.locals.assetVersion = app.locals.assetVersion;
+  // CSRF 토큰은 CSRF 미들웨어 적용 후에 설정됨
+  res.locals.csrfToken = null;
   next();
 });
 
@@ -294,12 +288,19 @@ passport.deserializeUser((id, done) => {
 });
 
 /* ---------------------------------------------------
- * 9) Routes
+ * 9) Routes (로그인 라우트는 CSRF 전에 배치)
  * --------------------------------------------------- */
 
-// 로그인 페이지 - CSRF 토큰은 자동으로 생성됨 (saveUninitialized: true로 변경)
-app.get('/', async (req, res, next) => {
+// 로그인 페이지 - 세션 초기화 및 CSRF 토큰 생성
+// CSRF 미들웨어를 로그인 페이지에만 적용하여 토큰 생성
+const loginCsrf = csrf();
+app.get('/', loginCsrf, async (req, res, next) => {
   try {
+    // 세션 초기화 (CSRF 토큰 생성을 위해 필요)
+    if (!req.session.initialized) {
+      req.session.initialized = true;
+    }
+    
     const markdown = false;
     const error = req.query.error === 'csrf' ? 'Security check failed. Please try again.' : null;
     res.render('entry', { markdown, error }); // entry.ejs에서 <%= csrfToken %> hidden 사용
@@ -308,11 +309,11 @@ app.get('/', async (req, res, next) => {
   }
 });
 
-// 로그인 처리 (폼에 name="_csrf" 포함)
+// 로그인 처리 - CSRF 검증 포함 (로그인 페이지에서 생성된 토큰 사용)
 app.post(
   '/',
   loginLimiter, // Rate Limiting 적용
-  (req, res, next) => next(),
+  loginCsrf, // 로그인 페이지에서 생성된 CSRF 토큰 검증
   passport.authenticate('local', { failureRedirect: '/' }),
   (req, res) => {
     // 로그인 성공 로깅
@@ -345,6 +346,22 @@ app.post(
     });
   }
 );
+
+/* ---------------------------------------------------
+ * 10) CSRF 미들웨어 (로그인 라우트 이후에 적용)
+ * --------------------------------------------------- */
+// CSRF (세션 기반). 기본적으로 GET/HEAD/OPTIONS는 허용됨.
+app.use(csrf());
+
+// res.locals 업데이트 (CSRF 토큰 포함)
+app.use((req, res, next) => {
+  try {
+    res.locals.csrfToken = req.csrfToken(); // EJS에서 <%= csrfToken %>
+  } catch {
+    res.locals.csrfToken = null;
+  }
+  next();
+});
 
 // 헬스 체크 라우트 (인증 불필요, Rate Limiting 제외)
 app.use('/health', healthRouter);
