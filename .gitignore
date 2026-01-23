@@ -1,4 +1,4 @@
-admin/
+/admin/
 .env
 node_modules
 data/export.py
