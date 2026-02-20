@@ -12,6 +12,9 @@ router.use(flash());
 router.use(isAuthenticated);
 router.use(apiLimiter);
 
+// ==================== Monitoring 라우트 ====================
+router.get('/monitoring', adminController.getMonitoringPage.bind(adminController));
+
 // ==================== Employee 라우트 ====================
 router.get('/employees', adminController.getEmployeesPage.bind(adminController));
 router.get('/employees/:id', adminController.getEmployee.bind(adminController));

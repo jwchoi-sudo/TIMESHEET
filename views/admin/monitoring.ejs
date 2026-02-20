@@ -1,0 +1,111 @@
+<%- include('../partials/navbar') %>
+
+<div class="container is-fluid">
+  <div class="columns">
+    <div class="column">
+      <h1 class="title">Timesheet Monitoring</h1>
+      <p class="subtitle">Weekly timesheet input by employee</p>
+    </div>
+    <div class="column is-narrow">
+      <a href="/index" class="button is-link is-outlined">Back to Timesheet</a>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="level">
+      <div class="level-left">
+        <div class="level-item">
+          <h2 class="title is-5">
+            Weekly Timesheet
+            <span class="tag is-info is-light"><%= typeof weekInfo !== 'undefined' ? weekInfo.weekLabel : 'Current Week' %></span>
+          </h2>
+        </div>
+      </div>
+      <div class="level-right">
+        <div class="level-item">
+          <div class="buttons has-addons">
+            <a href="/admin/monitoring?week=-1" class="button <%= typeof currentWeekOffset !== 'undefined' && currentWeekOffset === -1 ? 'is-info is-selected' : '' %>">
+              Last Week
+            </a>
+            <a href="/admin/monitoring?week=0" class="button <%= typeof currentWeekOffset !== 'undefined' && currentWeekOffset === 0 ? 'is-info is-selected' : '' %>">
+              Current Week
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <% if (typeof weekInfo !== 'undefined') { %>
+    <p class="subtitle is-6 mb-4">
+      Week: <%= new Date(weekInfo.weekStart).toLocaleDateString() %> ~ <%= new Date(weekInfo.weekEnd).toLocaleDateString() %>
+    </p>
+    <% } %>
+
+    <div class="table-container">
+      <table class="table is-fullwidth is-striped is-hoverable">
+        <thead>
+          <tr>
+            <th rowspan="2">Employee</th>
+            <th rowspan="2" class="has-text-centered">Week Total</th>
+            <th colspan="7" class="has-text-centered">Daily hours (Mon–Fri 8h target)</th>
+          </tr>
+          <tr>
+            <% if (typeof weekDays !== 'undefined' && weekDays.length) { %>
+              <% weekDays.forEach(wd => { %>
+              <th class="has-text-centered" title="<%= wd.dateFull %>"><%= wd.dayOfWeek %> <small class="has-text-weight-normal">(<%= wd.date %>)</small></th>
+              <% }); %>
+            <% } else { %>
+              <th class="has-text-centered">Sun</th>
+              <th class="has-text-centered">Mon</th>
+              <th class="has-text-centered">Tue</th>
+              <th class="has-text-centered">Wed</th>
+              <th class="has-text-centered">Thu</th>
+              <th class="has-text-centered">Fri</th>
+              <th class="has-text-centered">Sat</th>
+            <% } %>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (typeof weeklyStats === 'undefined' || weeklyStats.length === 0) { %>
+          <tr>
+            <td colspan="9" class="has-text-centered">No data available</td>
+          </tr>
+          <% } else { %>
+            <% weeklyStats.forEach(stat => { %>
+            <tr class="<%= stat.isUnderPerforming ? 'has-background-danger-light' : '' %>">
+              <td>
+                <strong><%= stat.employeeCode %></strong><br>
+                <small><%= stat.employeeName %></small>
+              </td>
+              <td class="has-text-centered">
+                <span class="tag <%= stat.weeklyHours >= 40 ? 'is-success' : 'is-warning' %>">
+                  <%= stat.weeklyHours > 0 ? stat.weeklyHours % 1 === 0 ? stat.weeklyHours : stat.weeklyHours.toFixed(1) : '0' %>
+                </span>
+              </td>
+              <% stat.dailyDetails.forEach(day => { %>
+              <td class="has-text-centered">
+                <% if (day.hours === 0) { %>
+                  <span class="tag is-light">-</span>
+                <% } else { %>
+                  <span class="tag <%= day.isWeekend ? 'is-light' : (day.isMet ? 'is-success' : 'is-warning') %>">
+                    <%= day.hours % 1 === 0 ? day.hours : day.hours.toFixed(1) %>
+                  </span>
+                <% } %>
+              </td>
+              <% }); %>
+            </tr>
+            <% }); %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="content mt-4">
+      <p class="is-size-7">
+        숫자 = 입력 시간 (월~금 8 이상 목표) &nbsp;|&nbsp;
+        <span class="tag is-light">-</span> = 미입력 &nbsp;|&nbsp;
+        <span style="background-color: #ffeaea; padding: 2px 6px;">빨간 배경</span> = 주간 목표 미달성
+      </p>
+    </div>
+  </div>
+</div>

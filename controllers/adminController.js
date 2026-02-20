@@ -1,5 +1,6 @@
 const adminService = require('../services/adminService');
 const logger = require('../config/logger');
+const moment = require('moment-timezone');
 
 /**
  * 관리자 컨트롤러
@@ -15,9 +16,9 @@ class AdminController {
     try {
       const search = req.query.search || '';
       const status = req.query.status || null;
-      
+
       const result = await adminService.getEmployees({ search, status });
-      
+
       res.render('admin/employees', {
         markdown: false,
         activeEmployees: result.active,
@@ -29,6 +30,37 @@ class AdminController {
       });
     } catch (error) {
       logger.error('Error rendering employees page:', error);
+      next(error);
+    }
+  }
+
+  /**
+   * 주간 타임시트 모니터링 페이지 렌더링
+   */
+  async getMonitoringPage(req, res, next) {
+    try {
+      const weekOffset = parseInt(req.query.week || '0', 10);
+      const weeklyStats = await adminService.getWeeklyTimesheetStats(weekOffset);
+      const weekInfo = adminService.getWeekDateRange(weekOffset);
+      const weekDays = [];
+      for (let i = 0; i < 7; i++) {
+        const d = moment(weekInfo.weekStart).tz('America/Chicago').add(i, 'days');
+        weekDays.push({
+          dayOfWeek: d.format('ddd'),
+          date: d.format('M/D'),
+          dateFull: d.format('YYYY-MM-DD'),
+        });
+      }
+
+      res.render('admin/monitoring', {
+        markdown: false,
+        weeklyStats,
+        weekInfo,
+        weekDays,
+        currentWeekOffset: weekOffset,
+      });
+    } catch (error) {
+      logger.error('Error rendering monitoring page:', error);
       next(error);
     }
   }

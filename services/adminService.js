@@ -1,6 +1,8 @@
 const Employee = require('../model/employee');
 const Client = require('../model/client');
+const Timesheet = require('../model/timesheet');
 const logger = require('../config/logger');
+const moment = require('moment-timezone');
 
 /**
  * 관리자 서비스 레이어
@@ -54,6 +56,166 @@ class AdminService {
     } catch (error) {
       logger.error('Error getting employees:', error);
       throw error;
+    }
+  }
+
+  /**
+   * 주차 날짜 범위 계산 (미국 중부 시간 기준)
+   * @param {Number} weekOffset - 0: 이번 주, -1: 지난주, 1: 다음주
+   * @returns {Object} { weekStart: Date, weekEnd: Date, weekLabel: String }
+   */
+  getWeekDateRange(weekOffset = 0) {
+    // 미국 중부 시간 기준: 이번 주 일요일 00:00:00
+    const weekStart = moment()
+      .tz('America/Chicago')
+      .add(weekOffset, 'weeks')
+      .startOf('week')
+      .toDate();
+
+    // 이번 주 토요일 23:59:59 (미국 중부)
+    const weekEnd = moment(weekStart)
+      .tz('America/Chicago')
+      .add(6, 'days')
+      .endOf('day')
+      .toDate();
+
+    const weekLabel =
+      weekOffset === 0
+        ? 'Current Week'
+        : weekOffset === -1
+          ? 'Last Week'
+          : `Week ${weekOffset > 0 ? '+' : ''}${weekOffset}`;
+
+    return { weekStart, weekEnd, weekLabel };
+  }
+
+  /**
+   * 주간 타임시트 통계 조회
+   * @param {Number} weekOffset - 0: 이번 주, -1: 지난주
+   * @returns {Promise<Array>} 직원별 주간 통계 배열
+   */
+  async getWeeklyTimesheetStats(weekOffset = 0) {
+    try {
+      const { weekStart, weekEnd } = this.getWeekDateRange(weekOffset);
+
+      const stats = await Timesheet.aggregate([
+        {
+          $match: {
+            timesheetDate: {
+              $gte: weekStart,
+              $lte: weekEnd,
+            },
+          },
+        },
+        {
+          $group: {
+            _id: {
+              employeeCode: '$employeeCode',
+              date: {
+                $dateToString: {
+                  format: '%Y-%m-%d',
+                  date: '$timesheetDate',
+                },
+              },
+            },
+            dailyHours: { $sum: '$hoursWorked' },
+          },
+        },
+        {
+          $group: {
+            _id: '$_id.employeeCode',
+            weeklyHours: { $sum: '$dailyHours' },
+            workDays: { $sum: 1 },
+            dailyDetails: {
+              $push: {
+                date: '$_id.date',
+                hours: '$dailyHours',
+                isMet: { $gte: ['$dailyHours', 8] },
+              },
+            },
+          },
+        },
+        { $sort: { _id: 1 } },
+      ]);
+
+      const employees = await Employee.find({ status: 'active' });
+
+      const allStats = employees.map((emp) => {
+        const stat = stats.find((s) => s._id === emp.employeeCode);
+
+        if (!stat) {
+          const fullWeekDays = [];
+          for (let i = 0; i < 7; i++) {
+            const isWeekend = i === 0 || i === 6; // Sun, Sat
+            const currentDate = moment(weekStart)
+              .tz('America/Chicago')
+              .add(i, 'days')
+              .format('YYYY-MM-DD');
+            fullWeekDays.push({
+              date: currentDate,
+              dayOfWeek: moment(currentDate).format('ddd'),
+              hours: 0,
+              isMet: isWeekend,
+              isWeekend,
+            });
+          }
+          return {
+            employeeCode: emp.employeeCode,
+            employeeName: emp.employeeName,
+            weeklyHours: 0,
+            workDays: 0,
+            dailyDetails: fullWeekDays,
+            isUnderPerforming: true,
+          };
+        }
+
+        const dailyMap = new Map(stat.dailyDetails.map((d) => [d.date, d]));
+        const fullWeekDays = [];
+
+        for (let i = 0; i < 7; i++) {
+          const isWeekend = i === 0 || i === 6; // Sun, Sat — 8h 목표 제외
+          const currentDate = moment(weekStart)
+            .tz('America/Chicago')
+            .add(i, 'days')
+            .format('YYYY-MM-DD');
+          const dayData = dailyMap.get(currentDate);
+          const hours = dayData ? dayData.hours : 0;
+          const isMet = isWeekend ? true : (dayData ? dayData.isMet : false);
+
+          fullWeekDays.push({
+            date: currentDate,
+            dayOfWeek: moment(currentDate).format('ddd'),
+            hours,
+            isMet,
+            isWeekend,
+          });
+        }
+
+        // 월~금만 8시간 미달 여부로 미달성 판단 (토·일 제외)
+        const weekdayUnder = fullWeekDays.some(
+          (d, idx) => idx >= 1 && idx <= 5 && d.hours > 0 && d.hours < 8
+        );
+        return {
+          employeeCode: stat._id,
+          employeeName: emp.employeeName,
+          weeklyHours: stat.weeklyHours,
+          workDays: stat.workDays,
+          dailyDetails: fullWeekDays,
+          isUnderPerforming: stat.weeklyHours < 40 || weekdayUnder,
+        };
+      });
+
+      allStats.sort((a, b) => {
+        if (a.isUnderPerforming === b.isUnderPerforming) {
+          return a.employeeCode.localeCompare(b.employeeCode);
+        }
+        return a.isUnderPerforming ? -1 : 1;
+      });
+
+      return allStats;
+    } catch (error) {
+      logger.error('Error getting weekly timesheet stats:', error);
+      return [];
     }
   }
   

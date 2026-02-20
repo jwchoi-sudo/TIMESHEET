@@ -1,0 +1,140 @@
+# TIMESHEET
+
+Node.js/Express 기반 타임시트 관리 웹 애플리케이션입니다. MongoDB를 사용하며 로그인, 타임시트 CRUD, 직원/고객 관리, 감사 가이드 문서 등을 제공합니다.
+
+## 주요 기능
+
+- **로그인** – 로컬 인증(Passport + bcrypt), CSRF·Rate Limiting 적용
+- **타임시트** – 목록 조회(페이지네이션), 생성, 수정, 변경 이력(changelog)
+- **관리자** – 직원(Employee)·고객(Client) CRUD, 비활성화/활성화
+- **감사 가이드** – Markdown 문서 뷰어 (`/auditguide`)
+- **헬스 체크** – `/health`, `/health/detailed` (DB·메모리·CPU 상태)
+
+## 기술 스택
+
+- **런타임:** Node.js 20.9.0
+- **프레임워크:** Express 4.x
+- **템플릿:** EJS, express-ejs-layouts
+- **DB:** MongoDB (Mongoose)
+- **인증:** Passport (Local), bcrypt
+- **보안:** Helmet, csurf, express-rate-limit
+- **스타일:** Bulma CSS
+- **로깅:** Winston, morgan
+
+## 사전 요구사항
+
+- Node.js 20.x (권장: 20.9.0)
+- MongoDB (로컬 또는 Atlas 등)
+
+## Node.js 버전 (fnm 권장)
+
+이 프로젝트는 Node.js **20.9.0**을 사용합니다. [fnm](https://github.com/Schniz/fnm)으로 버전을 맞추면 편합니다.
+
+**fnm 설치 (Windows):**
+```bash
+winget install Schniz.fnm
+```
+
+**쉘 설정 (Git Bash 등):** `~/.bashrc`에 다음을 추가한 뒤 터미널을 다시 엽니다.
+```bash
+eval "$(fnm env --use-on-cd --shell bash)"
+```
+
+**프로젝트에서 Node 20.9.0 사용:**
+```bash
+fnm install 20.9.0   # 최초 1회
+fnm use 20.9.0       # 또는 .nvmrc가 있으면 디렉터리 진입 시 자동 적용
+```
+
+프로젝트 루트에 `.nvmrc`(20.9.0)가 있으므로 `fnm use`만 해도 됩니다.
+
+## 설치 및 실행
+
+### 1. 의존성 설치
+
+```bash
+npm install
+```
+
+### 2. 환경 변수 설정
+
+프로젝트 루트에 `.env` 파일을 만들고 아래 변수를 설정합니다.
+
+| 변수 | 설명 | 필수 |
+|------|------|------|
+| `MONGODB_URI` | MongoDB 연결 URI | ✅ |
+| `SESSION_SECRET` | 세션 암호화용 시크릿 | ✅ |
+| `PASSWORD` | 로그인 비밀번호 (기본 사용자 `user`) | ✅ |
+| `PORT` | 서버 포트 (기본값 없음, 미설정 시 Express 기본) | 선택 |
+| `NODE_ENV` | `development` / `production` | 선택 |
+
+**.env 예시:**
+
+```env
+MONGODB_URI=mongodb://localhost:27017/timesheet
+SESSION_SECRET=your-session-secret-here
+PASSWORD=your-login-password
+PORT=3000
+NODE_ENV=development
+```
+
+### 3. 서버 실행
+
+```bash
+npm start
+```
+
+`nodemon`으로 실행되며, 코드 변경 시 자동 재시작됩니다.  
+브라우저에서 `http://localhost:3000` (또는 설정한 `PORT`)로 접속합니다.
+
+- **기본 로그인:** 사용자명 `user`, 비밀번호는 `.env`의 `PASSWORD` 값
+
+## 스크립트
+
+| 명령어 | 설명 |
+|--------|------|
+| `npm start` | nodemon으로 앱 실행 |
+| `npm test` | Jest 테스트 실행 |
+| `npm run test:watch` | Jest watch 모드 |
+| `npm run test:coverage` | 커버리지 포함 테스트 |
+| `npm run lint` | ESLint 실행 |
+| `npm run lint:fix` | ESLint 자동 수정 |
+| `npm run format` | Prettier 포맷 적용 |
+| `npm run format:check` | Prettier 검사만 |
+
+## 프로젝트 구조 (요약)
+
+```
+├── app.js                 # Express 앱 진입점
+├── bin/www                # HTTP 서버 시작
+├── config/                # env 검증, 로거 등
+├── controllers/           # timesheet, admin, changelog 등
+├── middleware/            # 에러 핸들러, rate limiter, validator
+├── model/                 # Mongoose 스키마 (Timesheet, Employee, Client 등)
+├── routes/                # index, admin, health, auditguide
+├── scripts/               # 배포·유틸 스크립트
+├── services/              # timesheetService, dataService, adminService
+├── utils/                 # 공통 유틸
+├── views/                 # EJS 템플릿
+├── public/                # 정적 파일 (CSS, JS)
+├── tests/                 # Jest 테스트
+└── assets/                # Markdown 등 정적 리소스 (감사 가이드)
+```
+
+## 주요 라우트
+
+| 경로 | 설명 | 인증 |
+|------|------|------|
+| `GET /` | 로그인 페이지 | - |
+| `POST /` | 로그인 처리 | - |
+| `GET /index` | 타임시트 목록 (페이지네이션) | 필요 |
+| `GET /index/edit/:id` | 타임시트 수정 폼 | 필요 |
+| `POST /index`, `POST /index/edit/:id` | 타임시트 생성/수정 | 필요 |
+| `GET /admin/employees`, `/admin/clients` | 직원/고객 관리 | 필요 |
+| `GET /auditguide` | 감사 가이드(문서) | 필요 |
+| `GET /health` | 헬스 체크 (JSON) | 불필요 |
+| `GET /health/detailed` | 상세 헬스 (메모리, CPU, DB) | 불필요 |
+
+## 라이선스
+
+Private project.
