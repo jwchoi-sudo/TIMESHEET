@@ -423,6 +423,28 @@ class AdminController {
       res.redirect('/admin/clients');
     }
   }
+
+  // ==================== Export 관련 메서드 ====================
+
+  /**
+   * 전체 타임시트 데이터를 CSV 파일로 다운로드
+   */
+  async exportTimesheetsCSV(req, res, next) {
+    try {
+      const csv = await adminService.exportTimesheetsToCSV();
+
+      // CSV 파일 다운로드
+      const filename = `timesheets_${moment.tz('America/Chicago').format('YYYY-MM-DD')}.csv`;
+
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.send('\ufeff' + csv); // UTF-8 BOM for Excel compatibility
+    } catch (error) {
+      logger.error('Error exporting timesheets CSV:', error);
+      req.flash('error', 'Failed to export timesheets');
+      res.redirect('/admin/monitoring');
+    }
+  }
 }
 
 module.exports = new AdminController();

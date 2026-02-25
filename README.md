@@ -6,6 +6,7 @@ Node.js/Express 기반 타임시트 관리 웹 애플리케이션입니다. Mong
 
 - **로그인** – 로컬 인증(Passport + bcrypt), CSRF·Rate Limiting 적용
 - **타임시트** – 목록 조회(페이지네이션), 생성, 수정, 변경 이력(changelog)
+- **Analysis** – Client별 12개월 트렌드·통계·노트 (`/analysis`)
 - **관리자** – 직원(Employee)·고객(Client) CRUD, 비활성화/활성화
 - **감사 가이드** – Markdown 문서 뷰어 (`/auditguide`)
 - **헬스 체크** – `/health`, `/health/detailed` (DB·메모리·CPU 상태)
@@ -101,6 +102,9 @@ npm start
 | `npm run lint:fix` | ESLint 자동 수정 |
 | `npm run format` | Prettier 포맷 적용 |
 | `npm run format:check` | Prettier 검사만 |
+| `node scripts/createAnalysisIndexes.js` | Analysis 탭용 DB 인덱스 생성 (1회) |
+| `node scripts/analyzeYSS.js` | YSS(006) 타임시트 추출·분석 → `ANALYSIS_YSS.md` 생성 |
+| `node scripts/supplementYSS.js` | YSS 보완 (JWC/WHJ Audit 참조·CKP\|000\|600 보충, dry-run 권장) |
 
 ## 프로젝트 구조 (요약)
 
@@ -112,7 +116,8 @@ npm start
 ├── middleware/            # 에러 핸들러, rate limiter, validator
 ├── model/                 # Mongoose 스키마 (Timesheet, Employee, Client 등)
 ├── routes/                # index, admin, health, auditguide
-├── scripts/               # 배포·유틸 스크립트
+├── docs/                  # 문서 (Analysis·YSS 정리)
+├── scripts/               # 배포·유틸 스크립트 (analyzeYSS, supplementYSS 등)
 ├── services/              # timesheetService, dataService, adminService
 ├── utils/                 # 공통 유틸
 ├── views/                 # EJS 템플릿
@@ -131,9 +136,14 @@ npm start
 | `GET /index/edit/:id` | 타임시트 수정 폼 | 필요 |
 | `POST /index`, `POST /index/edit/:id` | 타임시트 생성/수정 | 필요 |
 | `GET /admin/employees`, `/admin/clients` | 직원/고객 관리 | 필요 |
+| `GET /analysis` | Client별 12개월 분석·통계·노트 | 필요 |
 | `GET /auditguide` | 감사 가이드(문서) | 필요 |
 | `GET /health` | 헬스 체크 (JSON) | 불필요 |
 | `GET /health/detailed` | 상세 헬스 (메모리, CPU, DB) | 불필요 |
+
+## 문서
+
+- **Analysis 탭·YSS 분석/보완:** [docs/ANALYSIS_AND_YSS.md](docs/ANALYSIS_AND_YSS.md) – Analysis UI, YSS 분석 스크립트, YSS 보완 규칙·스크립트 요약.
 
 ## 라이선스
 

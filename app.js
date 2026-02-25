@@ -37,6 +37,7 @@ const indexRouter = require('./routes/index');
 const markdownRouter = require('./routes/auditguide');
 const healthRouter = require('./routes/health');
 const adminRouter = require('./routes/admin');
+const analysisRouter = require('./routes/analysis');
 
 // App
 const app = express();
@@ -109,8 +110,9 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"],
-      scriptSrc: ["'self'", "'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"],
+      fontSrc: ["'self'", "https://cdnjs.cloudflare.com"],
       imgSrc: ["'self'", "data:", "https:"]
     }
   }
@@ -376,6 +378,7 @@ app.use('/health', healthRouter);
 app.use('/index', apiLimiter, isAuthenticated, indexRouter);
 app.use('/auditguide', apiLimiter, isAuthenticated, markdownRouter);
 app.use('/admin', adminRouter);
+app.use('/analysis', analysisRouter);
 
 // (옵션) 임시 페이지
 app.get('/schedule', isAuthenticated, (req, res, next) => res.render('schedule'));
