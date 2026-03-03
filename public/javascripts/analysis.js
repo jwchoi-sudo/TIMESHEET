@@ -361,15 +361,27 @@
       <!-- Summary Cards -->
       <div class="columns">
         <div class="column">
-          <div class="box has-text-centered">
+          <div class="box has-text-centered summary-card">
             <p class="heading">Total Hours (last 12 months)</p>
-            <p class="title is-4">${stats.totalHours.toFixed(2)}</p>
+            <p class="summary-card-main">${stats.totalHours.toFixed(1)}h</p>
+            <div class="summary-card-sub">
+              <span class="summary-pill">
+                <span class="summary-pill-label">Prev 12M</span>
+                <span>${stats.previousTotalHours.toFixed(1)}h</span>
+              </span>
+            </div>
           </div>
         </div>
         <div class="column">
-          <div class="box has-text-centered">
-            <p class="heading">Average Hours per Month</p>
-            <p class="title is-4">${stats.averageHours.toFixed(2)}</p>
+          <div class="box has-text-centered summary-card">
+            <p class="heading">Avg Hours per Month</p>
+            <p class="summary-card-main">${stats.averageHours.toFixed(1)}h</p>
+            <div class="summary-card-sub">
+              <span class="summary-pill">
+                <span class="summary-pill-label">Prev 12M avg</span>
+                <span>${stats.previousAverageHours.toFixed(1)}h</span>
+              </span>
+            </div>
           </div>
         </div>
       </div>

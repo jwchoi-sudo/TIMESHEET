@@ -202,10 +202,15 @@ class AnalysisService {
       });
     }
 
-    // Calculate statistics (last 12 months for average)
+    // Calculate statistics (last 12 months vs previous 12 months)
     const last12Months = months.slice(-12);
+    const previous12Months = months.slice(0, 12);
+
     const totalHours = last12Months.reduce((sum, m) => sum + m.hours, 0);
     const averageHours = totalHours / 12;
+
+    const previousTotalHours = previous12Months.reduce((sum, m) => sum + m.hours, 0);
+    const previousAverageHours = previousTotalHours / 12;
 
     // Calculate year-over-year percentage change
     months.forEach((m, idx) => {
@@ -230,6 +235,8 @@ class AnalysisService {
       stats: {
         totalHours: Math.round(totalHours * 100) / 100,
         averageHours: Math.round(averageHours * 100) / 100,
+        previousTotalHours: Math.round(previousTotalHours * 100) / 100,
+        previousAverageHours: Math.round(previousAverageHours * 100) / 100,
         months,
       },
     };
