@@ -9,6 +9,20 @@ const moment = require('moment-timezone');
  * Business logic for client analysis and statistics
  */
 class AnalysisService {
+  _pctChange(current, prev) {
+    if (prev === 0) return current > 0 ? 100 : 0;
+    return Math.round(((current - prev) / prev) * 100);
+  }
+
+  _deltaBlock(current, prev) {
+    const delta = current - prev;
+    return {
+      prev: Math.round(prev * 100) / 100,
+      delta: Math.round(delta * 100) / 100,
+      pct: this._pctChange(current, prev),
+    };
+  }
+
   /**
    * Get all active clients with their 24-month statistics
    * @returns {Promise<Array>} - List of active clients with stats
@@ -145,9 +159,11 @@ class AnalysisService {
     const endDate = now.endOf('month').toDate();
     const startDate = now.clone().subtract(23, 'months').startOf('month').toDate();
 
+    const timezone = 'America/Chicago';
+
     // MongoDB aggregation pipeline
     const pipeline = [
-      // Match timesheets for this client in the last 12 months
+      // Match timesheets for this client in the last 24 months (Chicago month boundaries)
       {
         $match: {
           clientCode: client.clientAlias,
@@ -157,19 +173,25 @@ class AnalysisService {
           },
         },
       },
-      // Group by year and month
+      {
+        $addFields: {
+          monthKey: {
+            $dateToString: {
+              format: '%Y-%m',
+              date: '$timesheetDate',
+              timezone,
+            },
+          },
+        },
+      },
       {
         $group: {
-          _id: {
-            year: { $year: '$timesheetDate' },
-            month: { $month: '$timesheetDate' },
-          },
+          _id: '$monthKey',
           totalHours: { $sum: '$hoursWorked' },
         },
       },
-      // Sort by year and month
       {
-        $sort: { '_id.year': 1, '_id.month': 1 },
+        $sort: { _id: 1 },
       },
     ];
 
@@ -181,8 +203,7 @@ class AnalysisService {
 
     // Create map of existing data
     results.forEach((item) => {
-      const key = `${item._id.year}-${String(item._id.month).padStart(2, '0')}`;
-      monthlyData.set(key, item.totalHours);
+      monthlyData.set(item._id, item.totalHours);
     });
 
     // Fill all 24 months
@@ -289,6 +310,7 @@ class AnalysisService {
     const now = moment.tz('America/Chicago');
     const endDate = now.endOf('month').toDate();
     const startDate = now.clone().subtract(23, 'months').startOf('month').toDate();
+    const timezone = 'America/Chicago';
 
     // Define audit project codes and activity codes
     const auditProjectCodes = ['100', '101', '104'];
@@ -306,37 +328,46 @@ class AnalysisService {
           },
         },
       },
-      // Group by year, month, and classify as Audit, Non-Chargeable, or Other
+      {
+        $addFields: {
+          monthKey: {
+            $dateToString: {
+              format: '%Y-%m',
+              date: '$timesheetDate',
+              timezone,
+            },
+          },
+          category: {
+            $cond: [
+              { $eq: ['$clientCode', nonChargeableClient] },
+              'nonChargeable',
+              {
+                $cond: [
+                  {
+                    $or: [
+                      { $in: ['$projectCode', auditProjectCodes] },
+                      { $in: ['$activityCode', auditActivityCodes] },
+                    ],
+                  },
+                  'audit',
+                  'other',
+                ],
+              },
+            ],
+          },
+        },
+      },
       {
         $group: {
           _id: {
-            year: { $year: '$timesheetDate' },
-            month: { $month: '$timesheetDate' },
-            category: {
-              $cond: [
-                { $eq: ['$clientCode', nonChargeableClient] },
-                'nonChargeable',
-                {
-                  $cond: [
-                    {
-                      $or: [
-                        { $in: ['$projectCode', auditProjectCodes] },
-                        { $in: ['$activityCode', auditActivityCodes] },
-                      ],
-                    },
-                    'audit',
-                    'other',
-                  ],
-                },
-              ],
-            },
+            monthKey: '$monthKey',
+            category: '$category',
           },
           totalHours: { $sum: '$hoursWorked' },
         },
       },
-      // Sort by year and month
       {
-        $sort: { '_id.year': 1, '_id.month': 1 },
+        $sort: { '_id.monthKey': 1 },
       },
     ];
 
@@ -350,7 +381,7 @@ class AnalysisService {
 
     // Create maps of existing data
     results.forEach((item) => {
-      const key = `${item._id.year}-${String(item._id.month).padStart(2, '0')}`;
+      const key = item._id.monthKey;
       if (item._id.category === 'audit') {
         monthlyDataAudit.set(key, item.totalHours);
       } else if (item._id.category === 'nonChargeable') {
@@ -417,6 +448,205 @@ class AnalysisService {
         nonChargeablePercentage: totalHours > 0 ? Math.round((totalNonChargeableHours / totalHours) * 100) : 0,
         months,
       },
+    };
+  }
+
+  /**
+   * Monthly summary across clients for a specific month.
+   * Used for modal drill-down: provides client breakdown + MoM/YoY.
+   * @param {number} year - YYYY
+   * @param {number} month - 1-12
+   */
+  async getMonthlyClientSummary(year, month) {
+    const timezone = 'America/Chicago';
+    const currentMonth = moment.tz({ year, month: month - 1, day: 1 }, timezone);
+    const prevMonth = currentMonth.clone().subtract(1, 'month');
+    const prevYearMonth = currentMonth.clone().subtract(12, 'months');
+
+    const currentKey = currentMonth.format('YYYY-MM');
+    const prevMonthKey = prevMonth.format('YYYY-MM');
+    const prevYearKey = prevYearMonth.format('YYYY-MM');
+
+    const rangeStart = moment
+      .min([
+        currentMonth.clone().startOf('month'),
+        prevMonth.clone().startOf('month'),
+        prevYearMonth.clone().startOf('month'),
+      ])
+      .toDate();
+    const rangeEnd = moment
+      .max([
+        currentMonth.clone().endOf('month'),
+        prevMonth.clone().endOf('month'),
+        prevYearMonth.clone().endOf('month'),
+      ])
+      .toDate();
+
+    const auditProjectCodes = ['100', '101', '104'];
+    const auditActivityCodes = ['010'];
+    const nonChargeableClient = 'CKP';
+
+    const agg = await Timesheet.aggregate([
+      {
+        $match: {
+          timesheetDate: { $gte: rangeStart, $lte: rangeEnd },
+        },
+      },
+      {
+        $addFields: {
+          monthKey: {
+            $dateToString: {
+              format: '%Y-%m',
+              date: '$timesheetDate',
+              timezone,
+            },
+          },
+          category: {
+            $cond: [
+              { $eq: ['$clientCode', nonChargeableClient] },
+              'nonChargeable',
+              {
+                $cond: [
+                  {
+                    $or: [
+                      { $in: ['$projectCode', auditProjectCodes] },
+                      { $in: ['$activityCode', auditActivityCodes] },
+                    ],
+                  },
+                  'audit',
+                  'nonAudit',
+                ],
+              },
+            ],
+          },
+        },
+      },
+      {
+        $match: {
+          monthKey: { $in: [currentKey, prevMonthKey, prevYearKey] },
+        },
+      },
+      {
+        $group: {
+          _id: {
+            monthKey: '$monthKey',
+            clientCode: '$clientCode',
+            category: '$category',
+          },
+          hours: { $sum: '$hoursWorked' },
+        },
+      },
+    ]).exec();
+
+    // Build lookup: monthKey -> clientCode -> buckets
+    const monthMap = new Map();
+    function ensureClientBucket(mKey, clientCode) {
+      if (!monthMap.has(mKey)) monthMap.set(mKey, new Map());
+      const cm = monthMap.get(mKey);
+      if (!cm.has(clientCode)) {
+        cm.set(clientCode, { audit: 0, nonAudit: 0, nonChargeable: 0, total: 0 });
+      }
+      return cm.get(clientCode);
+    }
+
+    agg.forEach((row) => {
+      const mKey = row._id.monthKey;
+      const clientCode = row._id.clientCode;
+      const category = row._id.category;
+      const hours = row.hours || 0;
+      const bucket = ensureClientBucket(mKey, clientCode);
+      bucket[category] = (bucket[category] || 0) + hours;
+    });
+
+    // Finalize totals per bucket
+    for (const [, clientMap] of monthMap.entries()) {
+      for (const [, bucket] of clientMap.entries()) {
+        bucket.audit = Math.round(bucket.audit * 100) / 100;
+        bucket.nonAudit = Math.round(bucket.nonAudit * 100) / 100;
+        bucket.nonChargeable = Math.round(bucket.nonChargeable * 100) / 100;
+        bucket.total = Math.round((bucket.audit + bucket.nonAudit + bucket.nonChargeable) * 100) / 100;
+      }
+    }
+
+    const currentClients = monthMap.get(currentKey) || new Map();
+    const prevMonthClients = monthMap.get(prevMonthKey) || new Map();
+    const prevYearClients = monthMap.get(prevYearKey) || new Map();
+
+    // Client name lookup (active first)
+    const clients = await Client.find({ status: 'active' })
+      .select({ clientAlias: 1, clientName: 1 })
+      .lean()
+      .exec();
+    const nameMap = new Map(clients.map((c) => [c.clientAlias, c.clientName]));
+
+    // Determine client list: union of active + any present in aggregates
+    const unionAliases = new Set(nameMap.keys());
+    [currentClients, prevMonthClients, prevYearClients].forEach((m) => {
+      for (const alias of m.keys()) unionAliases.add(alias);
+    });
+
+    const clientsOut = Array.from(unionAliases).map((alias) => {
+      const cur = currentClients.get(alias) || { audit: 0, nonAudit: 0, nonChargeable: 0, total: 0 };
+      const pm = prevMonthClients.get(alias) || { audit: 0, nonAudit: 0, nonChargeable: 0, total: 0 };
+      const py = prevYearClients.get(alias) || { audit: 0, nonAudit: 0, nonChargeable: 0, total: 0 };
+
+      return {
+        clientAlias: alias,
+        clientName: nameMap.get(alias) || alias,
+        current: cur,
+        mom: {
+          total: this._deltaBlock(cur.total, pm.total),
+        },
+        yoy: {
+          total: this._deltaBlock(cur.total, py.total),
+        },
+      };
+    });
+
+    clientsOut.sort((a, b) => (b.current.total || 0) - (a.current.total || 0));
+
+    // Overall rollup
+    const sumBuckets = (list) =>
+      list.reduce(
+        (acc, item) => {
+          acc.audit += item.current.audit || 0;
+          acc.nonAudit += item.current.nonAudit || 0;
+          acc.nonChargeable += item.current.nonChargeable || 0;
+          acc.total += item.current.total || 0;
+          return acc;
+        },
+        { audit: 0, nonAudit: 0, nonChargeable: 0, total: 0 }
+      );
+
+    const overallCurrent = sumBuckets(clientsOut);
+
+    const overallPrevMonth = Array.from(prevMonthClients.values()).reduce(
+      (acc, b) => acc + (b.total || 0),
+      0
+    );
+    const overallPrevYear = Array.from(prevYearClients.values()).reduce((acc, b) => acc + (b.total || 0), 0);
+
+    return {
+      meta: {
+        timezone,
+        monthKey: currentKey,
+        range: { start: currentMonth.clone().startOf('month').toDate(), end: currentMonth.clone().endOf('month').toDate() },
+      },
+      overall: {
+        current: {
+          audit: Math.round(overallCurrent.audit * 100) / 100,
+          nonAudit: Math.round(overallCurrent.nonAudit * 100) / 100,
+          nonChargeable: Math.round(overallCurrent.nonChargeable * 100) / 100,
+          total: Math.round(overallCurrent.total * 100) / 100,
+        },
+        mom: {
+          total: this._deltaBlock(overallCurrent.total, overallPrevMonth),
+        },
+        yoy: {
+          total: this._deltaBlock(overallCurrent.total, overallPrevYear),
+        },
+      },
+      clients: clientsOut,
     };
   }
 }

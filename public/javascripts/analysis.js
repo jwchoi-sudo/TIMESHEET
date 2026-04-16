@@ -15,6 +15,8 @@
     chart: null,
     showZeroClients: false,
     sortBy: 'name', // 'name', 'totalHours', 'perPerson'
+    monthlySummary: null,
+    monthlySummaryFilter: '',
   };
 
   // DOM elements
@@ -24,7 +26,254 @@
     statsPanel: document.getElementById('statsPanel'),
     toggleZeroBtn: document.getElementById('toggleZeroClients'),
     sortSelect: document.getElementById('sortClients'),
+    monthlySummaryModal: document.getElementById('monthlySummaryModal'),
+    monthlySummaryTitle: document.getElementById('monthlySummaryTitle'),
+    monthlySummaryBody: document.getElementById('monthlySummaryBody'),
   };
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function formatDelta(delta) {
+    const sign = delta > 0 ? '+' : '';
+    return `${sign}${delta.toFixed(0)}h`;
+  }
+
+  function formatPct(pct) {
+    const sign = pct > 0 ? '+' : '';
+    return `${sign}${pct}%`;
+  }
+
+  function deltaClass(pct) {
+    if (pct > 0) return 'has-text-success';
+    if (pct < 0) return 'has-text-danger';
+    return '';
+  }
+
+  function openMonthlyModal() {
+    if (!elements.monthlySummaryModal) return;
+    elements.monthlySummaryModal.classList.add('is-active');
+    document.documentElement.classList.add('is-clipped');
+  }
+
+  function closeMonthlyModal() {
+    if (!elements.monthlySummaryModal) return;
+    elements.monthlySummaryModal.classList.remove('is-active');
+    document.documentElement.classList.remove('is-clipped');
+  }
+
+  function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+
+    // Fallback for older browsers / restricted contexts
+    return new Promise((resolve, reject) => {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (!ok) return reject(new Error('Copy failed'));
+        resolve();
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  function buildMonthlySummaryTSV(summary, filterQuery = '') {
+    const q = (filterQuery || '').trim().toLowerCase();
+    const clients = (summary.clients || []).filter((c) => (c.current?.total || 0) > 0);
+    const filtered = q
+      ? clients.filter((c) => {
+          const alias = String(c.clientAlias || '').toLowerCase();
+          const name = String(c.clientName || '').toLowerCase();
+          return alias.includes(q) || name.includes(q);
+        })
+      : clients;
+
+    const header = ['Client', 'Client Name', 'Audit', 'Non-Audit', 'Non-Ch.', 'Total', 'MoM Prev', 'MoM %', 'YoY Prev', 'YoY %'];
+    const rows = filtered.map((c) => {
+      const cur = c.current || {};
+      const mom = (c.mom || {}).total || {};
+      const yoy = (c.yoy || {}).total || {};
+      return [
+        c.clientAlias || '',
+        c.clientName || '',
+        (cur.audit || 0).toFixed(0),
+        (cur.nonAudit || 0).toFixed(0),
+        (cur.nonChargeable || 0).toFixed(0),
+        (cur.total || 0).toFixed(0),
+        (mom.prev || 0).toFixed(0),
+        String(mom.pct ?? 0),
+        (yoy.prev || 0).toFixed(0),
+        String(yoy.pct ?? 0),
+      ];
+    });
+
+    return [header, ...rows].map((r) => r.join('\t')).join('\n');
+  }
+
+  async function loadMonthlySummary(year, month, label) {
+    if (!elements.monthlySummaryBody || !elements.monthlySummaryTitle) return;
+
+    elements.monthlySummaryTitle.textContent = label ? `${label} – Monthly Summary` : 'Monthly Summary';
+    elements.monthlySummaryBody.innerHTML = `
+      <div class="loading-spinner">
+        <span class="icon">
+          <i class="fas fa-spinner fa-pulse"></i>
+        </span>
+        <p>Loading summary...</p>
+      </div>
+    `;
+    openMonthlyModal();
+
+    try {
+      const response = await fetch(`/analysis/api/monthly-summary?year=${encodeURIComponent(year)}&month=${encodeURIComponent(month)}`);
+      const data = await response.json();
+      if (!data.ok) throw new Error(data.error || 'Failed to load summary');
+
+      state.monthlySummary = data.data;
+      state.monthlySummaryFilter = '';
+      renderMonthlySummaryModal(state.monthlySummary);
+      updateMonthlySummaryRows();
+    } catch (error) {
+      console.error('Error loading monthly summary:', error);
+      elements.monthlySummaryBody.innerHTML = `
+        <div class="empty-state">
+          <p class="has-text-danger">Failed to load summary</p>
+        </div>
+      `;
+    }
+  }
+
+  function renderMonthlySummaryModal(summary) {
+    const overall = summary.overall || {};
+    const cur = (overall.current || {});
+    const mom = ((overall.mom || {}).total || { prev: 0, delta: 0, pct: 0 });
+    const yoy = ((overall.yoy || {}).total || { prev: 0, delta: 0, pct: 0 });
+
+    const kpisHtml = `
+      <div class="modal-kpis">
+        <span class="kpi-pill">Audit <strong>${(cur.audit || 0).toFixed(0)}h</strong></span>
+        <span class="kpi-pill">Non-Audit <strong>${(cur.nonAudit || 0).toFixed(0)}h</strong></span>
+        <span class="kpi-pill">Non-Ch. <strong>${(cur.nonChargeable || 0).toFixed(0)}h</strong></span>
+        <span class="kpi-pill">Total <strong>${(cur.total || 0).toFixed(0)}h</strong></span>
+        <span class="kpi-pill">MoM <strong class="${deltaClass(mom.pct)}">${(mom.prev || 0).toFixed(0)} (${formatPct(mom.pct)})</strong></span>
+        <span class="kpi-pill">YoY <strong class="${deltaClass(yoy.pct)}">${(yoy.prev || 0).toFixed(0)} (${formatPct(yoy.pct)})</strong></span>
+      </div>
+    `;
+
+    const toolbarHtml = `
+      <div class="columns is-mobile" style="margin-top: 0.75rem; margin-bottom: 0.25rem; align-items: end;">
+        <div class="column">
+          <div class="field">
+            <label class="label is-size-7 has-text-grey" style="margin-bottom: 0.25rem;">Client search</label>
+            <div class="control has-icons-left">
+              <input id="monthlySummarySearch" class="input is-small" type="text" placeholder="Type client alias or name..." value="${escapeHtml(
+                state.monthlySummaryFilter || ''
+              )}" />
+              <span class="icon is-small is-left">
+                <i class="fas fa-search"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="column is-narrow">
+          <button id="monthlySummaryCopy" class="button is-small is-link is-light" type="button">
+            <span class="icon is-small"><i class="fas fa-copy"></i></span>
+            <span>Copy</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    elements.monthlySummaryBody.innerHTML = `
+      ${kpisHtml}
+      ${toolbarHtml}
+      <div class="table-container" style="margin-top: 1rem; max-height: 65vh; overflow: auto;">
+        <table class="table is-fullwidth is-striped is-hoverable modal-table">
+          <colgroup>
+            <col style="width: 28%;" />
+            <col style="width: 12%;" />
+            <col style="width: 12%;" />
+            <col style="width: 12%;" />
+            <col style="width: 12%;" />
+            <col style="width: 12%;" />
+            <col style="width: 12%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="col-client">Client</th>
+              <th class="col-num">Audit</th>
+              <th class="col-num">Non-Audit</th>
+              <th class="col-num">Non-Ch.</th>
+              <th class="col-num">Total</th>
+              <th class="col-num">MoM</th>
+              <th class="col-num">YoY</th>
+            </tr>
+          </thead>
+          <tbody id="monthlySummaryTbody">
+            <tr><td colspan="7" class="has-text-centered has-text-grey">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function updateMonthlySummaryRows() {
+    if (!state.monthlySummary) return;
+    const tbody = document.getElementById('monthlySummaryTbody');
+    if (!tbody) return;
+
+    const q = (state.monthlySummaryFilter || '').trim().toLowerCase();
+    const baseClients = (state.monthlySummary.clients || []).filter((c) => (c.current?.total || 0) > 0);
+    const clients = q
+      ? baseClients.filter((c) => {
+          const alias = String(c.clientAlias || '').toLowerCase();
+          const name = String(c.clientName || '').toLowerCase();
+          return alias.includes(q) || name.includes(q);
+        })
+      : baseClients;
+
+    const rowsHtml = clients
+      .map((c) => {
+        const curC = c.current || { audit: 0, nonAudit: 0, nonChargeable: 0, total: 0 };
+        const momC = (c.mom || {}).total || { prev: 0, delta: 0, pct: 0 };
+        const yoyC = (c.yoy || {}).total || { prev: 0, delta: 0, pct: 0 };
+
+        return `
+          <tr>
+            <td class="col-client"><strong>${escapeHtml(c.clientAlias)}</strong><br /><span class="is-size-7 has-text-grey">${escapeHtml(c.clientName || '')}</span></td>
+            <td class="col-num">${(curC.audit || 0).toFixed(0)}</td>
+            <td class="col-num">${(curC.nonAudit || 0).toFixed(0)}</td>
+            <td class="col-num">${(curC.nonChargeable || 0).toFixed(0)}</td>
+            <td class="col-num"><strong>${(curC.total || 0).toFixed(0)}</strong></td>
+            <td class="col-num ${deltaClass(momC.pct)}" title="Δ ${formatDelta(momC.delta || 0)}">
+              ${(momC.prev || 0).toFixed(0)} (${formatPct(momC.pct || 0)})
+            </td>
+            <td class="col-num ${deltaClass(yoyC.pct)}" title="Δ ${formatDelta(yoyC.delta || 0)}">
+              ${(yoyC.prev || 0).toFixed(0)} (${formatPct(yoyC.pct || 0)})
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    tbody.innerHTML = rowsHtml || `<tr><td colspan="7" class="has-text-centered has-text-grey">No data</td></tr>`;
+  }
 
   /**
    * Initialize the analysis page
@@ -319,7 +568,11 @@
                     .map(
                       (month) => `
                     <tr>
-                      <td>${month.label}</td>
+                      <td>
+                        <span class="month-link js-month-link" data-year="${month.year}" data-month="${month.month}" data-label="${month.label}">
+                          ${month.label}
+                        </span>
+                      </td>
                       <td>${month.auditHours.toFixed(0)}</td>
                       <td>${month.otherHours.toFixed(0)}</td>
                       <td>${month.nonChargeableHours.toFixed(0)}</td>
@@ -358,6 +611,13 @@
     const { client, stats } = data;
 
     const html = `
+      <div class="back-overall-wrap">
+        <button id="backToOverallBtn" class="button is-light back-overall-btn" type="button">
+          <span class="icon"><i class="fas fa-arrow-left"></i></span>
+          <span>Back to Overall</span>
+        </button>
+      </div>
+
       <!-- Summary Cards -->
       <div class="columns">
         <div class="column">
@@ -683,6 +943,82 @@
         }
       });
     }
+
+    // Monthly drill-down modal (event delegation)
+    if (elements.statsPanel) {
+      elements.statsPanel.addEventListener('click', (e) => {
+        const backBtn = e.target.closest('#backToOverallBtn');
+        if (backBtn) {
+          if (state.selectedClientId) selectClient(state.selectedClientId);
+          return;
+        }
+
+        const monthLink = e.target.closest('.js-month-link');
+        if (!monthLink) return;
+
+        const year = Number(monthLink.dataset.year);
+        const month = Number(monthLink.dataset.month);
+        const label = monthLink.dataset.label || '';
+        if (!Number.isInteger(year) || !Number.isInteger(month)) return;
+
+        loadMonthlySummary(year, month, label);
+      });
+    }
+
+    // Modal close handlers
+    if (elements.monthlySummaryModal) {
+      elements.monthlySummaryModal.addEventListener('click', (e) => {
+        if (e.target && e.target.matches('[data-modal-close]')) {
+          closeMonthlyModal();
+        }
+      });
+    }
+
+    // Monthly modal search + copy (event delegation)
+    if (elements.monthlySummaryModal) {
+      elements.monthlySummaryModal.addEventListener('input', (e) => {
+        const input = e.target && e.target.closest('#monthlySummarySearch');
+        if (!input) return;
+        state.monthlySummaryFilter = input.value || '';
+        updateMonthlySummaryRows();
+      });
+
+      elements.monthlySummaryModal.addEventListener('click', async (e) => {
+        const btn = e.target && e.target.closest('#monthlySummaryCopy');
+        if (!btn) return;
+        if (!state.monthlySummary) return;
+
+        btn.classList.add('is-loading');
+        try {
+          const tsv = buildMonthlySummaryTSV(state.monthlySummary, state.monthlySummaryFilter);
+          await copyToClipboard(tsv);
+          btn.classList.remove('is-link', 'is-light');
+          btn.classList.add('is-success');
+          btn.querySelector('span:last-child').textContent = 'Copied';
+          setTimeout(() => {
+            btn.classList.remove('is-success');
+            btn.classList.add('is-link', 'is-light');
+            btn.querySelector('span:last-child').textContent = 'Copy';
+          }, 1200);
+        } catch (err) {
+          console.error('Copy failed:', err);
+          btn.classList.remove('is-link', 'is-light');
+          btn.classList.add('is-danger');
+          btn.querySelector('span:last-child').textContent = 'Failed';
+          setTimeout(() => {
+            btn.classList.remove('is-danger');
+            btn.classList.add('is-link', 'is-light');
+            btn.querySelector('span:last-child').textContent = 'Copy';
+          }, 1500);
+        } finally {
+          btn.classList.remove('is-loading');
+        }
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMonthlyModal();
+    });
   }
 
   /**

@@ -109,6 +109,30 @@ class AnalysisController {
       next(error);
     }
   }
+
+  /**
+   * Get monthly summary for modal (API endpoint)
+   * Query: year=YYYY&month=1-12
+   */
+  async getMonthlySummary(req, res, next) {
+    try {
+      const year = Number(req.query.year);
+      const month = Number(req.query.month);
+
+      if (!Number.isInteger(year) || year < 2000 || year > 2100) {
+        return res.status(400).json({ ok: false, error: 'Invalid year' });
+      }
+      if (!Number.isInteger(month) || month < 1 || month > 12) {
+        return res.status(400).json({ ok: false, error: 'Invalid month' });
+      }
+
+      const summary = await analysisService.getMonthlyClientSummary(year, month);
+      res.json({ ok: true, data: summary });
+    } catch (error) {
+      logger.error('Error fetching monthly summary', { error: error.message });
+      next(error);
+    }
+  }
 }
 
 module.exports = new AnalysisController();

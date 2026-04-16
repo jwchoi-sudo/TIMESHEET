@@ -247,6 +247,80 @@
     margin-right: 0.25rem;
   }
 
+  .month-link {
+    color: #3273dc;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .month-link:hover {
+    color: #2366d1;
+  }
+
+  .modal-kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .kpi-pill {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: baseline;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: #f5f5f5;
+    font-size: 0.8rem;
+  }
+
+  .kpi-pill strong {
+    font-size: 0.9rem;
+  }
+
+  .modal-table thead th {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 1;
+  }
+
+  .modal-table {
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  .modal-table th,
+  .modal-table td {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .modal-table .col-client {
+    white-space: normal;
+  }
+
+  .modal-table .col-num {
+    text-align: left;
+  }
+
+  .back-overall-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.9rem;
+  }
+
+  .back-overall-btn {
+    min-width: 320px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    height: 2.5rem;
+    padding: 0.5rem 1.5rem;
+  }
+
   .loading-spinner {
     text-align: center;
     padding: 2rem;
@@ -327,6 +401,28 @@
       </span>
       <p>Loading overall statistics...</p>
     </div>
+  </div>
+</div>
+
+<!-- Monthly Summary Modal -->
+<div class="modal" id="monthlySummaryModal">
+  <div class="modal-background" data-modal-close></div>
+  <div class="modal-card" style="width: min(1100px, 96vw);">
+    <header class="modal-card-head">
+      <p class="modal-card-title" id="monthlySummaryTitle">Monthly Summary</p>
+      <button class="delete" aria-label="close" data-modal-close></button>
+    </header>
+    <section class="modal-card-body" id="monthlySummaryBody">
+      <div class="loading-spinner">
+        <span class="icon">
+          <i class="fas fa-spinner fa-pulse"></i>
+        </span>
+        <p>Loading summary...</p>
+      </div>
+    </section>
+    <footer class="modal-card-foot" style="justify-content: flex-end;">
+      <button class="button" data-modal-close>Close</button>
+    </footer>
   </div>
 </div>
 

@@ -14,6 +14,7 @@ router.get('/', analysisController.getAnalysisPage);
 router.get('/api/clients', apiLimiter, analysisController.getClients);
 router.get('/api/overall', apiLimiter, analysisController.getOverallStats);
 router.get('/api/stats/:clientId', apiLimiter, analysisController.getClientStats);
+router.get('/api/monthly-summary', apiLimiter, analysisController.getMonthlySummary);
 router.get('/api/notes/:clientId', apiLimiter, analysisController.getClientNote);
 router.post('/api/notes/:clientId', apiLimiter, analysisController.saveClientNote);
 
