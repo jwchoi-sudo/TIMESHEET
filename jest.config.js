@@ -1,4 +1,6 @@
 module.exports = {
+  testPathIgnorePatterns: ['/node_modules/', '/\\.worktrees/'],
+  modulePathIgnorePatterns: ['<rootDir>/.worktrees/'],
   testEnvironment: 'node',
   coverageDirectory: 'coverage',
   collectCoverageFrom: [
