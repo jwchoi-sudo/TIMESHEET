@@ -9,6 +9,7 @@ Node.js/Express 기반 타임시트 관리 웹 애플리케이션입니다. Mong
 - **Analysis** – Client별 12개월 트렌드·통계·노트 (`/analysis`)
 - **관리자** – 직원(Employee)·고객(Client) CRUD, 비활성화/활성화
 - **감사 가이드** – Markdown 문서 뷰어 (`/auditguide`)
+- **ADP Import (MVP)** – ADP 인보이스 PDF 업로드·Job API·월별/피벗 조회 (`/adp`)
 - **헬스 체크** – `/health`, `/health/detailed` (DB·메모리·CPU 상태)
 
 ## 기술 스택
@@ -68,6 +69,9 @@ npm install
 | `PASSWORD` | 로그인 비밀번호 (기본 사용자 `user`) | ✅ |
 | `PORT` | 서버 포트 (기본값 없음, 미설정 시 Express 기본) | 선택 |
 | `NODE_ENV` | `development` / `production` | 선택 |
+| `ADP_UPLOAD_DIR` | (선택) 디스크에 ADP 업로드를 저장할 디렉터리; 설정 시 정리 스크립트 대상 | 선택 |
+| `ADP_UPLOAD_MAX_AGE_DAYS` | (선택) `cleanupAdpUploads.js` 보관 일수 기본값 (기본 7) | 선택 |
+| `ADP_WORKER_INTERVAL_MS` | (선택) 양수이면 주기(ms)마다 `runOneWorkerIteration` 실행 (`NODE_ENV=test`에서는 비활성) | 선택 |
 
 **.env 예시:**
 
@@ -105,6 +109,63 @@ npm start
 | `node scripts/createAnalysisIndexes.js` | Analysis 탭용 DB 인덱스 생성 (1회) |
 | `node scripts/analyzeYSS.js` | YSS(006) 타임시트 추출·분석 → `ANALYSIS_YSS.md` 생성 |
 | `node scripts/supplementYSS.js` | YSS 보완 (JWC/WHJ Audit 참조·CKP\|000\|600 보충, dry-run 권장) |
+| `node scripts/cleanupAdpUploads.js --dry-run` | `ADP_UPLOAD_DIR` 기준 오래된 업로드 후보 나열 (실제 삭제는 `--execute`) |
+
+## ADP Import (MVP)
+
+ADP 인보이스 PDF에서 월별 사용량·금액 피벗까지 조회하는 흐름입니다. UI는 `GET /adp`(로그인 필요), JSON API는 `/adp/jobs` 아래에 있습니다.
+
+### 사전 요구
+
+- **Python 3.10+** 및 `adp-data-processor` 파서 패키지(로컬 클론 또는 설치된 환경)가 서버에 있어야 실제 PDF 파싱이 동작합니다. 워커는 `child_process`로 파서를 호출하므로 실행 경로·`PYTHONPATH` 등은 배포 환경에 맞게 맞춥니다.
+- MongoDB에 Job·월별 행 컬렉션이 쓰입니다.
+
+### 웹 UI
+
+- 로그인 후 **ADP** 메뉴 또는 `GET /adp` — PDF 업로드 폼(`file` 필드), Job 상태 설명, `jobId` 치환용 API 링크 안내.
+- 폼은 CSRF 토큰이 있으면 `_csrf` hidden 필드를 포함합니다.
+
+### JSON API (인증 필요, 소유자만 해당 Job 조회)
+
+| 메서드·경로 | 설명 |
+|-------------|------|
+| `POST /adp/jobs` | `multipart/form-data`, 필드명 **`file`**, PDF 1개. 성공 시 `202` + `{ jobId, status }` |
+| `GET /adp/jobs/:jobId` | Job 상태·메타 |
+| `GET /adp/jobs/:jobId/monthly` | `succeeded` 전까지 `409` + `JOB_NOT_READY` |
+| `GET /adp/jobs/:jobId/pivot/usage` | 회사×월 quantity 피벗 (`columns` + `rows[].values`) |
+| `GET /adp/jobs/:jobId/pivot/amount` | 회사×월 amount 피벗 |
+
+### 업로드·검증
+
+- **크기:** multer 기준 단일 파일 최대 **20MB**.
+- **형식:** 확장자 `.pdf`, MIME `application/pdf`, 본문 시그니처 `%PDF-` 검사. 불일치 시 `415`, 본문 `{ error: { code, message, details? } }`.
+
+### 파서·워커
+
+- 파서 프로세스 기본 타임아웃은 **5분**(`services/adp/adpParserRunner.js` 기준).
+- **내장 주기 워커:** `.env`에 `ADP_WORKER_INTERVAL_MS`를 밀리초로 설정하면(예: `10000`) 앱 기동 시 해당 간격으로 `runOneWorkerIteration`이 실행됩니다. `NODE_ENV=test`에서는 시작하지 않습니다. 파서 CLI·Python 경로 등은 워커가 실제 PDF를 처리하도록 추후 `buildParserOptions` 연동이 필요합니다.
+- 워커가 Job을 처리하면 Winston 로그에 `ADP worker tick completed`와 함께 `status`, `jobId`, `attempts`, `durationMs`, `errorCode` 등이 남습니다.
+- 별도 cron에서 동일 함수를 호출해도 됩니다.
+
+### 업로드 파일 정리
+
+- 디스크에 저장하는 경우에만 `ADP_UPLOAD_DIR`을 설정하고, 보관 정책에 맞춰 다음을 실행합니다.
+
+```bash
+ADP_UPLOAD_DIR=/path/to/adp-uploads node scripts/cleanupAdpUploads.js --dry-run
+ADP_UPLOAD_DIR=/path/to/adp-uploads node scripts/cleanupAdpUploads.js --execute
+```
+
+`ADP_UPLOAD_DIR`이 없으면 MVP는 메타데이터 위주이며 스크립트는 할 일 없음으로 종료합니다.
+
+### 트러블슈팅
+
+| 증상 | 확인 |
+|------|------|
+| `401 UNAUTHENTICATED` | 세션 로그인 후 API 호출 |
+| `403 FORBIDDEN` | 해당 Job의 `requestedBy`와 로그인 사용자 일치 여부 |
+| `409 JOB_NOT_READY` | Job이 `succeeded`인지, 워커가 완료까지 실행됐는지 |
+| `415 UNSUPPORTED_MEDIA_TYPE` | 실제 PDF(텍스트 추출 가능)인지, 시그니처·MIME |
 
 ## 프로젝트 구조 (요약)
 
@@ -115,10 +176,10 @@ npm start
 ├── controllers/           # timesheet, admin, changelog 등
 ├── middleware/            # 에러 핸들러, rate limiter, validator
 ├── model/                 # Mongoose 스키마 (Timesheet, Employee, Client 등)
-├── routes/                # index, admin, health, auditguide
+├── routes/                # index, admin, health, auditguide, adp
 ├── docs/                  # 문서 (Analysis·YSS 정리)
 ├── scripts/               # 배포·유틸 스크립트 (analyzeYSS, supplementYSS 등)
-├── services/              # timesheetService, dataService, adminService
+├── services/              # timesheetService, dataService, adminService, adp/
 ├── utils/                 # 공통 유틸
 ├── views/                 # EJS 템플릿
 ├── public/                # 정적 파일 (CSS, JS)
@@ -138,6 +199,8 @@ npm start
 | `GET /admin/employees`, `/admin/clients` | 직원/고객 관리 | 필요 |
 | `GET /analysis` | Client별 12개월 분석·통계·노트 | 필요 |
 | `GET /auditguide` | 감사 가이드(문서) | 필요 |
+| `GET /adp` | ADP Import UI | 필요 |
+| `POST /adp/jobs`, `GET /adp/jobs/...` | ADP Job·월별·피벗 API | 필요 |
 | `GET /health` | 헬스 체크 (JSON) | 불필요 |
 | `GET /health/detailed` | 상세 헬스 (메모리, CPU, DB) | 불필요 |
 

@@ -17,13 +17,12 @@ describe('TimesheetService', () => {
         { _id: '2', employeeCode: '002', hoursWorked: 7 },
       ];
 
-      Timesheet.find = jest.fn().mockReturnValue({
-        sort: jest.fn().mockReturnValue({
-          skip: jest.fn().mockReturnValue({
-            limit: jest.fn().mockResolvedValue(mockTimesheets),
-          }),
-        }),
-      });
+      const exec = jest.fn().mockResolvedValue(mockTimesheets);
+      const lean = jest.fn().mockReturnValue({ exec });
+      const limit = jest.fn().mockReturnValue({ lean });
+      const skip = jest.fn().mockReturnValue({ limit });
+      const sort = jest.fn().mockReturnValue({ skip });
+      Timesheet.find = jest.fn().mockReturnValue({ sort });
 
       Timesheet.countDocuments = jest.fn().mockResolvedValue(2);
 
@@ -38,13 +37,12 @@ describe('TimesheetService', () => {
     it('should filter timesheets by search term', async () => {
       const mockTimesheets = [{ _id: '1', employeeCode: '001', hoursWorked: 8 }];
 
-      Timesheet.find = jest.fn().mockReturnValue({
-        sort: jest.fn().mockReturnValue({
-          skip: jest.fn().mockReturnValue({
-            limit: jest.fn().mockResolvedValue(mockTimesheets),
-          }),
-        }),
-      });
+      const exec = jest.fn().mockResolvedValue(mockTimesheets);
+      const lean = jest.fn().mockReturnValue({ exec });
+      const limit = jest.fn().mockReturnValue({ lean });
+      const skip = jest.fn().mockReturnValue({ limit });
+      const sort = jest.fn().mockReturnValue({ skip });
+      Timesheet.find = jest.fn().mockReturnValue({ sort });
 
       Timesheet.countDocuments = jest.fn().mockResolvedValue(1);
 
@@ -58,7 +56,9 @@ describe('TimesheetService', () => {
   describe('getTimesheetById', () => {
     it('should return timesheet by id', async () => {
       const mockTimesheet = { _id: '1', employeeCode: '001' };
-      Timesheet.findById = jest.fn().mockResolvedValue(mockTimesheet);
+      Timesheet.findById = jest.fn().mockReturnValue({
+        exec: jest.fn().mockResolvedValue(mockTimesheet),
+      });
 
       const result = await timesheetService.getTimesheetById('1');
 
@@ -67,7 +67,9 @@ describe('TimesheetService', () => {
     });
 
     it('should throw AppError if timesheet not found', async () => {
-      Timesheet.findById = jest.fn().mockResolvedValue(null);
+      Timesheet.findById = jest.fn().mockReturnValue({
+        exec: jest.fn().mockResolvedValue(null),
+      });
 
       await expect(timesheetService.getTimesheetById('1')).rejects.toThrow(AppError);
     });

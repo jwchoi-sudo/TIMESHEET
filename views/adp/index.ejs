@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADP Import</title>
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+
+  <main>
+    <h1>ADP Import</h1>
+    <p>Upload an ADP PDF and track job status.</p>
+
+    <section>
+      <h2>Upload PDF</h2>
+      <form action="/adp/jobs" method="post" enctype="multipart/form-data">
+        <% if (csrfToken) { %>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <% } %>
+        <label for="adp-pdf-file">PDF file</label>
+        <input id="adp-pdf-file" type="file" name="file" accept="application/pdf" required>
+        <button type="submit">Create Job</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Job Status</h2>
+      <p>Supported states: queued, running, succeeded, failed.</p>
+      <ul>
+        <li>queued: waiting to start.</li>
+        <li>running: import in progress.</li>
+        <li>succeeded: data is ready for monthly and pivot APIs.</li>
+        <li>failed: import did not finish successfully.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Job API Links</h2>
+      <p>Replace <code>:jobId</code> with your job id.</p>
+      <ul>
+        <li><a href="/adp/jobs/:jobId">GET /adp/jobs/:jobId</a></li>
+        <li><a href="/adp/jobs/:jobId/monthly">GET /adp/jobs/:jobId/monthly</a></li>
+        <li><a href="/adp/jobs/:jobId/pivot/usage">GET /adp/jobs/:jobId/pivot/usage</a></li>
+        <li><a href="/adp/jobs/:jobId/pivot/amount">GET /adp/jobs/:jobId/pivot/amount</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

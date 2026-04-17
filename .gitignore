@@ -16,3 +16,4 @@ config/production.js
 PHASE*.md
 timesheet-improvement-plan.md
 claud.md
+.worktrees/
