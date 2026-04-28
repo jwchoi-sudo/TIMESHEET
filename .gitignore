@@ -1,9 +1,11 @@
 /admin/
 .env
 node_modules
+node_modules/
 data/export.py
 .venv/
 data/*.csv
+data/tmp/*.json
 logs/
 *.log
 coverage/
