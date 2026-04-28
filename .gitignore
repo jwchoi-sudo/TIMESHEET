@@ -6,6 +6,7 @@ data/export.py
 .venv/
 data/*.csv
 data/tmp/*.json
+data/backups/*.json
 logs/
 *.log
 coverage/

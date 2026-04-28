@@ -154,6 +154,7 @@ npm start
 - **Analysis 탭·YSS 분석/보완:** [docs/ANALYSIS_AND_YSS.md](docs/ANALYSIS_AND_YSS.md) – Analysis UI, YSS 분석 스크립트, YSS 보완 규칙·스크립트 요약.
 - **분석 산출물:** [docs/analysis](docs/analysis)
 - **운영 규칙:** [docs/CONVENTIONS.md](docs/CONVENTIONS.md)
+- **프로젝트 개선 제안:** [docs/PROJECT_IMPROVEMENTS.md](docs/PROJECT_IMPROVEMENTS.md)
 
 ## 라이선스
 
