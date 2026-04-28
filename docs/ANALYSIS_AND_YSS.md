@@ -20,7 +20,7 @@ Client별 타임시트를 12개월 기준으로 시각화·분석하는 대시�
 |------|------|
 | **스크립트** | `scripts/analyzeYSS.js` |
 | **실행** | `node scripts/analyzeYSS.js` |
-| **출력** | 프로젝트 루트 `ANALYSIS_YSS.md` (월별 시간, 40h/160h 미달 현황, Client별 시간) |
+| **출력** | `docs/analysis/yss/overview.md` (월별 시간, 40h/160h 미달 현황, Client별 시간) |
 | **전제** | `MONGODB_URI` 등 `.env` 설정 필요 |
 
 ---

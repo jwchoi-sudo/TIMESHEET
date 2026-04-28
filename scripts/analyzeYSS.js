@@ -2,7 +2,7 @@
  * YSS(직원코드 006) 타임시트 추출 및 분석 스크립트
  *
  * 사용법: node scripts/analyzeYSS.js
- * 결과: ANALYSIS_YSS.md 생성 및 콘솔 요약 출력
+ * 결과: docs/analysis/yss/overview.md 생성 및 콘솔 요약 출력
  */
 
 require('dotenv').config();
@@ -198,7 +198,9 @@ async function main() {
     const data = await run();
     const md = buildMarkdown(data);
 
-    const outPath = path.join(__dirname, '..', 'ANALYSIS_YSS.md');
+    const outDir = path.join(__dirname, '..', 'docs', 'analysis', 'yss');
+    fs.mkdirSync(outDir, { recursive: true });
+    const outPath = path.join(outDir, 'overview.md');
     fs.writeFileSync(outPath, md, 'utf8');
     console.log('YSS 분석 완료. 결과 파일:', outPath);
     console.log('');
