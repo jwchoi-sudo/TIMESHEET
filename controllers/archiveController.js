@@ -1,5 +1,13 @@
 const archiveService = require('../services/archiveService');
 const AppError = require('../utils/AppError');
+const { getUtcCalendarDaysAfterReport } = require('../utils/archiveDates');
+
+function enrichArchiveRecordForApi(record) {
+  if (!record) return record;
+  const plain = typeof record.toObject === 'function' ? record.toObject() : { ...record };
+  const daysAfterReportDate = getUtcCalendarDaysAfterReport(plain.reportDate, plain.serverTimestamp);
+  return { ...plain, daysAfterReportDate };
+}
 
 class ArchiveController {
   async createRecord(req, res, next) {
@@ -26,7 +34,14 @@ class ArchiveController {
 
       const verification = await archiveService.verifyRecord(engCode, hash);
 
-      res.status(201).json({ ok: true, record, verification });
+      res.status(201).json({
+        ok: true,
+        record: enrichArchiveRecordForApi(record),
+        verification: {
+          ...verification,
+          record: enrichArchiveRecordForApi(verification.record),
+        },
+      });
     } catch (error) {
       next(error);
     }
@@ -40,7 +55,11 @@ class ArchiveController {
       }
 
       const verification = await archiveService.verifyRecord(engCode, hash);
-      res.json({ ok: true, ...verification });
+      res.json({
+        ok: true,
+        status: verification.status,
+        record: enrichArchiveRecordForApi(verification.record),
+      });
     } catch (error) {
       next(error);
     }
@@ -49,7 +68,10 @@ class ArchiveController {
   async getRecords(req, res, next) {
     try {
       const records = await archiveService.getRecentRecords();
-      res.json({ ok: true, records });
+      res.json({
+        ok: true,
+        records: records.map((r) => enrichArchiveRecordForApi(r)),
+      });
     } catch (error) {
       next(error);
     }

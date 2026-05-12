@@ -1,11 +1,32 @@
 const ArchiveRecord = require('../model/archiveRecord');
 const AppError = require('../utils/AppError');
+const { getUtcCalendarDaysAfterReport: utcDaysAfterReport } = require('../utils/archiveDates');
 
 class ArchiveService {
+  /**
+   * 60-day rule on UTC calendar dates so archive time late US evening
+   * (next UTC day) does not false-flag overdue vs reportDate stored as UTC midnight.
+   */
   getComplianceStatus(reportDate, serverTimestamp) {
-    const dueDate = new Date(reportDate);
-    dueDate.setDate(dueDate.getDate() + 60);
-    return serverTimestamp <= dueDate ? 'within_deadline' : 'overdue';
+    const due = new Date(
+      Date.UTC(
+        reportDate.getUTCFullYear(),
+        reportDate.getUTCMonth(),
+        reportDate.getUTCDate() + 60,
+      ),
+    );
+    const archivedDay = new Date(
+      Date.UTC(
+        serverTimestamp.getUTCFullYear(),
+        serverTimestamp.getUTCMonth(),
+        serverTimestamp.getUTCDate(),
+      ),
+    );
+    return archivedDay <= due ? 'within_deadline' : 'overdue';
+  }
+
+  getUtcCalendarDaysAfterReport(reportDate, serverTimestamp) {
+    return utcDaysAfterReport(reportDate, serverTimestamp);
   }
 
   async createRecord(payload, serverTimestamp = new Date()) {

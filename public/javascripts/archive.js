@@ -40,11 +40,40 @@ document.addEventListener('DOMContentLoaded', () => {
     if (code) projectMap[code] = option.dataset.projectDescription || code;
   });
 
-  const formatDate = (value) => {
+  const pad2 = (n) => String(n).padStart(2, '0');
+
+  /** Date-only fields stored as UTC midnight — show the civil date that was saved. */
+  const formatUtcDate = (value) => {
     if (!value) return '-';
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return value;
-    return date.toISOString().slice(0, 10);
+    return `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}-${pad2(date.getUTCDate())}`;
+  };
+
+  /**
+   * Exact archive clock (viewer timezone) + TZ abbreviation; tooltip shows UTC ISO for policy/debug review.
+   * @param {{ includeUtcLine?: boolean }} [opts] — if true, append visible UTC line (e.g. for print/PDF).
+   */
+  const formatArchivedAtHtml = (value, opts = {}) => {
+    if (!value) return '-';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    const display = new Intl.DateTimeFormat(undefined, {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+      timeZoneName: 'short',
+    }).format(date);
+    const isoUtc = date.toISOString();
+    const main = `<span class="is-family-monospace" style="white-space:nowrap" title="UTC (ISO): ${isoUtc}">${display}</span>`;
+    if (opts.includeUtcLine) {
+      return `${main}<br><span class="is-size-7 has-text-grey is-family-monospace">UTC: ${isoUtc}</span>`;
+    }
+    return main;
   };
 
   const complianceBadge = (status) => {
@@ -57,10 +86,16 @@ document.addEventListener('DOMContentLoaded', () => {
     return '<span class="tag is-light">Unknown</span>';
   };
 
+  const formatDaysAfterReport = (record) => {
+    const n = record.daysAfterReportDate;
+    if (n == null || Number.isNaN(n)) return '—';
+    return String(n);
+  };
+
   const renderRecords = (records) => {
     if (!recordsBody) return;
     if (!records || records.length === 0) {
-      recordsBody.innerHTML = '<tr><td colspan="9" class="has-text-grey">No saved records found.</td></tr>';
+      recordsBody.innerHTML = '<tr><td colspan="10" class="has-text-grey">No saved records found.</td></tr>';
       return;
     }
 
@@ -70,11 +105,12 @@ document.addEventListener('DOMContentLoaded', () => {
           <td><code>${record.engCode || '-'}</code></td>
           <td>${clientMap[record.clientCode] || '-'}</td>
           <td>${projectMap[record.projectCode] || '-'}</td>
-          <td>${formatDate(record.settlementDate)}</td>
-          <td>${formatDate(record.reportDate)}</td>
+          <td>${formatUtcDate(record.settlementDate)}</td>
+          <td>${formatUtcDate(record.reportDate)}</td>
+          <td class="has-text-right">${formatDaysAfterReport(record)}</td>
           <td>${record.filePath || '-'}</td>
           <td>${complianceBadge(record.complianceStatus)}</td>
-          <td>${formatDate(record.serverTimestamp)}</td>
+          <td>${formatArchivedAtHtml(record.serverTimestamp)}</td>
           <td><button class="button is-small is-light js-use-eng-code" data-eng-code="${record.engCode || ''}">Use</button></td>
         </tr>`,
       )
@@ -94,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
       renderRecords(data.records || []);
     } catch (error) {
       if (recordsBody) {
-        recordsBody.innerHTML = `<tr><td colspan="9" class="has-text-danger">${error.message}</td></tr>`;
+        recordsBody.innerHTML = `<tr><td colspan="10" class="has-text-danger">${error.message}</td></tr>`;
       }
     }
   };
@@ -142,9 +178,10 @@ document.addEventListener('DOMContentLoaded', () => {
           <tr><th>Engagement Code</th><td><code>${verificationData.record.engCode || fallbackEngCode}</code></td></tr>
           <tr><th>Client</th><td>${clientMap[verificationData.record.clientCode] || verificationData.record.clientCode || '-'}</td></tr>
           <tr><th>Project</th><td>${projectMap[verificationData.record.projectCode] || verificationData.record.projectCode || '-'}</td></tr>
-          <tr><th>Yearend</th><td>${formatDate(verificationData.record.settlementDate)}</td></tr>
-          <tr><th>Audit Report Date</th><td>${formatDate(verificationData.record.reportDate)}</td></tr>
-          <tr><th>Archived At</th><td>${formatDate(verificationData.record.serverTimestamp)}</td></tr>
+          <tr><th>Yearend</th><td>${formatUtcDate(verificationData.record.settlementDate)}</td></tr>
+          <tr><th>Audit Report Date</th><td>${formatUtcDate(verificationData.record.reportDate)}</td></tr>
+          <tr><th>Archived At</th><td>${formatArchivedAtHtml(verificationData.record.serverTimestamp, { includeUtcLine: true })}</td></tr>
+          <tr><th>Days after report (UTC)</th><td>${formatDaysAfterReport(verificationData.record)}</td></tr>
           <tr><th>Compliance</th><td>${verificationData.record.complianceStatus || '-'}</td></tr>
           <tr><th>Archive Path</th><td>${verificationData.record.filePath || '-'}</td></tr>
           <tr><th>Current Hash (Calculated)</th><td><code>${String(currentHash || '').toUpperCase()}</code></td></tr>

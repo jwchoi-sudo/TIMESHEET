@@ -10,7 +10,9 @@
     "lint": "eslint app.js bin/www controllers config middleware model routes services utils tests scripts",
     "lint:fix": "eslint app.js bin/www controllers config middleware model routes services utils tests scripts --fix",
     "format": "prettier --write \"**/*.js\"",
-    "format:check": "prettier --check \"**/*.js\""
+    "format:check": "prettier --check \"**/*.js\"",
+    "archive:reconcile-compliance": "node scripts/reconcileArchiveCompliance.js",
+    "archive:reconcile-compliance:dry-run": "node scripts/reconcileArchiveCompliance.js --dry-run"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",

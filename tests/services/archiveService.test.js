@@ -74,6 +74,32 @@ describe('ArchiveService', () => {
       );
     });
 
+    it('should be within_deadline when archive instant is after due midnight but same UTC calendar day (evening US)', async () => {
+      const reportDate = new Date('2024-06-15T00:00:00.000Z');
+      const serverTimestamp = new Date('2024-08-14T01:00:00.000Z');
+      const input = {
+        engCode: 'ENG002',
+        clientCode: 'CKP',
+        projectCode: '101',
+        settlementDate: new Date('2024-06-30T00:00:00.000Z'),
+        hash: 'c'.repeat(64),
+        filePath: 'C:/archive/workpaper.zip',
+        reportDate,
+      };
+
+      ArchiveRecord.findOne = jest.fn().mockResolvedValue(null);
+      ArchiveRecord.create = jest.fn().mockResolvedValue({
+        _id: '3',
+        ...input,
+        serverTimestamp,
+        complianceStatus: 'within_deadline',
+      });
+
+      const result = await archiveService.createRecord(input, serverTimestamp);
+
+      expect(result.complianceStatus).toBe('within_deadline');
+    });
+
     it('should reject duplicate settlement date for same client and project', async () => {
       const input = {
         engCode: 'CKP-100',
@@ -133,6 +159,30 @@ describe('ArchiveService', () => {
       });
 
       await expect(archiveService.verifyRecord('ENG001', 'f'.repeat(64))).rejects.toThrow(AppError);
+    });
+  });
+
+  describe('getUtcCalendarDaysAfterReport', () => {
+    it('returns 0 when report and archive fall on the same UTC calendar day', () => {
+      expect(
+        archiveService.getUtcCalendarDaysAfterReport(
+          new Date('2026-05-12T00:00:00.000Z'),
+          new Date('2026-05-12T23:59:59.999Z'),
+        ),
+      ).toBe(0);
+    });
+
+    it('returns 60 for June 15 to Aug 14 UTC (boundary aligned with compliance)', () => {
+      expect(
+        archiveService.getUtcCalendarDaysAfterReport(
+          new Date('2024-06-15T00:00:00.000Z'),
+          new Date('2024-08-14T01:00:00.000Z'),
+        ),
+      ).toBe(60);
+    });
+
+    it('returns null when arguments missing', () => {
+      expect(archiveService.getUtcCalendarDaysAfterReport(null, new Date())).toBeNull();
     });
   });
 

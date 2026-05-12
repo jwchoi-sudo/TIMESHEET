@@ -16,7 +16,13 @@ describe('ArchiveController', () => {
   });
 
   it('should create archive record and return 201', async () => {
-    const fakeRecord = { _id: '1', complianceStatus: 'within_deadline', engCode: 'CKP-100-20251231' };
+    const fakeRecord = {
+      _id: '1',
+      complianceStatus: 'within_deadline',
+      engCode: 'CKP-100-20251231',
+      reportDate: new Date('2026-01-01T00:00:00.000Z'),
+      serverTimestamp: new Date('2026-02-01T00:00:00.000Z'),
+    };
     const fakeVerification = { status: 'authentic', record: fakeRecord };
     req.body = {
       clientCode: 'CKP',
@@ -34,8 +40,17 @@ describe('ArchiveController', () => {
     expect(res.status).toHaveBeenCalledWith(201);
     expect(res.json).toHaveBeenCalledWith({
       ok: true,
-      record: fakeRecord,
-      verification: fakeVerification,
+      record: expect.objectContaining({
+        _id: '1',
+        engCode: 'CKP-100-20251231',
+        daysAfterReportDate: 31,
+      }),
+      verification: expect.objectContaining({
+        status: 'authentic',
+        record: expect.objectContaining({
+          daysAfterReportDate: 31,
+        }),
+      }),
     });
     expect(archiveService.createRecord).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -48,13 +63,25 @@ describe('ArchiveController', () => {
   });
 
   it('should verify archive record and return result', async () => {
-    const fakeVerification = { status: 'authentic', record: { _id: '1' } };
+    const fakeRecord = {
+      _id: '1',
+      reportDate: new Date('2026-01-01T00:00:00.000Z'),
+      serverTimestamp: new Date('2026-03-01T00:00:00.000Z'),
+    };
+    const fakeVerification = { status: 'authentic', record: fakeRecord };
     req.body = { engCode: 'ENG001', hash: 'A'.repeat(64) };
     archiveService.verifyRecord.mockResolvedValue(fakeVerification);
 
     await archiveController.verifyRecord(req, res, next);
 
-    expect(res.json).toHaveBeenCalledWith({ ok: true, ...fakeVerification });
+    expect(res.json).toHaveBeenCalledWith({
+      ok: true,
+      status: 'authentic',
+      record: expect.objectContaining({
+        _id: '1',
+        daysAfterReportDate: 59,
+      }),
+    });
   });
 
   it('should call next with AppError when create payload is invalid', async () => {
@@ -72,6 +99,12 @@ describe('ArchiveController', () => {
 
     await archiveController.getRecords(req, res, next);
 
-    expect(res.json).toHaveBeenCalledWith({ ok: true, records: fakeRecords });
+    expect(res.json).toHaveBeenCalledWith({
+      ok: true,
+      records: [
+        { _id: '1', daysAfterReportDate: null },
+        { _id: '2', daysAfterReportDate: null },
+      ],
+    });
   });
 });
