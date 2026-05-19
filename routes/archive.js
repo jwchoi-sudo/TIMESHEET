@@ -3,20 +3,26 @@ const router = express.Router();
 const archiveController = require('../controllers/archiveController');
 const { isAuthenticated } = require('../controllers/middlewares');
 const { apiLimiter } = require('../middleware/rateLimiter');
-const clientData = require('../data/client');
+const dataService = require('../services/dataService');
 const projectData = require('../data/project');
 
 router.use(isAuthenticated);
 
-router.get('/', (req, res) => {
-  const clients = clientData.clients.filter((client) => client.clientalias !== 'ALIAS');
-  const projects = projectData.projects.filter((project) => project.projectcode !== '000');
+router.get('/', async (req, res, next) => {
+  try {
+    const clients = (await dataService.getClients()).filter(
+      (client) => client.clientalias !== 'ALIAS',
+    );
+    const projects = projectData.projects.filter((project) => project.projectcode !== '000');
 
-  res.render('archive/index', {
-    markdown: false,
-    clients,
-    projects,
-  });
+    res.render('archive/index', {
+      markdown: false,
+      clients,
+      projects,
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.post('/api/records', apiLimiter, archiveController.createRecord.bind(archiveController));
