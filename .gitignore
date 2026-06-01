@@ -5,7 +5,7 @@ node_modules/
 data/export.py
 .venv/
 data/*.csv
-data/tmp/*.json
+data/tmp/
 data/backups/*.json
 logs/
 *.log
