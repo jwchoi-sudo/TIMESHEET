@@ -25,10 +25,6 @@ const clentsData = {
         {
           "employeecode": "010",
           "employeename": "SMJ"
-        },        
-        {
-          "employeecode": "012",
-          "employeename": "YJC"
         },
         {
           "employeecode": "013",
@@ -37,7 +33,11 @@ const clentsData = {
         {
           "employeecode": "016",
           "employeename": "CYK"
-        },        
+        },
+        {
+          "employeecode": "017",
+          "employeename": "SHP"
+        },          
         {
           "employeecode": "-",
           "employeename": "-"
@@ -70,6 +70,10 @@ const clentsData = {
         {
           "employeecode": "014",
           "employeename": "SCK"
+        },      
+        {
+          "employeecode": "012",
+          "employeename": "YJC"
         },
         {
           "employeecode": "015",
