@@ -10,6 +10,7 @@
 
 const mongoose = require('mongoose');
 const moment = require('moment-timezone');
+const fs = require('fs');
 const path = require('path');
 const Timesheet = require('../model/timesheet');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
@@ -32,6 +33,84 @@ const SPECIAL_PERIODS = [
   { start: '2026-02-01', end: '2026-02-23' },
   { start: '2026-04-11', end: '2026-07-07' },
 ];
+
+const NEW_PERIOD_START = '2026-04-11';
+const NEW_PERIOD_END = '2026-07-07';
+
+function isInNewPeriod(dateStr) {
+  return dateStr >= NEW_PERIOD_START && dateStr <= NEW_PERIOD_END;
+}
+
+function recordDateStr(record) {
+  return moment(record.timesheetDate).tz('America/Chicago').format('YYYY-MM-DD');
+}
+
+function sumHours(records) {
+  return records.reduce((sum, r) => sum + r.hoursWorked, 0);
+}
+
+function writeSupplementPlan(rule1Records, rule2Records, rule4Records) {
+  const outPath = path.join(__dirname, '..', 'docs', 'analysis', 'yss', '2026-07-07-supplement-plan.md');
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+
+  const filterNewPeriod = (r) => isInNewPeriod(recordDateStr(r));
+  const r1 = rule1Records.filter(filterNewPeriod);
+  const r2 = rule2Records.filter(filterNewPeriod);
+  const r4 = rule4Records.filter(filterNewPeriod);
+
+  const timestamp = moment.tz('America/Chicago').format('YYYY-MM-DD HH:mm:ss z');
+  const rows = [];
+
+  for (const r of r1) {
+    rows.push({
+      date: recordDateStr(r),
+      rule: 1,
+      client: r.clientCode,
+      project: r.projectCode,
+      activity: r.activityCode,
+      hours: r.hoursWorked,
+      source: 'JWC/WHJ Audit',
+    });
+  }
+  for (const r of r2) {
+    rows.push({
+      date: recordDateStr(r),
+      rule: 2,
+      client: r.clientCode,
+      project: r.projectCode,
+      activity: r.activityCode,
+      hours: r.hoursWorked,
+      source: 'CKP filler',
+    });
+  }
+  for (const r of r4) {
+    rows.push({
+      date: recordDateStr(r),
+      rule: 4,
+      client: r.clientCode,
+      project: r.projectCode,
+      activity: r.activityCode,
+      hours: r.hoursWorked,
+      source: 'CKP filler',
+    });
+  }
+  rows.sort((a, b) => a.date.localeCompare(b.date) || a.rule - b.rule);
+
+  let md = '# YSS Supplement Plan (dry-run)\n\n';
+  md += `- Generated: ${timestamp}\n`;
+  md += `- Period: ${NEW_PERIOD_START} ~ ${NEW_PERIOD_END}\n`;
+  md += `- Rule 1: ${r1.length} records / ${sumHours(r1)}h\n`;
+  md += `- Rule 2: ${r2.length} records / ${sumHours(r2)}h\n`;
+  md += `- Rule 4: ${r4.length} records / ${sumHours(r4)}h\n`;
+  md += `- Total: ${r1.length + r2.length + r4.length} records / ${sumHours(r1) + sumHours(r2) + sumHours(r4)}h\n\n`;
+  md += '| Date | Rule | Client | Project | Activity | Hours | Source |\n';
+  md += '|------|------|--------|---------|----------|-------|--------|\n';
+  for (const row of rows) {
+    md += `| ${row.date} | ${row.rule} | ${row.client} | ${row.project} | ${row.activity} | ${row.hours} | ${row.source} |\n`;
+  }
+
+  fs.writeFileSync(outPath, md, 'utf8');
+}
 
 /**
  * Audit 조건 체크
@@ -351,6 +430,8 @@ async function main() {
     console.log('');
 
     if (dryRun) {
+      writeSupplementPlan(rule1Records, rule2Records, rule4Records);
+      console.log('📄 Plan written to docs/analysis/yss/2026-07-07-supplement-plan.md');
       console.log('💡 실제 실행하려면: node scripts/supplementYSS.js --execute');
     } else {
       console.log('✅ 모든 레코드 삽입 완료');
@@ -385,4 +466,5 @@ module.exports = {
   FILLER_ACTIVITY,
   buildRule1RecordForDate,
   computeRule2Record,
+  writeSupplementPlan,
 };
