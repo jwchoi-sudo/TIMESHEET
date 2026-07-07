@@ -34,8 +34,11 @@
             <a class="navbar-item" href="https://1drv.ms/x/s!AiY18EOWuoE5ndtj2DIMntqI-Pm8hQ?e=sL5DhY" target="_blank">
                 Schedule
             </a>
-            <a class="navbar-item" href="https://docs.google.com/spreadsheets/d/1mo4IBoUP5Yrs3s3r8d1sn_TYkwjistyrBaLl8fx90x4/edit?usp=sharing" target="_blank">
+            <a class="navbar-item" href="/mail-register">
                 Mail Register
+                <% if (typeof mailPendingCount === 'number' && mailPendingCount > 0) { %>
+                <span class="tag is-warning is-light ml-2"><%= mailPendingCount %></span>
+                <% } %>
             </a>
             <a class="navbar-item" href="https://docs.google.com/forms/d/e/1FAIpQLSf4QuXZkVbAilhobHMwgwDg8pdKcCCca1lt99DocpebftiYVQ/viewform?usp=sharing&ouid=116624561175958040374" target="_blank">
                 Expense Report

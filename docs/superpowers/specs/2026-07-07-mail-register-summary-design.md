@@ -1,7 +1,7 @@
 # Mail Register 현황 요약 설계
 
 - **작성일:** 2026-07-07
-- **상태:** Draft
+- **상태:** Implemented
 - **관련 링크:** [Mail Register (Google Sheet)](https://docs.google.com/spreadsheets/d/1mo4IBoUP5Yrs3s3r8d1sn_TYkwjistyrBaLl8fx90x4/edit?usp=sharing)
 - **관련 파일 (예정):** `services/mailRegisterService.js`, `views/mail-register.ejs`, `views/partials/navbar.ejs`
 
