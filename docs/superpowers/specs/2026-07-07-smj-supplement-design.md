@@ -1,7 +1,7 @@
 # SMJ 타임시트 보완 설계 (2026-06-08 ~ 2026-06-30)
 
 - **작성일:** 2026-07-07
-- **상태:** Approved
+- **상태:** Approved (rev 2)
 - **관련 스크립트:** `scripts/supplementSMJ.js` (신규)
 - **참고:** `scripts/supplementYSS.js` (패턴), `docs/superpowers/specs/2026-07-07-yss-supplement-design.md`
 
@@ -37,6 +37,7 @@ SMJ(010)는 2026-06-30까지 근무 후 퇴사했다. 마지막 타임시트 입
 | 주말 | 제외 (평일만) |
 | 8h 초과 템플릿 | 그대로 복사 (축소 안 함) |
 | 구현 | `scripts/supplementSMJ.js` 신규 (접근 A) |
+| Timezone | `America/Chicago` (YSS와 동일) |
 
 ## 4. 보완 규칙
 
@@ -59,6 +60,8 @@ SMJ(010)는 2026-06-30까지 근무 후 퇴사했다. 마지막 타임시트 입
 
 **Idempotency:** 해당 날짜에 SMJ 레코드가 1건이라도 있으면 대상에서 제외 (6/7 일요일 4h 입력은 유지).
 
+**수용 동작:** 대상일에 SMJ 레코드가 1건이라도 있으면 해당일 **전체 스킵** (부분 보충 없음). 이번 공백 구간(6/8~6/30)에는 기존 입력이 없으므로 실질적 영향 없음.
+
 ### 4.3 순환 복제
 
 대상일 `targets[i]`에 대해 참조 템플릿 `templates[i % templates.length]`의 모든 레코드를 복사한다.
@@ -66,8 +69,11 @@ SMJ(010)는 2026-06-30까지 근무 후 퇴사했다. 마지막 타임시트 입
 | 필드 | 처리 |
 |------|------|
 | `employeeCode` | `010` |
-| `timesheetDate` | 대상일 |
+| `timesheetDate` | 대상일 (`moment.tz(targetDate, 'America/Chicago').startOf('day')`) |
 | `clientCode`, `projectCode`, `activityCode`, `hoursWorked` | 템플릿 그대로 |
+| `_id`, `entryDate`, `editDate`, `notes`, timestamps | **복사 안 함** (신규 insert) |
+
+동일 날짜 내 레코드는 `clientCode`, `projectCode`, `activityCode` 오름차순으로 안정 정렬.
 
 ### 4.4 8h 보충 (CKP|000|600)
 
@@ -99,13 +105,32 @@ shortfall = max(0, 8 - totalCopied)
 
 **인프라:**
 - `dns.setServers(['8.8.8.8', '1.1.1.1'])` — Atlas SRV fallback
+- `process.env.MONGODB_URI || process.env.MONGO_URI`
 - `module.exports` — pure 함수 export
+- **날짜별 `insertMany`** — 해당일 레코드 전부 한 번에 insert (부분일 방지)
+
+### 5.4 dry-run plan 파일
+
+경로: `docs/analysis/smj/2026-07-07-supplement-plan.md`
+
+| Date | TemplateDate | Client | Project | Activity | Hours | Source |
+|------|--------------|--------|---------|----------|-------|--------|
+| 2026-06-08 | 2026-04-01 | ... | ... | ... | ... | template / CKP filler |
+
+- `TemplateDate`: 순환에 사용된 참조일 (감사 추적)
+- dry-run 시 in-memory로 전체 레코드 생성 후 plan 작성 (DB 미변경)
+- `fs.mkdirSync(..., { recursive: true })` before write
 
 ### 5.2 테스트 `tests/scripts/supplementSMJ.test.js`
 
 - `buildRecordsForDate` 복제 건수·합계
 - CKP 보충 (`<8h` 템플릿)
-- 순환 인덱스 `i % templates.length`
+- `>8h` 템플릿 → 축소 없음
+- 복제 합계 ≥8h → CKP 없음
+- 순환 인덱스 `targets[16]` → `templates[16 % 32]`
+- `findTargetDates`: 기존 레코드 있으면 제외
+- `collectReferenceTemplates`: 0 templates → 에러
+- `findTargetDates`: 0 targets → 빈 plan, 정상 종료
 - 주말 제외 (대상·참조 모두)
 
 ### 5.3 문서
@@ -137,6 +162,8 @@ shortfall = max(0, 8 - totalCopied)
 4. node scripts/supplementSMJ.js --execute   # 승인 후
 5. node scripts/supplementSMJ.js --execute   # idempotency (0건)
 6. 6월 합계·마지막 입력일 확인
+
+**중단 후 재실행:** 날짜별 insert 완료된 날은 idempotency로 스킵, 미완료 날만 처리.
 ```
 
 ## 8. 검증 기준
@@ -147,7 +174,9 @@ shortfall = max(0, 8 - totalCopied)
 | 2 | 6/8~6/30 평일 | 전일 입력 있음 |
 | 3 | 6월 합계 | ~172.5h |
 | 4 | execute 재실행 | 0건 추가 |
-| 5 | Client/activity | 4~5월 패턴과 일치 |
+| 5 | dry-run 재실행 | 건수·합계 불변 |
+| 6 | TemplateDate 매핑 | plan의 순환 인덱스와 일치 |
+| 7 | 6월 SMJ 합계 | ~172.5h |
 
 ## 9. 에러 처리
 
@@ -157,6 +186,7 @@ shortfall = max(0, 8 - totalCopied)
 | 대상일 0건 | 정상 종료 (이미 보완됨) |
 | MongoDB 연결 실패 | DNS fallback + `.env` 확인 |
 | `--execute` 없음 | DB 미변경 |
+| execute 중단 | 재실행 시 완료된 날 스킵, 미완료 날만 insert |
 
 ## 10. 범위 밖
 
@@ -171,3 +201,4 @@ shortfall = max(0, 8 - totalCopied)
 |------|--------|------|
 | 2026-07-07 | User | §2 목표·§3 결정 (기간 A, 순환 C, 8h보충 A) |
 | 2026-07-07 | User | §5 구현·§7 실행·§8 검증 승인 |
+| 2026-07-07 | Spec review | rev 2 — timezone, plan schema, per-date insert |
