@@ -84,3 +84,20 @@ describe('buildRule1RecordForDate', () => {
     expect(buildRule1RecordForDate('2026-04-14', [], [], [])).toBeNull();
   });
 });
+
+describe('computeRule2Record', () => {
+  const { computeRule2Record } = require('../../scripts/supplementYSS');
+
+  it('fills only shortfall after pending rule1 hours', () => {
+    const rec = computeRule2Record('2026-04-14', 0, 6);
+    expect(rec.hoursWorked).toBe(2);
+  });
+
+  it('returns null when pending rule1 already reaches 8h', () => {
+    expect(computeRule2Record('2026-04-14', 0, 8)).toBeNull();
+  });
+
+  it('returns null on weekends', () => {
+    expect(computeRule2Record('2026-04-12', 0, 0)).toBeNull();
+  });
+});

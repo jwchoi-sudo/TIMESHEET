@@ -156,7 +156,22 @@ async function rule1_copyAuditFromJWCOrWHJ(dryRun = true) {
 /**
  * 규칙 2: 특정 기간 부족분 CKP|000|600 채우기
  */
-async function rule2_fillGapsInSpecialPeriods(dryRun = true) {
+function computeRule2Record(dateStr, existingHours, pendingRule1Hours) {
+  if (!isWeekday(moment.tz(dateStr, 'America/Chicago').toDate())) return null;
+  const totalEntered = existingHours + pendingRule1Hours;
+  const shortfall = Math.max(0, 8 - totalEntered);
+  if (shortfall <= 0) return null;
+  return {
+    employeeCode: YSS_CODE,
+    clientCode: FILLER_CLIENT,
+    projectCode: FILLER_PROJECT,
+    activityCode: FILLER_ACTIVITY,
+    timesheetDate: moment.tz(dateStr, 'America/Chicago').toDate(),
+    hoursWorked: shortfall,
+  };
+}
+
+async function rule2_fillGapsInSpecialPeriods(dryRun = true, pendingRule1ByDate = new Map()) {
   console.log('\n=== 규칙 2: 특정 기간 부족분 CKP|000|600 채우기 ===');
 
   const recordsToInsert = [];
@@ -192,21 +207,14 @@ async function rule2_fillGapsInSpecialPeriods(dryRun = true) {
       }).lean();
 
       const totalEntered = existingRecords.reduce((sum, ts) => sum + ts.hoursWorked, 0);
-      const shortfall = Math.max(0, 8 - totalEntered);
+      const dateKey = dateStr;
+      const pendingHours = dryRun ? (pendingRule1ByDate.get(dateKey) || 0) : 0;
+      const record = computeRule2Record(dateStr, totalEntered, pendingHours);
 
-      if (shortfall > 0) {
-        const newRecord = {
-          employeeCode: YSS_CODE,
-          clientCode: FILLER_CLIENT,
-          projectCode: FILLER_PROJECT,
-          activityCode: FILLER_ACTIVITY,
-          timesheetDate: date.toDate(),
-          hoursWorked: shortfall,
-        };
-
-        recordsToInsert.push(newRecord);
+      if (record) {
+        recordsToInsert.push(record);
         console.log(
-          `  ${dateStr} (${date.format('ddd')}): 기입력 ${totalEntered}h, 부족 ${shortfall}h → CKP|000|600`
+          `  ${dateStr} (${date.format('ddd')}): 기입력 ${totalEntered}h, 부족 ${record.hoursWorked}h → CKP|000|600`
         );
       }
     }
@@ -320,9 +328,14 @@ async function main() {
 
     // 규칙 1: JWC/WHJ Audit 복사
     const rule1Records = await rule1_copyAuditFromJWCOrWHJ(dryRun);
+    const pendingRule1ByDate = new Map();
+    for (const r of rule1Records) {
+      const key = moment(r.timesheetDate).tz('America/Chicago').format('YYYY-MM-DD');
+      pendingRule1ByDate.set(key, (pendingRule1ByDate.get(key) || 0) + r.hoursWorked);
+    }
 
     // 규칙 2: 특정 기간 부족분 채우기
-    const rule2Records = await rule2_fillGapsInSpecialPeriods(dryRun);
+    const rule2Records = await rule2_fillGapsInSpecialPeriods(dryRun, pendingRule1ByDate);
 
     // 규칙 4: 그 외 기간 부족분 채우기
     const rule4Records = await rule4_fillGapsInOtherPeriods(dryRun);
@@ -371,4 +384,5 @@ module.exports = {
   FILLER_PROJECT,
   FILLER_ACTIVITY,
   buildRule1RecordForDate,
+  computeRule2Record,
 };
