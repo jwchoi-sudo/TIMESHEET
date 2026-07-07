@@ -351,4 +351,18 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { rule1_copyAuditFromJWCOrWHJ, rule2_fillGapsInSpecialPeriods, rule4_fillGapsInOtherPeriods };
+module.exports = {
+  rule1_copyAuditFromJWCOrWHJ,
+  rule2_fillGapsInSpecialPeriods,
+  rule4_fillGapsInOtherPeriods,
+  isAudit,
+  isInSpecialPeriod,
+  isWeekday,
+  SPECIAL_PERIODS,
+  YSS_CODE,
+  JWC_CODE,
+  WHJ_CODE,
+  FILLER_CLIENT,
+  FILLER_PROJECT,
+  FILLER_ACTIVITY,
+};
