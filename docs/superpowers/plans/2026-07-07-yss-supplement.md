@@ -31,7 +31,7 @@
 
 - [ ] **Step 1: Export pure helpers from supplementYSS.js**
 
-Add to `module.exports` at bottom of `scripts/supplementYSS.js`:
+**Extend** existing `module.exports` at bottom of `scripts/supplementYSS.js` (do not replace — add to line 354 block):
 
 ```javascript
 module.exports = {
@@ -48,6 +48,9 @@ module.exports = {
   FILLER_CLIENT,
   FILLER_PROJECT,
   FILLER_ACTIVITY,
+  // added in Tasks 3–4:
+  // buildRule1RecordForDate,
+  // computeRule2Record,
 };
 ```
 
@@ -66,8 +69,10 @@ const moment = require('moment-timezone');
 
 describe('supplementYSS helpers', () => {
   describe('isAudit', () => {
-    it('returns true for audit project 100', () => {
+    it('returns true for audit projects 100, 101, 104', () => {
       expect(isAudit({ projectCode: '100', activityCode: '000' })).toBe(true);
+      expect(isAudit({ projectCode: '101', activityCode: '000' })).toBe(true);
+      expect(isAudit({ projectCode: '104', activityCode: '000' })).toBe(true);
     });
     it('returns true for activity 010', () => {
       expect(isAudit({ projectCode: '200', activityCode: '010' })).toBe(true);
@@ -157,36 +162,7 @@ git commit -m "feat: extend YSS supplement special period through 2026-07-07"
 - Modify: `scripts/supplementYSS.js:88-137` (`rule1_copyAuditFromJWCOrWHJ`)
 - Modify: `tests/scripts/supplementYSS.test.js`
 
-- [ ] **Step 1: Write failing test for rule1 skip when YSS exists**
-
-Add to `tests/scripts/supplementYSS.test.js`:
-
-```javascript
-jest.mock('../../model/timesheet');
-const Timesheet = require('../../model/timesheet');
-const { rule1_copyAuditFromJWCOrWHJ } = require('../../scripts/supplementYSS');
-
-describe('rule1_copyAuditFromJWCOrWHJ', () => {
-  beforeEach(() => jest.clearAllMocks());
-
-  it('skips day when YSS already has any record', async () => {
-    Timesheet.find = jest.fn()
-      .mockImplementationOnce(() => ({ lean: () => Promise.resolve([{ hoursWorked: 6, projectCode: '100', activityCode: '010' }]) }))
-      .mockImplementationOnce(() => ({ lean: () => Promise.resolve([]) }))
-      .mockImplementationOnce(() => ({ lean: () => Promise.resolve([]) }));
-
-    const records = await rule1_copyAuditFromJWCOrWHJ(true);
-    const apr11 = records.filter((r) =>
-      require('moment-timezone')(r.timesheetDate).tz('America/Chicago').format('YYYY-MM-DD') === '2026-04-11'
-    );
-    expect(apr11).toHaveLength(0);
-  });
-});
-```
-
-Adjust mock call order to match actual find sequence for a single date in the new period only — may need to narrow SPECIAL_PERIODS in test via dependency injection OR test against a known date loop. **Simpler approach:** extract date-processing into `buildRule1RecordForDate(dateStr, jwcAudits, whjAudits, existingYSS)` pure function and unit-test that instead.
-
-- [ ] **Step 2: Extract `buildRule1RecordForDate` pure function**
+- [ ] **Step 1: Extract `buildRule1RecordForDate` pure function**
 
 ```javascript
 function buildRule1RecordForDate(dateStr, jwcAuditRecords, whjAuditRecords, existingYSSRecords) {
@@ -210,7 +186,26 @@ function buildRule1RecordForDate(dateStr, jwcAuditRecords, whjAuditRecords, exis
 }
 ```
 
-Use inside `rule1_copyAuditFromJWCOrWHJ` loop. Export `buildRule1RecordForDate`.
+Export `buildRule1RecordForDate` from `module.exports`.
+
+- [ ] **Step 2: Wire into `rule1_copyAuditFromJWCOrWHJ` loop**
+
+Replace inline record-building with:
+
+```javascript
+const existingYSS = await Timesheet.find({
+  employeeCode: YSS_CODE,
+  timesheetDate: { $gte: dayStart, $lte: dayEnd },
+}).lean();
+
+const record = buildRule1RecordForDate(dateStr, jwcAuditRecords, whjAuditRecords, existingYSS);
+if (record) {
+  recordsToInsert.push(record);
+  console.log(
+    `  ${dateStr}: ${jwcTotal >= whjTotal ? JWC_CODE : WHJ_CODE} Audit ${record.hoursWorked}h → YSS (${record.clientCode}|${record.projectCode}|${record.activityCode})`
+  );
+}
+```
 
 - [ ] **Step 3: Write tests for buildRule1RecordForDate**
 
@@ -238,6 +233,10 @@ describe('buildRule1RecordForDate', () => {
       []);
     expect(rec.clientCode).toBe('GH');
     expect(rec.hoursWorked).toBe(7);
+  });
+
+  it('returns null when no audit hours', () => {
+    expect(buildRule1RecordForDate('2026-04-14', [], [], [])).toBeNull();
   });
 });
 ```
@@ -292,19 +291,25 @@ it('fills only shortfall after pending rule1 hours', () => {
 it('returns null when pending rule1 already reaches 8h', () => {
   expect(computeRule2Record('2026-04-14', 0, 8)).toBeNull();
 });
+it('returns null on weekends', () => {
+  expect(computeRule2Record('2026-04-12', 0, 0)).toBeNull(); // Sunday
+});
 ```
 
-- [ ] **Step 2: Update rule2 to accept pendingRule1ByDate Map**
+- [ ] **Step 2: Update rule2 to accept pendingRule1ByDate Map (dry-run only)**
 
 ```javascript
 async function rule2_fillGapsInSpecialPeriods(dryRun = true, pendingRule1ByDate = new Map()) {
   // ...
   const dateKey = dateStr;
-  const pendingHours = pendingRule1ByDate.get(dateKey) || 0;
+  // CRITICAL: on --execute, rule1 already wrote to DB; do NOT double-count pending hours
+  const pendingHours = dryRun ? (pendingRule1ByDate.get(dateKey) || 0) : 0;
   const record = computeRule2Record(dateStr, totalEntered, pendingHours);
   // ...
 }
 ```
+
+Export `computeRule2Record` from `module.exports`.
 
 - [ ] **Step 3: Build pendingRule1ByDate in main() from rule1 results**
 
@@ -339,6 +344,8 @@ git commit -m "fix: couple rule2 shortfall with pending rule1 hours in dry-run"
 
 - [ ] **Step 1: Add `writeSupplementPlan(rule1Records, rule2Records, rule4Records)`**
 
+Use `fs.mkdirSync(path.dirname(outPath), { recursive: true })` before write.
+
 Write to `docs/analysis/yss/2026-07-07-supplement-plan.md`:
 
 ```markdown
@@ -352,7 +359,7 @@ Write to `docs/analysis/yss/2026-07-07-supplement-plan.md`:
 | Date | Rule | Client | Project | Activity | Hours | Source |
 ```
 
-Filter table to new period `2026-04-11` ~ `2026-07-07` for readability; include full summary at top.
+Filter table and summary counts to **new period only** (`2026-04-11` ~ `2026-07-07`). Script iterates all `SPECIAL_PERIODS`; older periods (2025-11 ~ 2026-02-23) should show 0 new records on re-run if already filled.
 
 - [ ] **Step 2: Call from main() when dryRun === true**
 
@@ -385,13 +392,14 @@ git commit -m "feat: write YSS supplement dry-run plan markdown"
 **Files:**
 - Modify: `docs/ANALYSIS_AND_YSS.md`
 
-- [ ] **Step 1: Add new special period to §3.2**
+- [ ] **Step 1: Add new bullet to §3.2 (separate from existing period list)**
 
 ```markdown
-- **2026-04-11 ~ 2026-07-07** (YSS 공백 보완, JWC/WHJ Supervise 복사)
+5. **2026-04-11 ~ 2026-07-07**
+   - YSS 공백 보완, JWC/WHJ Supervise(Audit 동일 코딩) 복사 + 평일 8h CKP 보충
 ```
 
-Add expected scale table from spec §6.
+Add expected scale table from spec §6 (Apr 112h, May 168h, Jun 177h, Jul 40h).
 
 - [ ] **Step 2: Commit**
 
@@ -417,8 +425,9 @@ node scripts/supplementYSS.js
 
 | Check | Expected |
 |-------|----------|
-| New period rule1 count | ~36 |
-| New period rule2 count | ~52 |
+| New period rule1 count (filter 2026-04-11~07-07) | ~36 |
+| New period rule2 count (filter 2026-04-11~07-07) | ~52 |
+| Older periods (2025-11~2026-02-23) | 0 new records |
 | July weekdays without audit | 8h CKP each |
 | Monthly totals in plan | Apr 112h, May 168h, Jun 177h, Jul 40h |
 
@@ -439,7 +448,7 @@ Stop and get explicit user approval to run `--execute`.
 node scripts/supplementYSS.js --execute
 ```
 
-Expected: ~88 new records inserted (may include overlap with older periods if re-running full script — rule1 idempotency should skip existing YSS days).
+Expected: ~88 new records for **2026-04-11~07-07 only**. Older `SPECIAL_PERIODS` should contribute 0 if already supplemented (rule1 idempotency skips existing YSS days).
 
 - [ ] **Step 2: Verify execute idempotency**
 
