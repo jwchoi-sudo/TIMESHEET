@@ -12,8 +12,12 @@ const mongoose = require('mongoose');
 const moment = require('moment-timezone');
 const fs = require('fs');
 const path = require('path');
+const dns = require('dns');
 const Timesheet = require('../model/timesheet');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+
+// Atlas SRV lookup can fail on some local DNS resolvers
+dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 // 설정
 const YSS_CODE = '006';
