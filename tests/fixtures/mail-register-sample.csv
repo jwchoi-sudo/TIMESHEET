@@ -1,0 +1,7 @@
+,,,instruction row,,,,,,,,,
+,#,수발신,Date,Tracking No.,수신자/발신자,수신처,발신처,이니셜,Date,클라이언트,안내,진행상황,개봉,내용
+,25-I-001,발신,9/24/2025,-,SMJ,-,IRS,SMJ,9/24/2025,DAON SERVICE INC,9/25/2025,완료,-,Done item
+,25-I-002,수신,9/16/2025,-,CYK,ONE SOLUTIONS LLC,Court,SCK,9/23/2025,ONE SOLUTIONS LLC,9/26/2025,진행중,Y,In progress
+,26-I-003,수신,1/6/2026,-,CYK,ACME,State,-,1/6/2026,ACME CORP,-,-,Y,Unset dash
+,26-I-004,수신,1/7/2026,-,SMJ,FOO,BAR,SMJ,1/7/2026,FOO INC,,,N,Empty status
+,not-a-row,수신,1/1/2026,-,SMJ,,,,,,,진행중,,Should be skipped
