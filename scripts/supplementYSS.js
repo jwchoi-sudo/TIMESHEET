@@ -64,6 +64,26 @@ function isWeekday(date) {
 /**
  * 규칙 1: JWC/WHJ Audit 중 큰 값으로 YSS 입력
  */
+function buildRule1RecordForDate(dateStr, jwcAuditRecords, whjAuditRecords, existingYSSRecords) {
+  if (existingYSSRecords.length > 0) return null;
+
+  const jwcTotal = jwcAuditRecords.reduce((sum, ts) => sum + ts.hoursWorked, 0);
+  const whjTotal = whjAuditRecords.reduce((sum, ts) => sum + ts.hoursWorked, 0);
+  const maxHours = Math.max(jwcTotal, whjTotal);
+  if (maxHours <= 0) return null;
+
+  const sourceRecords = jwcTotal >= whjTotal ? jwcAuditRecords : whjAuditRecords;
+  const representative = sourceRecords[0];
+  return {
+    employeeCode: YSS_CODE,
+    clientCode: representative.clientCode,
+    projectCode: representative.projectCode,
+    activityCode: representative.activityCode,
+    timesheetDate: moment.tz(dateStr, 'America/Chicago').toDate(),
+    hoursWorked: maxHours,
+  };
+}
+
 async function rule1_copyAuditFromJWCOrWHJ(dryRun = true) {
   console.log('\n=== 규칙 1: JWC/WHJ Audit 복사 (특정 기간) ===');
 
@@ -108,33 +128,17 @@ async function rule1_copyAuditFromJWCOrWHJ(dryRun = true) {
       const whjAuditRecords = whjAudits.filter(isAudit);
       const whjTotal = whjAuditRecords.reduce((sum, ts) => sum + ts.hoursWorked, 0);
 
-      // 큰 값 선택
-      const maxHours = Math.max(jwcTotal, whjTotal);
+      const existingYSS = await Timesheet.find({
+        employeeCode: YSS_CODE,
+        timesheetDate: { $gte: dayStart, $lte: dayEnd },
+      }).lean();
 
-      if (maxHours > 0) {
-        // 더 큰 쪽의 대표 레코드 선택
-        const sourceRecords = jwcTotal >= whjTotal ? jwcAuditRecords : whjAuditRecords;
-        const sourceEmployee = jwcTotal >= whjTotal ? JWC_CODE : WHJ_CODE;
-
-        if (sourceRecords.length > 0) {
-          // 대표 레코드 1건 선택 (첫 번째)
-          const representative = sourceRecords[0];
-
-          // YSS용 새 레코드 생성
-          const newRecord = {
-            employeeCode: YSS_CODE,
-            clientCode: representative.clientCode,
-            projectCode: representative.projectCode,
-            activityCode: representative.activityCode,
-            timesheetDate: moment.tz(dateStr, 'America/Chicago').toDate(),
-            hoursWorked: maxHours,
-          };
-
-          recordsToInsert.push(newRecord);
-          console.log(
-            `  ${dateStr}: ${sourceEmployee} Audit ${maxHours}h → YSS (${representative.clientCode}|${representative.projectCode}|${representative.activityCode})`
-          );
-        }
+      const record = buildRule1RecordForDate(dateStr, jwcAuditRecords, whjAuditRecords, existingYSS);
+      if (record) {
+        recordsToInsert.push(record);
+        console.log(
+          `  ${dateStr}: ${jwcTotal >= whjTotal ? JWC_CODE : WHJ_CODE} Audit ${record.hoursWorked}h → YSS (${record.clientCode}|${record.projectCode}|${record.activityCode})`
+        );
       }
     }
   }
@@ -366,4 +370,5 @@ module.exports = {
   FILLER_CLIENT,
   FILLER_PROJECT,
   FILLER_ACTIVITY,
+  buildRule1RecordForDate,
 };

@@ -43,3 +43,44 @@ describe('supplementYSS helpers', () => {
     });
   });
 });
+
+describe('buildRule1RecordForDate', () => {
+  const { buildRule1RecordForDate } = require('../../scripts/supplementYSS');
+
+  it('returns null when YSS record exists', () => {
+    expect(
+      buildRule1RecordForDate(
+        '2026-04-14',
+        [{ hoursWorked: 6, clientCode: 'KS', projectCode: '100', activityCode: '010' }],
+        [],
+        [{ hoursWorked: 2 }]
+      )
+    ).toBeNull();
+  });
+
+  it('picks JWC on tie', () => {
+    const rec = buildRule1RecordForDate(
+      '2026-04-14',
+      [{ hoursWorked: 6, clientCode: 'KS', projectCode: '100', activityCode: '010' }],
+      [{ hoursWorked: 6, clientCode: 'GH', projectCode: '100', activityCode: '010' }],
+      []
+    );
+    expect(rec.clientCode).toBe('KS');
+    expect(rec.hoursWorked).toBe(6);
+  });
+
+  it('picks WHJ when higher', () => {
+    const rec = buildRule1RecordForDate(
+      '2026-04-14',
+      [{ hoursWorked: 4, clientCode: 'KS', projectCode: '100', activityCode: '010' }],
+      [{ hoursWorked: 7, clientCode: 'GH', projectCode: '100', activityCode: '010' }],
+      []
+    );
+    expect(rec.clientCode).toBe('GH');
+    expect(rec.hoursWorked).toBe(7);
+  });
+
+  it('returns null when no audit hours', () => {
+    expect(buildRule1RecordForDate('2026-04-14', [], [], [])).toBeNull();
+  });
+});
