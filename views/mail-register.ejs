@@ -1,0 +1,138 @@
+<%- include('partials/navbar') %>
+
+<%
+  function statusTagClass(status) {
+    if (status === '진행중') return 'is-warning';
+    if (!status || status === '-') return 'is-light';
+    return 'is-info';
+  }
+  function truncate(text, max) {
+    if (!text) return '';
+    return text.length > max ? text.slice(0, max) + '…' : text;
+  }
+%>
+
+<div class="container is-fluid">
+  <div class="columns">
+    <div class="column">
+      <h1 class="title">Mail Register Summary</h1>
+      <p class="subtitle">Pending mail items from the mail register sheet</p>
+    </div>
+    <div class="column is-narrow">
+      <div class="buttons">
+        <a href="<%= sheetUrl %>" class="button is-link is-outlined" target="_blank" rel="noopener noreferrer">
+          Open Google Sheet ↗
+        </a>
+        <a href="/index" class="button is-light is-outlined">Back to Timesheet</a>
+      </div>
+    </div>
+  </div>
+
+  <% if (summary.error) { %>
+  <div class="notification is-warning">
+    시트를 불러올 수 없습니다. Google Sheet에서 직접 확인해 주세요.
+    <a href="<%= sheetUrl %>" target="_blank" rel="noopener noreferrer">Open Google Sheet ↗</a>
+  </div>
+  <% } else if (summary.totalPending === 0) { %>
+  <div class="notification is-success">
+    모든 메일이 완료되었습니다.
+  </div>
+  <% } %>
+
+  <div class="columns mb-4">
+    <div class="column">
+      <div class="box has-text-centered">
+        <p class="heading">Total Pending</p>
+        <p class="title is-3"><%= summary.totalPending %></p>
+      </div>
+    </div>
+    <div class="column">
+      <div class="box has-text-centered">
+        <p class="heading">Incoming Pending</p>
+        <p class="title is-3"><%= summary.incomingPending %></p>
+      </div>
+    </div>
+    <div class="column">
+      <div class="box has-text-centered">
+        <p class="heading">Outgoing Pending</p>
+        <p class="title is-3"><%= summary.outgoingPending %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="box mb-4">
+    <h2 class="title is-5">By Handler</h2>
+    <div class="table-container">
+      <table class="table is-fullwidth is-striped is-hoverable">
+        <thead>
+          <tr>
+            <th>Handler</th>
+            <th class="has-text-centered">Pending</th>
+            <th class="has-text-centered">In Progress</th>
+            <th class="has-text-centered">Unset (-/empty)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!summary.byHandler || summary.byHandler.length === 0) { %>
+          <tr>
+            <td colspan="4" class="has-text-centered">No pending items</td>
+          </tr>
+          <% } else { %>
+            <% summary.byHandler.forEach((row) => { %>
+            <tr class="<%= currentHandler && row.handler === currentHandler ? 'has-background-info-light' : '' %>">
+              <td><strong><%= row.handler %></strong></td>
+              <td class="has-text-centered"><span class="tag is-warning"><%= row.total %></span></td>
+              <td class="has-text-centered"><%= row.inProgress %></td>
+              <td class="has-text-centered"><%= row.unset %></td>
+            </tr>
+            <% }); %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2 class="title is-5">Pending Items</h2>
+    <div class="table-container">
+      <table class="table is-fullwidth is-striped is-hoverable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Type</th>
+            <th>Date</th>
+            <th>Handler</th>
+            <th>Client</th>
+            <th>Status</th>
+            <th>Summary</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!summary.items || summary.items.length === 0) { %>
+          <tr>
+            <td colspan="7" class="has-text-centered">No pending items</td>
+          </tr>
+          <% } else { %>
+            <% summary.items.forEach((item) => { %>
+            <tr class="<%= currentHandler && item.handler === currentHandler ? 'has-background-info-light' : '' %>">
+              <td><%= item.id %></td>
+              <td><%= item.type %></td>
+              <td><%= item.date %></td>
+              <td><%= item.handler %></td>
+              <td><%= item.client || '-' %></td>
+              <td>
+                <span class="tag <%= statusTagClass(item.status) %>"><%= item.status || '-' %></span>
+              </td>
+              <td title="<%= item.summary %>"><%= truncate(item.summary, 50) %></td>
+            </tr>
+            <% }); %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <% if (fetchedAtLabel) { %>
+    <p class="is-size-7 mt-4 has-text-grey">Last updated: <%= fetchedAtLabel %></p>
+    <% } %>
+  </div>
+</div>

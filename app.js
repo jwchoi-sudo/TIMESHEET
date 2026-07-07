@@ -39,6 +39,7 @@ const healthRouter = require('./routes/health');
 const adminRouter = require('./routes/admin');
 const analysisRouter = require('./routes/analysis');
 const archiveRouter = require('./routes/archive');
+const mailRegisterRouter = require('./routes/mailRegister');
 
 // App
 const app = express();
@@ -373,6 +374,9 @@ app.use((req, res, next) => {
   next();
 });
 
+const mailRegisterLocals = require('./middleware/mailRegisterLocals');
+app.use(mailRegisterLocals);
+
 // 헬스 체크 라우트 (인증 불필요, Rate Limiting 제외)
 app.use('/health', healthRouter);
 
@@ -382,6 +386,7 @@ app.use('/auditguide', apiLimiter, isAuthenticated, markdownRouter);
 app.use('/admin', adminRouter);
 app.use('/analysis', analysisRouter);
 app.use('/archive', archiveRouter);
+app.use('/mail-register', mailRegisterRouter);
 
 // (옵션) 임시 페이지
 app.get('/schedule', isAuthenticated, (req, res, next) => res.render('schedule'));
