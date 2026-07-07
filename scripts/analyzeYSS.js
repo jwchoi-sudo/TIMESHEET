@@ -10,7 +10,10 @@ const mongoose = require('mongoose');
 const moment = require('moment-timezone');
 const fs = require('fs');
 const path = require('path');
+const dns = require('dns');
 const Timesheet = require('../model/timesheet');
+
+dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 const YSS_EMPLOYEE_CODE = '006';
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/timesheet-dev';
