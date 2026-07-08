@@ -66,7 +66,7 @@ npm install
 | `MONGODB_URI` | MongoDB 연결 URI | ✅ |
 | `SESSION_SECRET` | 세션 암호화용 시크릿 | ✅ |
 | `PASSWORD` | 로그인 비밀번호 (기본 사용자 `user`) | ✅ |
-| `PORT` | 서버 포트 (기본값 없음, 미설정 시 Express 기본) | 선택 |
+| `PORT` | 서버 포트 (기본값 `3005`) | 선택 |
 | `NODE_ENV` | `development` / `production` | 선택 |
 
 **.env 예시:**
@@ -75,7 +75,7 @@ npm install
 MONGODB_URI=mongodb://localhost:27017/timesheet
 SESSION_SECRET=your-session-secret-here
 PASSWORD=your-login-password
-PORT=3000
+PORT=3005
 NODE_ENV=development
 ```
 
@@ -86,7 +86,7 @@ npm start
 ```
 
 `nodemon`으로 실행되며, 코드 변경 시 자동 재시작됩니다.  
-브라우저에서 `http://localhost:3000` (또는 설정한 `PORT`)로 접속합니다.
+브라우저에서 `http://localhost:3005` (또는 설정한 `PORT`)로 접속합니다.
 
 - **기본 로그인:** 사용자명 `user`, 비밀번호는 `.env`의 `PASSWORD` 값
 

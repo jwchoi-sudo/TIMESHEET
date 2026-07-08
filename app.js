@@ -1,5 +1,14 @@
 // Load env first and validate
 require('dotenv').config();
+
+// Windows: Node may default to 127.0.0.1 DNS stub which refuses SRV lookups.
+// Must run before connect-mongo / mongoose (session store connects at startup).
+const dns = require('dns');
+const dnsServers = dns.getServers();
+if (dnsServers.length === 0 || dnsServers.every((s) => s.startsWith('127.'))) {
+  dns.setServers(['8.8.8.8', '1.1.1.1', ...dnsServers]);
+}
+
 const { validateEnv } = require('./config/env');
 validateEnv(); // 필수 환경 변수 검증
 

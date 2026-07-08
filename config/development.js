@@ -3,7 +3,7 @@
  */
 module.exports = {
   env: 'development',
-  port: process.env.PORT || 3000,
+  port: process.env.PORT || 3005,
   mongodb: {
     uri: process.env.MONGODB_URI || 'mongodb://localhost:27017/timesheet-dev',
     options: {
