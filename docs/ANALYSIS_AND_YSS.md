@@ -56,8 +56,10 @@ YSS 입력 누락/부족 구간을 JWC·WHJ Audit 참조 및 CKP\|000\|600 보�
 |----|------|----------|-----------|---------|
 | 2026-04 | 14 | 112h | 67.5h | 44.5h |
 | 2026-05 | 21 | 168h | 93h | 75h |
-| 2026-06 | 22 | 177h | 52h | 125h |
-| 2026-07 | 22 | 176h | 94.5h | 61h |
+| 2026-06 | 22 | 185h | 60h | 125h |
+| 2026-07 | 23 | 161.5h | 100.5h | 61h |
+
+July overview's 205.5h includes roughly 4h residual from organic DB activity between dry-run and analysis.
 
 ### 3.3 스크립트
 
