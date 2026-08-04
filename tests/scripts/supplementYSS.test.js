@@ -29,8 +29,15 @@ describe('supplementYSS helpers', () => {
     it('includes 2026-07-07', () => {
       expect(isInSpecialPeriod(moment.tz('2026-07-07', 'America/Chicago').toDate())).toBe(true);
     });
-    it('excludes 2026-07-08', () => {
-      expect(isInSpecialPeriod(moment.tz('2026-07-08', 'America/Chicago').toDate())).toBe(false);
+    it('includes 2026-07-08 after extension to 07-31', () => {
+      expect(isInSpecialPeriod(moment.tz('2026-07-08', 'America/Chicago').toDate())).toBe(true);
+    });
+    it('includes 2026-07-31', () => {
+      expect(SPECIAL_PERIODS.some((p) => p.end === '2026-07-31')).toBe(true);
+      expect(isInSpecialPeriod(moment.tz('2026-07-31', 'America/Chicago').toDate())).toBe(true);
+    });
+    it('excludes 2026-08-01', () => {
+      expect(isInSpecialPeriod(moment.tz('2026-08-01', 'America/Chicago').toDate())).toBe(false);
     });
   });
 
