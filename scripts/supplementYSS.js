@@ -435,7 +435,7 @@ async function main() {
 
     if (dryRun) {
       writeSupplementPlan(rule1Records, rule2Records, rule4Records);
-      console.log('📄 Plan written to docs/analysis/yss/2026-07-07-supplement-plan.md');
+      console.log('📄 Plan written to docs/analysis/yss/2026-07-31-supplement-plan.md');
       console.log('💡 실제 실행하려면: node scripts/supplementYSS.js --execute');
     } else {
       console.log('✅ 모든 레코드 삽입 완료');
