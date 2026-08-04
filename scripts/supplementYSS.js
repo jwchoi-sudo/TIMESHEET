@@ -2,7 +2,7 @@
  * YSS 타임시트 보완 스크립트
  *
  * 규칙:
- * 1. 특정 기간(2025-11, 2025-12, 2026-01, 2026-02/23일까지, 2026-04-11~2026-07-07): JWC/WHJ Audit 중 큰 값으로 YSS 입력
+ * 1. 특정 기간(2025-11, 2025-12, 2026-01, 2026-02/23일까지, 2026-04-11~2026-07-31): JWC/WHJ Audit 중 큰 값으로 YSS 입력
  * 2. 같은 기간: 월~금 일별 8h, 주 40h 부족분을 CKP|000|600으로 채움
  * 3. 주는 일~토(월요일 시작), 월~금 8h/40h 목표
  * 4. 그 외 기간: 8h/40h 미달분만 CKP|000|600으로 채움
@@ -35,11 +35,11 @@ const SPECIAL_PERIODS = [
   { start: '2025-12-01', end: '2025-12-31' },
   { start: '2026-01-01', end: '2026-01-31' },
   { start: '2026-02-01', end: '2026-02-23' },
-  { start: '2026-04-11', end: '2026-07-07' },
+  { start: '2026-04-11', end: '2026-07-31' },
 ];
 
 const NEW_PERIOD_START = '2026-04-11';
-const NEW_PERIOD_END = '2026-07-07';
+const NEW_PERIOD_END = '2026-07-31';
 
 function isInNewPeriod(dateStr) {
   return dateStr >= NEW_PERIOD_START && dateStr <= NEW_PERIOD_END;
@@ -54,7 +54,7 @@ function sumHours(records) {
 }
 
 function writeSupplementPlan(rule1Records, rule2Records, rule4Records) {
-  const outPath = path.join(__dirname, '..', 'docs', 'analysis', 'yss', '2026-07-07-supplement-plan.md');
+  const outPath = path.join(__dirname, '..', 'docs', 'analysis', 'yss', '2026-07-31-supplement-plan.md');
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
   const filterNewPeriod = (r) => isInNewPeriod(recordDateStr(r));
