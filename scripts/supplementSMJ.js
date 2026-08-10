@@ -26,7 +26,7 @@ const GAP_END = '2026-06-30';
 const FILLER_CLIENT = 'CKP';
 const FILLER_PROJECT = '000';
 const FILLER_ACTIVITY = '600';
-const PLAN_PATH = path.join(__dirname, '..', 'docs', 'analysis', 'smj', '2026-07-07-supplement-plan.md');
+const PLAN_PATH = path.join(__dirname, '..', 'docs', 'archive', 'analysis', 'smj', '2026-07-07-supplement-plan.md');
 
 function isWeekday(dateStr) {
   return moment.tz(dateStr, TZ).isoWeekday() <= 5;

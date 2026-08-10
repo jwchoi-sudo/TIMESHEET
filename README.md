@@ -108,7 +108,7 @@ npm start
 
 ## 산출물 저장 규칙
 
-- 분석 보고서(`ANALYSIS_*`)는 `docs/analysis/` 하위 주제 폴더에 저장합니다.
+- 최신 분석 롤업은 `docs/analysis/`에, 시점별 보완 계획은 `docs/archive/analysis/`에 둡니다. 상세: `docs/CONVENTIONS.md`.
 - 임시 계산 산출물(`temp_*`, 중간 JSON)은 `data/tmp/`에 저장합니다.
 - 백업 파일(`*_backup_YYYYMMDD_HHmmss.json`)은 `data/backups/`에 저장합니다.
 - 루트에는 앱 실행/설정 진입점 파일만 유지합니다.
@@ -151,10 +151,11 @@ npm start
 
 ## 문서
 
-- **Analysis 탭·YSS 분석/보완:** [docs/ANALYSIS_AND_YSS.md](docs/ANALYSIS_AND_YSS.md) – Analysis UI, YSS 분석 스크립트, YSS 보완 규칙·스크립트 요약.
-- **분석 산출물:** [docs/analysis](docs/analysis)
+- **문서 인덱스:** [docs/README.md](docs/README.md) – living / in-progress / archive 안내
+- **Analysis 탭·YSS/SMJ:** [docs/ANALYSIS_AND_YSS.md](docs/ANALYSIS_AND_YSS.md)
 - **운영 규칙:** [docs/CONVENTIONS.md](docs/CONVENTIONS.md)
 - **프로젝트 개선 제안:** [docs/PROJECT_IMPROVEMENTS.md](docs/PROJECT_IMPROVEMENTS.md)
+- **아카이브:** [docs/archive/README.md](docs/archive/README.md)
 
 ## 라이선스
 
