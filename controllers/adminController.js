@@ -1,4 +1,5 @@
 const adminService = require('../services/adminService');
+const exportService = require('../services/exportService');
 const logger = require('../config/logger');
 const moment = require('moment-timezone');
 
@@ -58,6 +59,7 @@ class AdminController {
         weekInfo,
         weekDays,
         currentWeekOffset: weekOffset,
+        messages: res.locals.messages || {},
       });
     } catch (error) {
       logger.error('Error rendering monitoring page:', error);
@@ -427,21 +429,21 @@ class AdminController {
   // ==================== Export 관련 메서드 ====================
 
   /**
-   * 전체 타임시트 데이터를 CSV 파일로 다운로드
+   * 전체 기간 DB 데이터를 Excel(.xlsx)로 다운로드
    */
-  async exportTimesheetsCSV(req, res, next) {
+  async exportAllData(req, res, next) {
     try {
-      const csv = await adminService.exportTimesheetsToCSV();
+      const { buffer, filename } = await exportService.buildAllDataWorkbook();
 
-      // CSV 파일 다운로드
-      const filename = `timesheets_${moment.tz('America/Chicago').format('YYYY-MM-DD')}.csv`;
-
-      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader(
+        'Content-Type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-      res.send('\ufeff' + csv); // UTF-8 BOM for Excel compatibility
+      res.send(buffer);
     } catch (error) {
-      logger.error('Error exporting timesheets CSV:', error);
-      req.flash('error', 'Failed to export timesheets');
+      logger.error('Error exporting all data to Excel:', error);
+      req.flash('error', 'Failed to export data');
       res.redirect('/admin/monitoring');
     }
   }

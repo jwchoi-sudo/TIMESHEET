@@ -1,5 +1,12 @@
 <%- include('../partials/navbar') %>
 
+<% if (typeof messages !== 'undefined' && messages.success) { %>
+  <div class="notification is-success"><%= messages.success %></div>
+<% } %>
+<% if (typeof messages !== 'undefined' && messages.error) { %>
+  <div class="notification is-danger"><%= messages.error %></div>
+<% } %>
+
 <div class="container is-fluid">
   <div class="columns">
     <div class="column">
@@ -8,12 +15,6 @@
     </div>
     <div class="column is-narrow">
       <div class="buttons">
-        <a href="/admin/export/timesheets" class="button is-success is-outlined">
-          <span class="icon">
-            <i class="fas fa-download"></i>
-          </span>
-          <span>Export to CSV</span>
-        </a>
         <a href="/index" class="button is-link is-outlined">Back to Timesheet</a>
       </div>
     </div>

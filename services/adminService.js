@@ -570,56 +570,6 @@ class AdminService {
       throw error;
     }
   }
-
-  // ==================== Export 관련 메서드 ====================
-
-  /**
-   * 전체 타임시트 데이터를 CSV 형식으로 반환
-   * @returns {Promise<String>} - CSV 문자열
-   */
-  async exportTimesheetsToCSV() {
-    try {
-      const timesheets = await Timesheet.find({})
-        .sort({ timesheetDate: -1, employeeCode: 1 })
-        .lean();
-
-      // CSV 헤더
-      const headers = [
-        'Employee Code',
-        'Client Code',
-        'Project Code',
-        'Activity Code',
-        'Timesheet Date',
-        'Hours Worked',
-        'Created At',
-      ];
-
-      // CSV 행 생성
-      const rows = timesheets.map((ts) => {
-        const date = moment(ts.timesheetDate).tz('America/Chicago').format('YYYY-MM-DD');
-        const createdAt = moment(ts.createdAt).tz('America/Chicago').format('YYYY-MM-DD HH:mm:ss');
-
-        return [
-          ts.employeeCode || '',
-          ts.clientCode || '',
-          ts.projectCode || '',
-          ts.activityCode || '',
-          date,
-          ts.hoursWorked || 0,
-          createdAt,
-        ].map((field) => `"${field}"`).join(',');
-      });
-
-      // CSV 생성
-      const csv = [headers.join(','), ...rows].join('\n');
-
-      logger.info('Timesheets exported to CSV', { count: timesheets.length });
-      return csv;
-    } catch (error) {
-      logger.error('Error exporting timesheets to CSV:', error);
-      throw error;
-    }
-  }
 }
 
 module.exports = new AdminService();

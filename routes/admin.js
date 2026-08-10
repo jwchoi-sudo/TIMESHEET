@@ -16,7 +16,7 @@ router.use(apiLimiter);
 router.get('/monitoring', adminController.getMonitoringPage.bind(adminController));
 
 // ==================== Export 라우트 ====================
-router.get('/export/timesheets', adminController.exportTimesheetsCSV.bind(adminController));
+router.get('/export/all', adminController.exportAllData.bind(adminController));
 
 // ==================== Employee 라우트 ====================
 router.get('/employees', adminController.getEmployeesPage.bind(adminController));
