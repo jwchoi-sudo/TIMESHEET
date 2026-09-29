@@ -9,14 +9,14 @@
   <% if (typeof markdown !== 'undefined' && markdown) { %>
     <link rel="stylesheet" href="/stylesheets/md.css">
   <% } else { %>
-    <link rel="stylesheet" href="/stylesheets/style.css">
+    <link rel="stylesheet" href="/stylesheets/style.css?v=<%= assetVersion %>">
   <% } %>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
     <%- body %>
-    <script src="/javascripts/activityFilter.js" defer></script>
-    <script src="/javascripts/app.js" defer></script>
+    <script src="/javascripts/activityFilter.js?v=<%= assetVersion %>" defer></script>
+    <script src="/javascripts/app.js?v=<%= assetVersion %>" defer></script>
 </body>
 </html>
