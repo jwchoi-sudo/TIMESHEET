@@ -267,10 +267,6 @@ th, td {
   display: none;
 }
 
-.index-table {
-  display: block;
-}
-
 .entry-card {
   display: flex;
   align-items: stretch;
@@ -384,7 +380,7 @@ th, td {
   justify-content: flex-end;
 }
 
-@media (max-width: 540px) {
+@media (max-width: 768px) {
   .index-toolbar.is-mobile {
     flex-direction: column;
   }

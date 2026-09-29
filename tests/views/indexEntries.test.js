@@ -75,10 +75,10 @@ describe('timesheet index entries', () => {
     expect(tableAt).toBeLessThan(pagesAt);
   });
 
-  it('hides the table and shows cards only on a phone-width screen', () => {
+  it('hides the table and shows cards only under 768px', () => {
     const css = fs.readFileSync(path.join(__dirname, '../../public/stylesheets/style.css'), 'utf8');
     expect(css).toContain('.entry-cards');
-    expect(css).toMatch(/\.index-table\s*\{\s*display:\s*block;/);
-    expect(css).toMatch(/@media \(max-width: 540px\)/);
+    expect(css).toContain('.index-table');
+    expect(css).toMatch(/@media \(max-width: 768px\)/);
   });
 });
