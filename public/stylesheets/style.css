@@ -41,18 +41,6 @@ th, td {
   padding: 1rem; /* Set padding to zero */
 }
 
-.custom-navbar {
-  transition: transform 0.3s;
-}
-
-.navbar-scroll-up {
-  transform: translateY(0);
-}
-
-.navbar-scroll-down {
-  transform: translateY(-100%);
-}
-
 .textarea {
   height: 150px;
 }

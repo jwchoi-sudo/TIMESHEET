@@ -270,19 +270,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* =============================
-   *  Scrolling navbar helper
-   * ============================= */
-  let prevScroll = window.pageYOffset;
-  window.addEventListener('scroll', () => {
-    const cur = window.pageYOffset;
-    const navbar = $('.custom-navbar');
-    if (!navbar) return;
-    navbar.classList.toggle('navbar-scroll-up',   prevScroll > cur);
-    navbar.classList.toggle('navbar-scroll-down', prevScroll <= cur);
-    prevScroll = cur;
-  }, { passive: true });
-
-  /* =============================
    *  New Entry modal: AJAX Save + summary in modal
    * ============================= */
   const entryModal = document.getElementById('modal-new-entry');
