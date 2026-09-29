@@ -1,5 +1,6 @@
 const Timesheet = require('../model/timesheet');
 const AppError = require('../utils/AppError');
+const { normalizeEmployeeCode } = require('../utils/timesheetListQuery');
 
 /**
  * Timesheet 서비스 레이어
@@ -12,27 +13,26 @@ class TimesheetService {
    * @param {number} options.page - 페이지 번호
    * @param {number} options.limit - 페이지당 항목 수
    * @param {string} options.filter - 필터 문자열
+   * @param {string} options.employeeCode - 직원 코드 정확 일치
    * @returns {Promise<Object>} - timesheets, pagination 정보
    */
-  async getTimesheets({ page = 1, limit = 1000, filter = '' } = {}) {
+  async getTimesheets({ page = 1, limit = 1000, filter = '', employeeCode = '' } = {}) {
     const skip = (page - 1) * limit;
+    const code = normalizeEmployeeCode(employeeCode);
 
-    // 필터 쿼리 설정
-    const filterQuery = filter
-      ? {
-          $and: [
-            { hoursWorked: { $ne: 0 } },
-            {
-              $or: [
-                { employeeCode: { $regex: filter, $options: 'i' } },
-                { clientCode: { $regex: filter, $options: 'i' } },
-                { projectCode: { $regex: filter, $options: 'i' } },
-                { activityCode: { $regex: filter, $options: 'i' } },
-              ],
-            },
-          ],
-        }
-      : { hoursWorked: { $ne: 0 } };
+    const conditions = [{ hoursWorked: { $ne: 0 } }];
+    if (code) conditions.push({ employeeCode: code });
+    if (filter) {
+      conditions.push({
+        $or: [
+          { employeeCode: { $regex: filter, $options: 'i' } },
+          { clientCode: { $regex: filter, $options: 'i' } },
+          { projectCode: { $regex: filter, $options: 'i' } },
+          { activityCode: { $regex: filter, $options: 'i' } },
+        ],
+      });
+    }
+    const filterQuery = conditions.length === 1 ? conditions[0] : { $and: conditions };
 
     // 쿼리 최적화: lean() 사용으로 Mongoose 문서 객체 대신 일반 JavaScript 객체 반환
     // 메모리 사용량 감소 및 성능 향상
@@ -59,7 +59,28 @@ class TimesheetService {
         hasNextPage: page < totalPages,
       },
       filter,
+      employeeCode: code,
     };
+  }
+
+  async getTopClientCodes(employeeCode, limit = 20) {
+    const code = normalizeEmployeeCode(employeeCode);
+    if (!code) return [];
+
+    const rows = await Timesheet.aggregate([
+      {
+        $match: {
+          employeeCode: code,
+          hoursWorked: { $ne: 0 },
+          clientCode: { $nin: [null, '', 'ALIAS'] },
+        },
+      },
+      { $group: { _id: '$clientCode', count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+      { $limit: limit },
+    ]);
+
+    return rows.map((row) => row._id);
   }
 
   /**

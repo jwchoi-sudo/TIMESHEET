@@ -14,18 +14,16 @@ document.addEventListener('DOMContentLoaded', () => {
    *  Bulma modal triggers
    *  .js-modal-trigger + data-target
    * ============================= */
-  $$('.js-modal-trigger').forEach((trigger) => {
-    const modalId = trigger.dataset.target;
-    const modal   = document.getElementById(modalId);
-    trigger.addEventListener('click', () => {
-      // optional: inject memo text for note-view modal
-      const note = trigger.getAttribute('data-note');
-      if (note && modal) {
-        const noteBox = modal.querySelector('#modal-note-content');
-        if (noteBox) noteBox.textContent = note.replace(/\n/g, '\n');
-      }
-      openModal(modal);
-    });
+  document.addEventListener('click', (event) => {
+    const trigger = event.target.closest('.js-modal-trigger');
+    if (!trigger) return;
+    const modal = document.getElementById(trigger.dataset.target);
+    const note = trigger.getAttribute('data-note');
+    if (note && modal) {
+      const noteBox = modal.querySelector('#modal-note-content');
+      if (noteBox) noteBox.textContent = note;
+    }
+    openModal(modal);
   });
 
   // Close modal by background / X / modal-card foot buttons
@@ -43,14 +41,205 @@ document.addEventListener('DOMContentLoaded', () => {
    * ============================= */
   const filterInput = $('#table-filter');
   const filterTable = (q) => {
-    $$('.table tbody tr').forEach((tr) => {
-      if (tr.classList.contains('modal-row')) return; // keep modal input rows untouched
-      const text = tr.textContent.toLowerCase();
-      tr.style.display = text.includes(q) ? '' : 'none';
+    $$('.js-timesheet-entry').forEach((entry) => {
+      const text = entry.textContent.toLowerCase();
+      entry.style.display = text.includes(q) ? '' : 'none';
     });
   };
   if (filterInput) {
     filterInput.addEventListener('input', () => filterTable(filterInput.value.toLowerCase()));
+  }
+
+  const projectSelect = document.getElementById('projectcode');
+  const activitySelect = document.getElementById('activitycode');
+  if (projectSelect && activitySelect && typeof activityVisibleForProject === 'function') {
+    const applyActivityOptions = () => {
+      let firstVisible = null;
+      Array.from(activitySelect.options).forEach((option) => {
+        const show = activityVisibleForProject(projectSelect.value, option.value);
+        option.hidden = !show;
+        option.disabled = !show;
+        if (show && !firstVisible) firstVisible = option;
+      });
+      const selected = activitySelect.options[activitySelect.selectedIndex];
+      if (firstVisible && (!selected || selected.disabled)) firstVisible.selected = true;
+    };
+    projectSelect.addEventListener('change', applyActivityOptions);
+    projectSelect.form?.addEventListener('reset', () => { setTimeout(applyActivityOptions, 0); });
+    applyActivityOptions();
+  }
+
+  const entryForm = document.getElementById('entryModalForm');
+  let renderEntryClients = () => {};
+  if (entryForm && typeof projectVisibleForClient === 'function') {
+    const clientSelect = entryForm.querySelector('[name="clientCode"]');
+    const entryProjectSelect = entryForm.querySelector('[name="projectCode"]');
+    const baseClientOptions = [];
+    const seenClients = new Set();
+    clientSelect?.querySelectorAll('option').forEach((option) => {
+      if (seenClients.has(option.value)) return;
+      seenClients.add(option.value);
+      baseClientOptions.push({ value: option.value, text: option.textContent });
+    });
+
+    const applyProjectOptions = () => {
+      if (!clientSelect || !entryProjectSelect) return;
+      const previous = entryProjectSelect.value;
+      Array.from(entryProjectSelect.options).forEach((option) => {
+        const show = projectVisibleForClient(clientSelect.value, option.value);
+        option.hidden = !show;
+        option.disabled = !show;
+      });
+      const visible = Array.from(entryProjectSelect.options).filter((option) => !option.disabled);
+      const selected = entryProjectSelect.options[entryProjectSelect.selectedIndex];
+      if (String(clientSelect.value || '').trim() === 'CKP') {
+        const internal = visible.find((option) => option.value === '000');
+        if (internal) internal.selected = true;
+      } else if (!selected || selected.disabled) {
+        if (visible[0]) visible[0].selected = true;
+      }
+      if (entryProjectSelect.value !== previous) {
+        entryProjectSelect.dispatchEvent(new Event('change'));
+      }
+    };
+
+    renderEntryClients = (recentCodes) => {
+      if (!clientSelect) return;
+      const codes = (recentCodes || []).filter((code) => seenClients.has(code));
+      clientSelect.replaceChildren();
+      const addOption = (parent, item) => {
+        const option = document.createElement('option');
+        option.value = item.value;
+        option.textContent = item.text;
+        parent.appendChild(option);
+      };
+      if (codes.length) {
+        const recentGroup = document.createElement('optgroup');
+        recentGroup.label = 'Recent';
+        codes.forEach((code) => {
+          const item = baseClientOptions.find((option) => option.value === code);
+          if (item) addOption(recentGroup, item);
+        });
+        clientSelect.appendChild(recentGroup);
+        const allGroup = document.createElement('optgroup');
+        allGroup.label = 'All';
+        baseClientOptions.forEach((item) => addOption(allGroup, item));
+        clientSelect.appendChild(allGroup);
+      } else {
+        baseClientOptions.forEach((item) => addOption(clientSelect, item));
+      }
+      if (clientSelect.options.length) {
+        clientSelect.selectedIndex = 0;
+        Array.from(clientSelect.options).forEach((option, index) => {
+          option.defaultSelected = index === 0;
+        });
+      }
+      applyProjectOptions();
+    };
+
+    clientSelect?.addEventListener('change', applyProjectOptions);
+    entryForm.addEventListener('reset', () => { setTimeout(applyProjectOptions, 0); });
+    applyProjectOptions();
+  }
+
+  const navLoading = document.getElementById('nav-loading');
+  let entriesAbort = null;
+
+  const applyEmployeeSelection = (selected, returnUrl) => {
+    $$('[aria-label="Employee filter"] a').forEach((link) => {
+      const code = link.dataset.employee || '';
+      const on = code === selected;
+      link.classList.toggle('is-outlined', !on);
+      link.classList.remove('is-loading');
+      link.removeAttribute('aria-busy');
+      if (on && selected) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+
+    const select = document.getElementById('employeecode');
+    if (select) {
+      Array.from(select.options).forEach((option, index) => {
+        const on = selected ? option.value === selected : index === 0;
+        option.defaultSelected = on;
+        option.selected = on;
+      });
+    }
+
+    const form = document.getElementById('entryModalForm');
+    if (form && returnUrl) form.action = returnUrl;
+    const exit = document.getElementById('btnModalExit');
+    if (exit && returnUrl) exit.dataset.returnUrl = returnUrl;
+
+    let recentCodes = [];
+    const results = document.getElementById('timesheet-results');
+    if (results?.dataset.recentClients) {
+      try {
+        const parsed = JSON.parse(results.dataset.recentClients);
+        if (Array.isArray(parsed)) recentCodes = parsed;
+      } catch (error) {
+        recentCodes = [];
+      }
+    }
+    renderEntryClients(recentCodes);
+  };
+
+  const loadTimesheetEntries = async (href, { push }) => {
+    const results = document.getElementById('timesheet-results');
+    if (!results) {
+      window.location.href = href;
+      return;
+    }
+
+    entriesAbort?.abort();
+    const abort = new AbortController();
+    entriesAbort = abort;
+    if (navLoading) navLoading.hidden = false;
+
+    try {
+      const response = await fetch(href, {
+        headers: { 'X-Timesheet-Partial': 'entries' },
+        signal: abort.signal,
+      });
+      if (response.redirected) {
+        window.location.href = response.url;
+        return;
+      }
+      if (!response.ok) throw new Error('Failed to load entries');
+      const html = await response.text();
+      const template = document.createElement('template');
+      template.innerHTML = html.trim();
+      const next = template.content.querySelector('#timesheet-results');
+      if (!next) throw new Error('Missing timesheet results');
+      results.replaceWith(next);
+      if (push) history.pushState(null, '', href);
+      applyEmployeeSelection(next.dataset.selectedEmployee || '', next.dataset.returnUrl || href);
+      if (filterInput && filterInput.value) filterTable(filterInput.value.toLowerCase());
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      window.location.href = href;
+    } finally {
+      if (entriesAbort === abort && navLoading) navLoading.hidden = true;
+    }
+  };
+
+  if (document.getElementById('timesheet-results')) {
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('[aria-label="Employee filter"] a, #timesheet-results .pagination-previous, #timesheet-results .pagination-next');
+      if (!link) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      if (link.hasAttribute('disabled')) {
+        event.preventDefault();
+        return;
+      }
+      event.preventDefault();
+      link.classList.add('is-loading');
+      link.setAttribute('aria-busy', 'true');
+      loadTimesheetEntries(link.href, { push: true });
+    });
+
+    window.addEventListener('popstate', () => {
+      loadTimesheetEntries(window.location.href, { push: false });
+    });
   }
 
   /* =============================
@@ -171,7 +360,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    btnExit?.addEventListener('click', () => { window.location.href = '/index'; });
+    btnExit?.addEventListener('click', () => {
+      window.location.href = btnExit.dataset.returnUrl || '/index';
+    });
     btnClear?.addEventListener('click', () => form.reset());
     btnCloseX?.addEventListener('click', () => closeModal(entryModal));
   }

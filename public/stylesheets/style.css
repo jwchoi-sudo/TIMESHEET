@@ -245,3 +245,173 @@ th, td {
 .archive-action-box .help {
   line-height: 1.5;
 }
+
+.nav-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.86);
+  color: #1d2a44;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.nav-loading[hidden] {
+  display: none;
+}
+
+.entry-cards {
+  display: none;
+}
+
+.entry-card {
+  display: flex;
+  align-items: stretch;
+  gap: 0.75rem;
+  border: 1px solid #d8deea;
+  border-radius: 6px;
+  background: #fff;
+  padding: 0.7rem 0.85rem 0.7rem 0.7rem;
+}
+
+.entry-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.entry-card-day {
+  flex: 0 0 2.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: #eef3fb;
+  color: #3273dc;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.entry-card-day.is-sat {
+  background: #eef2fa;
+  color: #1d2a44;
+}
+
+.entry-card-day.is-sun {
+  background: #fff0f3;
+  color: #ff3860;
+}
+
+.entry-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.entry-card-date {
+  color: #1d2a44;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.entry-card-hours {
+  color: #3273dc;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.entry-card-person {
+  margin: 0.35rem 0 0.55rem;
+  color: #1d2a44;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.entry-card-code {
+  margin-left: 0.35rem;
+  color: #7a8499;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.entry-card-meta {
+  margin: 0;
+}
+
+.entry-card-meta div {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid #e6ebf5;
+}
+
+.entry-card-meta dt {
+  margin: 0;
+  color: #7a8499;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.entry-card-meta dd {
+  margin: 0;
+  color: #1d2a44;
+  text-align: right;
+  word-break: break-word;
+}
+
+.entry-card-meta .entry-card-code {
+  display: block;
+  margin-left: 0;
+}
+
+.entry-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+
+.index-pagination {
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .index-toolbar.is-mobile {
+    flex-direction: column;
+  }
+
+  .index-toolbar.is-mobile > .column {
+    width: 100%;
+    flex: none;
+  }
+
+  .index-toolbar #new-entry-button {
+    width: 100%;
+  }
+
+  .index-table {
+    display: none;
+  }
+
+  .entry-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .index-pagination {
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .index-pagination .pagination-previous,
+  .index-pagination .pagination-next {
+    flex: 1;
+    margin: 0;
+  }
+}

@@ -8,7 +8,7 @@
 <% } %>
 
 <div class="container is-fluid">
-  <div class="columns is-mobile is-vcentered">
+  <div class="columns is-mobile is-vcentered index-toolbar">
     <!-- 필터 -->
     <div class="column">
       <div class="field has-addons">
@@ -30,76 +30,23 @@
     </div>
   </div>
 
-  <div class="table-container">
-    <table class="table is-fullwidth is-striped is-hoverable">
-      <thead>
-        <tr>
-          <th></th>
-          <th>Entry</th>
-          <th>Edit</th>
-          <th>Person</th>
-          <th></th>
-          <th>Client</th>
-          <th></th>
-          <th>Project</th>
-          <th></th>
-          <th>Activity</th>
-          <th></th>
-          <th>Date ↓</th>
-          <th>Hours Worked</th>
-          <th>Memo</th>
-        </tr>
-      </thead>
-      <tbody>
-        <%
-          (timesheets || [])
-            .sort((a,b)=> new Date(b.timesheetDate) - new Date(a.timesheetDate))
-            .forEach(entry => {
-              const emp = (employee || []).find(i => i.employeecode === entry.employeeCode) || {};
-              const cli = (company  || []).find(i => i.clientalias  === entry.clientCode)  || {};
-              const pro = (project  || []).find(i => i.projectcode  === entry.projectCode) || {};
-              const act = (activity || []).find(i => i.activitycode === entry.activityCode)|| {};
-        %>
-        <tr>
-          <td>
-            <div class="buttons">
-              <a href="/index/edit/<%= entry._id %>" class="button is-info is-light is-small">EDIT</a>
-            </div>
-          </td>
-          <td><%= entry.entryDate ? entry.entryDate.toISOString().split('T')[0] : '-' %></td>
-          <td><%= entry.editDate  ? entry.editDate.toISOString().split('T')[0]  : '-' %></td>
-          <td><%= entry.employeeCode %></td>
-          <td><%= emp.employeename || '-' %></td>
-          <td><%= entry.clientCode %></td>
-          <td><%= cli.clientname || '-' %></td>
-          <td><%= entry.projectCode %></td>
-          <td><%= pro.projectdescription || '-' %></td>
-          <td><%= entry.activityCode %></td>
-          <td><%= act.activitydescription || '-' %></td>
-          <td><%= entry.timesheetDate.toISOString().split('T')[0] %></td>
-          <td><%= entry.hoursWorked %></td>
-          <td>
-            <% if (entry.notes) { %>
-              <button class="button is-link is-inverted is-small has-text-weight-bold js-modal-trigger"
-                      data-target="modal-show-entry"
-                      data-note="<%= entry.notes %>">❏</button>
-            <% } %>
-          </td>
-        </tr>
-        <% }); %>
-      </tbody>
-    </table>
-  </div>
+  <div id="nav-loading" class="nav-loading" hidden role="status">Loading</div>
 
-  <!-- 페이지네이션 -->
-  <nav class="pagination mt-5" role="navigation" aria-label="pagination" style="justify-content:flex-end;">
-    <a class="pagination-previous button is-link is-outlined has-text-weight-bold"
-       href="/index?page=<%= page - 1 %>&limit=<%= limit %>"
-       <% if (page <= 1) { %> disabled <% } %>>← Previous</a>
-    <a class="pagination-next button is-link is-outlined has-text-weight-bold"
-       href="/index?page=<%= page + 1 %>&limit=<%= limit %>"
-       <% if (page >= totalPages) { %> disabled <% } %>>Next →</a>
+  <nav class="buttons mb-4" aria-label="Employee filter">
+    <a class="button is-small <%= selectedEmployee ? 'is-link is-outlined' : 'is-link' %>"
+       data-employee=""
+       href="<%= listPath(1, '') %>">전체</a>
+    <% (employee || []).forEach(function (person) { %>
+      <a class="button is-small <%= selectedEmployee === person.employeecode ? 'is-link' : 'is-link is-outlined' %>"
+         data-employee="<%= person.employeecode %>"
+         href="<%= listPath(1, person.employeecode) %>"
+         <% if (selectedEmployee === person.employeecode) { %>aria-current="true"<% } %>>
+        <%= person.employeename %>
+      </a>
+    <% }); %>
   </nav>
+
+  <%- include('partials/timesheetResults') %>
 </div>
 
 <!-- New Entry Modal -->
@@ -107,7 +54,7 @@
   <div class="modal-background"></div>
   <div class="modal-content">
     <div class="box custom-box">
-      <form id="entryModalForm" action="/index" method="post" class="custom-form">
+      <form id="entryModalForm" action="<%= listPath(1) %>" method="post" class="custom-form">
         <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <% } %>
@@ -125,21 +72,39 @@
               <td>
                 <select name="employeeCode" id="employeecode" class="input">
                   <% (employee || []).forEach(o => { %>
-                    <option value="<%= o.employeecode %>"><%= o.employeecode %> | <%= o.employeename %></option>
+                    <option value="<%= o.employeecode %>"<% if (selectedEmployee === o.employeecode) { %> selected<% } %>><%= o.employeecode %> | <%= o.employeename %></option>
                   <% }); %>
                 </select>
               </td>
               <td>
                 <select name="clientCode" id="clientcode" class="input">
-                  <% (company || []).forEach(o => { %>
+                  <%
+                    const recentClientCodes = (typeof recentClients !== 'undefined' && recentClients) ? recentClients : [];
+                    const clientOptions = company || [];
+                  %>
+                  <% if (recentClientCodes.length) { %>
+                    <optgroup label="Recent">
+                      <% recentClientCodes.forEach((code) => {
+                           const match = clientOptions.find((item) => item.clientalias === code);
+                           if (!match) return;
+                      %>
+                        <option value="<%= match.clientalias %>"><%= match.clientalias %> | <%= match.clientname %></option>
+                      <% }); %>
+                    </optgroup>
+                    <optgroup label="All">
+                  <% } %>
+                  <% clientOptions.forEach((o) => { %>
                     <option value="<%= o.clientalias %>"><%= o.clientalias %> | <%= o.clientname %></option>
                   <% }); %>
+                  <% if (recentClientCodes.length) { %>
+                    </optgroup>
+                  <% } %>
                 </select>
               </td>
               <td>
                 <select name="projectCode" id="projectcode" class="input">
                   <% (project || []).forEach(o => { %>
-                    <option value="<%= o.projectcode %>"><%= o.projectcode %> | <%= o.projectdescription %></option>
+                    <option value="<%= o.projectcode %>"<% if (o.projectcode === '000') { %> selected<% } %>><%= o.projectcode %> | <%= o.projectdescription %></option>
                   <% }); %>
                 </select>
               </td>
@@ -197,7 +162,7 @@
         <div class="buttons is-right">
           <button class="button is-light"          type="button" id="btnModalClear">Clear</button>
           <button class="button is-success"        type="button" id="btnModalSave">Save</button>
-          <button class="button is-danger is-light"type="button" id="btnModalExit">Exit</button>
+          <button class="button is-danger is-light" type="button" id="btnModalExit" data-return-url="<%= listPath(1) %>">Exit</button>
         </div>
       </form>
 

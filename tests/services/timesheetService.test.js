@@ -51,6 +51,48 @@ describe('TimesheetService', () => {
       expect(Timesheet.find).toHaveBeenCalled();
       expect(result.timesheets).toEqual(mockTimesheets);
     });
+
+    it('filters by exact employee code without a regex match on other fields', async () => {
+      const exec = jest.fn().mockResolvedValue([]);
+      const lean = jest.fn().mockReturnValue({ exec });
+      const limit = jest.fn().mockReturnValue({ lean });
+      const skip = jest.fn().mockReturnValue({ limit });
+      const sort = jest.fn().mockReturnValue({ skip });
+      Timesheet.find = jest.fn().mockReturnValue({ sort });
+      Timesheet.countDocuments = jest.fn().mockResolvedValue(0);
+
+      await timesheetService.getTimesheets({ page: 1, limit: 10, employeeCode: 'js' });
+
+      expect(Timesheet.find).toHaveBeenCalledWith({
+        $and: [{ hoursWorked: { $ne: 0 } }, { employeeCode: 'JS' }],
+      });
+      expect(Timesheet.countDocuments).toHaveBeenCalledWith({
+        $and: [{ hoursWorked: { $ne: 0 } }, { employeeCode: 'JS' }],
+      });
+    });
+  });
+
+  describe('getTopClientCodes', () => {
+    it('returns the clients with the most entries for that employee', async () => {
+      Timesheet.aggregate = jest.fn().mockResolvedValue([
+        { _id: 'ACME', count: 9 },
+        { _id: 'CKP', count: 4 },
+      ]);
+
+      await expect(timesheetService.getTopClientCodes('js', 20)).resolves.toEqual(['ACME', 'CKP']);
+      expect(Timesheet.aggregate).toHaveBeenCalledWith(expect.arrayContaining([
+        expect.objectContaining({
+          $match: expect.objectContaining({ employeeCode: 'JS' }),
+        }),
+        expect.objectContaining({ $limit: 20 }),
+      ]));
+    });
+
+    it('returns an empty list when no employee is selected', async () => {
+      Timesheet.aggregate = jest.fn();
+      await expect(timesheetService.getTopClientCodes('')).resolves.toEqual([]);
+      expect(Timesheet.aggregate).not.toHaveBeenCalled();
+    });
   });
 
   describe('getTimesheetById', () => {

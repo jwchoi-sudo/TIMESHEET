@@ -49,6 +49,7 @@ const adminRouter = require('./routes/admin');
 const analysisRouter = require('./routes/analysis');
 const archiveRouter = require('./routes/archive');
 const mailRegisterRouter = require('./routes/mailRegister');
+const sharePointRouter = require('./routes/sharePointRoutes');
 
 // App
 const app = express();
@@ -396,6 +397,7 @@ app.use('/admin', adminRouter);
 app.use('/analysis', analysisRouter);
 app.use('/archive', archiveRouter);
 app.use('/mail-register', mailRegisterRouter);
+app.use('/api/sharepoint', apiLimiter, sharePointRouter);
 
 // (옵션) 임시 페이지
 app.get('/schedule', isAuthenticated, (req, res, next) => res.render('schedule'));

@@ -10,6 +10,7 @@ Node.js/Express 기반 타임시트 관리 웹 애플리케이션입니다. Mong
 - **관리자** – 직원(Employee)·고객(Client) CRUD, 비활성화/활성화
 - **감사 가이드** – Markdown 문서 뷰어 (`/auditguide`)
 - **헬스 체크** – `/health`, `/health/detailed` (DB·메모리·CPU 상태)
+- **SharePoint** – Microsoft Graph 앱 권한(client credentials)으로 사이트·리스트·드라이브 조회 (`/api/sharepoint`)
 
 ## 기술 스택
 
@@ -68,6 +69,10 @@ npm install
 | `PASSWORD` | 로그인 비밀번호 (기본 사용자 `user`) | ✅ |
 | `PORT` | 서버 포트 (기본값 `3005`) | 선택 |
 | `NODE_ENV` | `development` / `production` | 선택 |
+| `TENANT_ID` | Azure AD 테넌트 ID | SharePoint API만 |
+| `CLIENT_ID` | Graph 앱(클라이언트) ID | SharePoint API만 |
+| `CLIENT_SECRET` | Graph 앱 시크릿 | SharePoint API만 |
+| `SHAREPOINT_SITE_ID` | Graph 사이트 ID | SharePoint API만 |
 
 **.env 예시:**
 
@@ -81,20 +86,56 @@ NODE_ENV=development
 
 ### 3. 서버 실행
 
+로컬 개발:
+
 ```bash
-npm start
+npm run dev
 ```
 
 `nodemon`으로 실행되며, 코드 변경 시 자동 재시작됩니다.  
 브라우저에서 `http://localhost:3005` (또는 설정한 `PORT`)로 접속합니다.
 
+프로덕션과 같은 방식으로 띄울 때:
+
+```bash
+npm start
+```
+
 - **기본 로그인:** 사용자명 `user`, 비밀번호는 `.env`의 `PASSWORD` 값
+
+## 배포
+
+Node 호스트의 Web Service로 배포합니다. 저장소의 `Procfile`은 `web: npm start`이고, `npm start`는 `node ./bin/www`입니다. 호스트가 넣어 주는 `PORT`로 수신합니다.
+
+### Render
+
+1. [Render](https://render.com)에서 **New Web Service**를 만들고 GitHub 저장소 `ypspy/time-sheet`의 `main` 브랜치를 연결합니다.
+2. 런타임은 Node입니다. Node 버전은 `package.json`의 `engines`와 같이 **20.9.0**입니다.
+3. Build Command: `npm install`
+4. Start Command: `npm start`
+5. Health Check Path: `/health`
+
+Environment에 아래를 넣습니다. `.env` 파일은 커밋하지 않습니다.
+
+| 변수 | 값 |
+|------|-----|
+| `MONGODB_URI` | MongoDB Atlas 등 외부에서 접속 가능한 URI |
+| `SESSION_SECRET` | 긴 임의 문자열 |
+| `PASSWORD` | 로그인 비밀번호 |
+| `NODE_ENV` | `production` |
+
+`NODE_ENV=production`이면 HTTPS 뒤에서 세션 쿠키가 Secure로 설정되고, Render 프록시를 신뢰합니다. Atlas Network Access에서 호스트가 DB에 접속할 수 있어야 합니다.
+
+SharePoint API를 쓰는 경우에만 `TENANT_ID`, `CLIENT_ID`, `CLIENT_SECRET`, `SHAREPOINT_SITE_ID`를 추가합니다.
+
+배포가 끝나면 `https://<service>.onrender.com`에서 사용자명 `user`와 `PASSWORD`로 로그인합니다.
 
 ## 스크립트
 
 | 명령어 | 설명 |
 |--------|------|
-| `npm start` | nodemon으로 앱 실행 |
+| `npm start` | `node ./bin/www`로 앱 실행 (배포용) |
+| `npm run dev` | nodemon으로 로컬 개발 서버 실행 |
 | `npm test` | Jest 테스트 실행 |
 | `npm run test:watch` | Jest watch 모드 |
 | `npm run test:coverage` | 커버리지 포함 테스트 |
@@ -123,10 +164,10 @@ npm start
 ├── controllers/           # timesheet, admin, changelog 등
 ├── middleware/            # 에러 핸들러, rate limiter, validator
 ├── model/                 # Mongoose 스키마 (Timesheet, Employee, Client 등)
-├── routes/                # index, admin, health, auditguide
+├── routes/                # index, admin, health, auditguide, sharePointRoutes
 ├── docs/                  # 문서 (Analysis·YSS 정리)
 ├── scripts/               # 배포·유틸 스크립트 (analyzeYSS, supplementYSS 등)
-├── services/              # timesheetService, dataService, adminService
+├── services/              # timesheet, Graph 인증/클라이언트, SharePoint
 ├── utils/                 # 공통 유틸
 ├── views/                 # EJS 템플릿
 ├── public/                # 정적 파일 (CSS, JS)
@@ -148,6 +189,10 @@ npm start
 | `GET /auditguide` | 감사 가이드(문서) | 필요 |
 | `GET /health` | 헬스 체크 (JSON) | 불필요 |
 | `GET /health/detailed` | 상세 헬스 (메모리, CPU, DB) | 불필요 |
+| `GET /api/sharepoint/site` | SharePoint 사이트 정보 | 필요 |
+| `GET /api/sharepoint/lists/:listId/items` | 리스트 항목 (`$expand=fields`) | 필요 |
+| `GET /api/sharepoint/drives/:driveId/files` | 드라이브 파일/폴더 (`folderPath` 선택) | 필요 |
+| `GET /api/sharepoint/drives/:driveId/items/:itemId/download` | 파일 다운로드 URL | 필요 |
 
 ## 문서
 

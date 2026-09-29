@@ -1,6 +1,7 @@
 const timesheetService = require('../services/timesheetService');
 const dataService = require('../services/dataService');
 const logger = require('../config/logger');
+const { buildTimesheetListPath, normalizeEmployeeCode } = require('../utils/timesheetListQuery');
 
 /**
  * Timesheet 컨트롤러
@@ -12,14 +13,24 @@ class TimesheetController {
    */
   async getTimesheets(req, res, next) {
     try {
-      const page = parseInt(req.query.page) || 1;
-      const limit = parseInt(req.query.limit) || 1000;
+      const page = parseInt(req.query.page, 10) || 1;
+      const limit = parseInt(req.query.limit, 10) || 1000;
       const filter = req.query.filter || '';
+      const employeeCode = normalizeEmployeeCode(req.query.employee);
 
-      const result = await timesheetService.getTimesheets({ page, limit, filter });
+      const result = await timesheetService.getTimesheets({ page, limit, filter, employeeCode });
+      const recentClients = employeeCode
+        ? await timesheetService.getTopClientCodes(employeeCode, 20)
+        : [];
       const data = await dataService.getAllData();
+      const listPath = (pageNumber, employeeOverride) => buildTimesheetListPath({
+        page: pageNumber,
+        limit,
+        employee: employeeOverride === undefined ? employeeCode : employeeOverride,
+        filter,
+      });
 
-      res.render('index', {
+      const locals = {
         markdown: false,
         employee: data.employee,
         company: data.clients,
@@ -34,7 +45,16 @@ class TimesheetController {
         hasPrevPage: result.pagination.hasPrevPage,
         hasNextPage: result.pagination.hasNextPage,
         filter: result.filter,
-      });
+        selectedEmployee: employeeCode,
+        recentClients,
+        listPath,
+      };
+
+      if (req.get?.('X-Timesheet-Partial') === 'entries') {
+        return res.render('partials/timesheetResults', { ...locals, layout: false });
+      }
+
+      res.render('index', locals);
     } catch (error) {
       next(error);
     }
@@ -83,9 +103,14 @@ class TimesheetController {
 
       // HTML 응답 (기본)
       req.flash('success', 'Timesheet data saved to DB');
-      const page = parseInt(req.query.page) || 1;
-      const limit = parseInt(req.query.limit) || 1000;
-      return res.redirect(`/index?page=${page}&limit=${limit}`);
+      const page = parseInt(req.query.page, 10) || 1;
+      const limit = parseInt(req.query.limit, 10) || 1000;
+      return res.redirect(buildTimesheetListPath({
+        page,
+        limit,
+        employee: req.query.employee,
+        filter: req.query.filter || '',
+      }));
     } catch (error) {
       logger.error('Error creating timesheet', { error: error.message });
       next(error);

@@ -1,0 +1,132 @@
+<div id="timesheet-results" data-selected-employee="<%= selectedEmployee || '' %>" data-return-url="<%= listPath(1) %>" data-recent-clients="<%= JSON.stringify(typeof recentClients !== 'undefined' && recentClients ? recentClients : []) %>">
+  <%
+    const sortedEntries = (timesheets || []).slice().sort((a, b) => new Date(b.timesheetDate) - new Date(a.timesheetDate));
+    const entryDate = (value) => (value ? value.toISOString().split('T')[0] : '-');
+    const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    const entryWeekday = (value) => {
+      const ymd = entryDate(value);
+      if (ymd === '-') return { label: '', kind: '' };
+      const parts = ymd.split('-').map(Number);
+      const day = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay();
+      return { label: weekdays[day], kind: day === 0 ? 'is-sun' : day === 6 ? 'is-sat' : '' };
+    };
+    const entryRefs = (entry) => ({
+      emp: (employee || []).find((i) => i.employeecode === entry.employeeCode) || {},
+      cli: (company || []).find((i) => i.clientalias === entry.clientCode) || {},
+      pro: (project || []).find((i) => i.projectcode === entry.projectCode) || {},
+      act: (activity || []).find((i) => i.activitycode === entry.activityCode) || {},
+    });
+  %>
+
+  <div class="entry-cards" aria-label="Timesheet entries">
+    <% sortedEntries.forEach((entry) => {
+      const refs = entryRefs(entry);
+    %>
+    <article class="entry-card js-timesheet-entry">
+      <% const weekday = entryWeekday(entry.timesheetDate); %>
+      <div class="entry-card-day<%= weekday.kind ? ' ' + weekday.kind : '' %>"><%= weekday.label %></div>
+      <div class="entry-card-body">
+      <header class="entry-card-head">
+        <time class="entry-card-date" datetime="<%= entryDate(entry.timesheetDate) %>"><%= entryDate(entry.timesheetDate) %></time>
+        <span class="entry-card-hours"><%= entry.hoursWorked %>h</span>
+      </header>
+      <p class="entry-card-person">
+        <%= refs.emp.employeename || '-' %>
+        <span class="entry-card-code"><%= entry.employeeCode %></span>
+      </p>
+      <dl class="entry-card-meta">
+        <div>
+          <dt>Client</dt>
+          <dd><%= refs.cli.clientname || '-' %><span class="entry-card-code"><%= entry.clientCode %></span></dd>
+        </div>
+        <div>
+          <dt>Project</dt>
+          <dd><%= refs.pro.projectdescription || '-' %><span class="entry-card-code"><%= entry.projectCode %></span></dd>
+        </div>
+        <div>
+          <dt>Activity</dt>
+          <dd><%= refs.act.activitydescription || '-' %><span class="entry-card-code"><%= entry.activityCode %></span></dd>
+        </div>
+      </dl>
+      <div class="entry-card-actions">
+        <a href="/index/edit/<%= entry._id %>" class="button is-info is-light is-small">EDIT</a>
+        <% if (entry.notes) { %>
+          <button class="button is-link is-light is-small js-modal-trigger"
+                  data-target="modal-show-entry"
+                  data-note="<%= entry.notes %>">Memo</button>
+        <% } %>
+      </div>
+      </div>
+    </article>
+    <% }); %>
+  </div>
+
+  <div class="table-container index-table">
+    <table class="table is-fullwidth is-striped is-hoverable">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Entry</th>
+          <th>Edit</th>
+          <th>Person</th>
+          <th></th>
+          <th>Client</th>
+          <th></th>
+          <th>Project</th>
+          <th></th>
+          <th>Activity</th>
+          <th></th>
+          <th>Date ↓</th>
+          <th>Hours Worked</th>
+          <th>Memo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% sortedEntries.forEach((entry) => {
+          const refs = entryRefs(entry);
+          const emp = refs.emp;
+          const cli = refs.cli;
+          const pro = refs.pro;
+          const act = refs.act;
+        %>
+        <tr class="js-timesheet-entry">
+          <td>
+            <div class="buttons">
+              <a href="/index/edit/<%= entry._id %>" class="button is-info is-light is-small">EDIT</a>
+            </div>
+          </td>
+          <td><%= entryDate(entry.entryDate) %></td>
+          <td><%= entryDate(entry.editDate) %></td>
+          <td><%= entry.employeeCode %></td>
+          <td><%= emp.employeename || '-' %></td>
+          <td><%= entry.clientCode %></td>
+          <td><%= cli.clientname || '-' %></td>
+          <td><%= entry.projectCode %></td>
+          <td><%= pro.projectdescription || '-' %></td>
+          <td><%= entry.activityCode %></td>
+          <td><%= act.activitydescription || '-' %></td>
+          <td><%= entryDate(entry.timesheetDate) %></td>
+          <td><%= entry.hoursWorked %></td>
+          <td>
+            <% if (entry.notes) { %>
+              <button class="button is-link is-inverted is-small has-text-weight-bold js-modal-trigger"
+                      data-target="modal-show-entry"
+                      data-note="<%= entry.notes %>">❏</button>
+            <% } %>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 페이지네이션 -->
+  <nav class="pagination index-pagination mt-5" role="navigation" aria-label="pagination">
+    <a class="pagination-previous button is-link is-outlined has-text-weight-bold"
+       href="<%= listPath(page - 1) %>"
+       <% if (page <= 1) { %> disabled <% } %>>← Previous</a>
+    <a class="pagination-next button is-link is-outlined has-text-weight-bold"
+       href="<%= listPath(page + 1) %>"
+       <% if (page >= totalPages) { %> disabled <% } %>>Next →</a>
+  </nav>
+</div>
