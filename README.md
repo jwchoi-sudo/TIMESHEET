@@ -18,8 +18,8 @@ Node.js/Express 기반 타임시트 관리 웹 애플리케이션입니다. Mong
 - 화면 너비 768px 이하에서는 목록이 카드로 바뀌고, 왼쪽에 요일(`M` `T` `W` `T` `F` `S` `S`)이 표시됩니다. 그 이상에서는 표입니다.
 - 직원 필터가 켜져 있으면 New Entry의 직원이 그 사람으로 선택됩니다.
 - Client 목록은 위에서부터 열립니다. 직원 필터가 있으면 그 직원의 입력 건수 상위 약 20개 고객이 Recent로 먼저 나오고, 이어서 All이 나옵니다.
-- Client가 CKP이면 Project는 `000`만 선택할 수 있습니다. 다른 Client에서는 Project `000`이 숨겨집니다.
-- Project가 `000`이면 Activity는 600 이상만, 그 외 Project이면 Activity `000`–`012`만 보입니다.
+- Client가 CKP이면 Project는 `000`만 선택할 수 있습니다. Client가 IND이면 Project는 `201`, Activity는 `000`만 선택할 수 있습니다. 그 외 Client에서는 Project `000`이 숨겨집니다.
+- Project가 `000`이면 Activity는 600 이상만, 그 외 Project이면 Activity `000`–`012`만 보입니다. IND는 이 규칙 대신 Activity `000`만 보입니다.
 - 핸드폰에서 New Entry는 항목이 세로로 쌓이고, 모달은 화면 안에서 스크롤됩니다.
 
 ## 기술 스택

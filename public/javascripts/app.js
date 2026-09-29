@@ -52,11 +52,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const projectSelect = document.getElementById('projectcode');
   const activitySelect = document.getElementById('activitycode');
+  const activityClientSelect = projectSelect?.form?.querySelector('[name="clientCode"]');
   if (projectSelect && activitySelect && typeof activityVisibleForProject === 'function') {
     const applyActivityOptions = () => {
+      const clientCode = activityClientSelect?.value || '';
       let firstVisible = null;
       Array.from(activitySelect.options).forEach((option) => {
-        const show = activityVisibleForProject(projectSelect.value, option.value);
+        const show = activityVisibleForProject(projectSelect.value, option.value, clientCode);
         option.hidden = !show;
         option.disabled = !show;
         if (show && !firstVisible) firstVisible = option;
@@ -65,9 +67,35 @@ document.addEventListener('DOMContentLoaded', () => {
       if (firstVisible && (!selected || selected.disabled)) firstVisible.selected = true;
     };
     projectSelect.addEventListener('change', applyActivityOptions);
+    activityClientSelect?.addEventListener('change', applyActivityOptions);
     projectSelect.form?.addEventListener('reset', () => { setTimeout(applyActivityOptions, 0); });
     applyActivityOptions();
   }
+
+  const applyClientProjectLock = (clientSelect, projectField) => {
+    if (!clientSelect || !projectField || typeof projectVisibleForClient !== 'function') return;
+    const previous = projectField.value;
+    Array.from(projectField.options).forEach((option) => {
+      const show = projectVisibleForClient(clientSelect.value, option.value);
+      option.hidden = !show;
+      option.disabled = !show;
+    });
+    const visible = Array.from(projectField.options).filter((option) => !option.disabled);
+    const selected = projectField.options[projectField.selectedIndex];
+    const client = String(clientSelect.value || '').trim();
+    if (client === 'CKP') {
+      const internal = visible.find((option) => option.value === '000');
+      if (internal) internal.selected = true;
+    } else if (client === 'IND') {
+      const individual = visible.find((option) => option.value === '201');
+      if (individual) individual.selected = true;
+    } else if (!selected || selected.disabled) {
+      if (visible[0]) visible[0].selected = true;
+    }
+    if (projectField.value !== previous || client === 'IND' || client === 'CKP') {
+      projectField.dispatchEvent(new Event('change'));
+    }
+  };
 
   const entryForm = document.getElementById('entryModalForm');
   let renderEntryClients = () => {};
@@ -83,24 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const applyProjectOptions = () => {
-      if (!clientSelect || !entryProjectSelect) return;
-      const previous = entryProjectSelect.value;
-      Array.from(entryProjectSelect.options).forEach((option) => {
-        const show = projectVisibleForClient(clientSelect.value, option.value);
-        option.hidden = !show;
-        option.disabled = !show;
-      });
-      const visible = Array.from(entryProjectSelect.options).filter((option) => !option.disabled);
-      const selected = entryProjectSelect.options[entryProjectSelect.selectedIndex];
-      if (String(clientSelect.value || '').trim() === 'CKP') {
-        const internal = visible.find((option) => option.value === '000');
-        if (internal) internal.selected = true;
-      } else if (!selected || selected.disabled) {
-        if (visible[0]) visible[0].selected = true;
-      }
-      if (entryProjectSelect.value !== previous) {
-        entryProjectSelect.dispatchEvent(new Event('change'));
-      }
+      applyClientProjectLock(clientSelect, entryProjectSelect);
     };
 
     renderEntryClients = (recentCodes) => {
@@ -141,6 +152,17 @@ document.addEventListener('DOMContentLoaded', () => {
     entryForm.addEventListener('reset', () => { setTimeout(applyProjectOptions, 0); });
     applyProjectOptions();
   }
+
+  $$('form').forEach((form) => {
+    if (form.id === 'entryModalForm') return;
+    const clientSelect = form.querySelector('[name="clientCode"]');
+    const formProjectSelect = form.querySelector('[name="projectCode"]');
+    if (!clientSelect || !formProjectSelect) return;
+    const applyProjectOptions = () => applyClientProjectLock(clientSelect, formProjectSelect);
+    clientSelect.addEventListener('change', applyProjectOptions);
+    form.addEventListener('reset', () => { setTimeout(applyProjectOptions, 0); });
+    applyProjectOptions();
+  });
 
   const navLoading = document.getElementById('nav-loading');
   let entriesAbort = null;

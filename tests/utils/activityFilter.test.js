@@ -22,4 +22,13 @@ describe('activityVisibleForProject', () => {
     expect(projectVisibleForClient('ACME', '100')).toBe(true);
     expect(projectVisibleForClient('ACME', '000')).toBe(false);
   });
+
+  it('locks IND to project 201 and activity 000', () => {
+    expect(projectVisibleForClient('IND', '201')).toBe(true);
+    expect(projectVisibleForClient('IND', '200')).toBe(false);
+    expect(projectVisibleForClient('IND', '000')).toBe(false);
+    expect(activityVisibleForProject('201', '000', 'IND')).toBe(true);
+    expect(activityVisibleForProject('201', '010', 'IND')).toBe(false);
+    expect(activityVisibleForProject('201', '600', 'IND')).toBe(false);
+  });
 });
