@@ -81,4 +81,23 @@ describe('timesheet index entries', () => {
     expect(css).toContain('.index-table');
     expect(css).toMatch(/@media \(max-width: 768px\)/);
   });
+
+  it('stacks the new-entry modal fields on a phone', async () => {
+    const html = await renderIndex();
+    const css = fs.readFileSync(path.join(__dirname, '../../public/stylesheets/style.css'), 'utf8');
+    const appJs = fs.readFileSync(path.join(__dirname, '../../public/javascripts/app.js'), 'utf8');
+
+    expect(html).toContain('data-label="Employee Information"');
+    expect(html).toContain('data-label="Client"');
+    expect(html).toContain('data-label="Project"');
+    expect(html).toContain('data-label="Activity"');
+    expect(html).toContain('data-label="Created At"');
+    expect(html).toContain('data-label="Date"');
+    expect(html).toContain('data-label="Hours Worked"');
+    expect(html).toContain('data-label="Memo"');
+    expect(appJs).toContain('data-label="Hours"');
+    expect(css).toContain('#modal-new-entry td[data-label]::before');
+    expect(css).toContain('#modal-new-entry .modal-content');
+    expect(css).toMatch(/#modal-new-entry \.modal-content\s*\{[^}]*min-width:\s*0/);
+  });
 });

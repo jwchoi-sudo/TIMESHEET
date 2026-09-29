@@ -414,4 +414,66 @@ th, td {
     flex: 1;
     margin: 0;
   }
+
+  #modal-new-entry.modal.is-active {
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 2.75rem 0.75rem 0.75rem;
+  }
+
+  #modal-new-entry .modal-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    max-height: calc(100vh - 3.5rem);
+    max-height: calc(100dvh - 3.5rem);
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  #modal-new-entry .box {
+    margin-bottom: 0;
+  }
+
+  #modal-new-entry table,
+  #modal-new-entry tbody,
+  #modal-new-entry tr,
+  #modal-new-entry td {
+    display: block;
+    width: 100%;
+  }
+
+  #modal-new-entry thead {
+    display: none;
+  }
+
+  #modal-new-entry th,
+  #modal-new-entry td {
+    white-space: normal;
+  }
+
+  #modal-new-entry td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+  }
+
+  #modal-new-entry select,
+  #modal-new-entry input,
+  #modal-new-entry textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  #modal-new-entry .buttons {
+    flex-wrap: wrap;
+  }
+
+  #modal-new-entry .buttons .button {
+    flex: 1 1 30%;
+  }
 }

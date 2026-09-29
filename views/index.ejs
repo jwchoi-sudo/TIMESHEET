@@ -69,14 +69,14 @@
           </thead>
           <tbody>
             <tr class="timesheet-row modal-row">
-              <td>
+              <td data-label="Employee Information">
                 <select name="employeeCode" id="employeecode" class="input">
                   <% (employee || []).forEach(o => { %>
                     <option value="<%= o.employeecode %>"<% if (selectedEmployee === o.employeecode) { %> selected<% } %>><%= o.employeecode %> | <%= o.employeename %></option>
                   <% }); %>
                 </select>
               </td>
-              <td>
+              <td data-label="Client">
                 <select name="clientCode" id="clientcode" class="input">
                   <%
                     const recentClientCodes = (typeof recentClients !== 'undefined' && recentClients) ? recentClients : [];
@@ -101,14 +101,14 @@
                   <% } %>
                 </select>
               </td>
-              <td>
+              <td data-label="Project">
                 <select name="projectCode" id="projectcode" class="input">
                   <% (project || []).forEach(o => { %>
                     <option value="<%= o.projectcode %>"<% if (o.projectcode === '000') { %> selected<% } %>><%= o.projectcode %> | <%= o.projectdescription %></option>
                   <% }); %>
                 </select>
               </td>
-              <td>
+              <td data-label="Activity">
                 <select name="activityCode" id="activitycode" class="input">
                   <% (activity || []).forEach(o => { %>
                     <option value="<%= o.activitycode %>"><%= o.activitycode %> | <%= o.activitydescription %></option>
@@ -130,9 +130,9 @@
           <tbody>
             <tr class="timesheet-row modal-row">
               <% const currentDate = moment().tz("America/Chicago").format() %>
-              <td><input class="input" type="date" name="entryDate"     value="<%- currentDate.split('T')[0] %>" readonly></td>
-              <td><input class="input" type="date" name="timesheetDate" id="timesheetDate" value="<%- currentDate.split('T')[0] %>"></td>
-              <td><input class="input" type="number" name="hoursWorked" step="0.25" min="0" value="0"></td>
+              <td data-label="Created At"><input class="input" type="date" name="entryDate"     value="<%- currentDate.split('T')[0] %>" readonly></td>
+              <td data-label="Date"><input class="input" type="date" name="timesheetDate" id="timesheetDate" value="<%- currentDate.split('T')[0] %>"></td>
+              <td data-label="Hours Worked"><input class="input" type="number" name="hoursWorked" step="0.25" min="0" value="0"></td>
             </tr>
           </tbody>
         </table>
@@ -141,7 +141,7 @@
           <thead><tr><th>Memo</th></tr></thead>
           <tbody>
             <tr class="timesheet-row modal-row">
-              <td>
+              <td data-label="Memo">
                 <div class="control">
                   <div class="content is-small">
                     <p>Please record specific entry details if necessary. Outbound or inbound phone call information is required.</p>

@@ -307,12 +307,12 @@ document.addEventListener('DOMContentLoaded', () => {
       sessionEntries.forEach((e) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td>${e.timesheetDate || ''}</td>
-          <td>${e.clientCode || ''}</td>
-          <td>${e.projectCode || ''}</td>
-          <td>${e.activityCode || ''}</td>
-          <td class="has-text-right">${e.hoursWorked || ''}</td>
-          <td class="is-clipped" style="max-width:280px">${(e.notes || '').replace(/\n/g,' ')}</td>
+          <td data-label="Date">${e.timesheetDate || ''}</td>
+          <td data-label="Client">${e.clientCode || ''}</td>
+          <td data-label="Project">${e.projectCode || ''}</td>
+          <td data-label="Activity">${e.activityCode || ''}</td>
+          <td class="has-text-right" data-label="Hours">${e.hoursWorked || ''}</td>
+          <td class="is-clipped" data-label="Memo">${(e.notes || '').replace(/\n/g,' ')}</td>
         `;
         tableBody.appendChild(tr);
       });

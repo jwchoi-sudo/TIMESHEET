@@ -12,6 +12,16 @@ Node.js/Express 기반 타임시트 관리 웹 애플리케이션입니다. Mong
 - **헬스 체크** – `/health`, `/health/detailed` (DB·메모리·CPU 상태)
 - **SharePoint** – Microsoft Graph 앱 권한(client credentials)으로 사이트·리스트·드라이브 조회 (`/api/sharepoint`)
 
+## 타임시트 목록과 입력
+
+- 검색창 아래 직원 버튼으로 해당 직원만 봅니다. 새 입력을 저장한 뒤에도 그 직원 필터가 유지됩니다.
+- 화면 너비 768px 이하에서는 목록이 카드로 바뀌고, 왼쪽에 요일(`M` `T` `W` `T` `F` `S` `S`)이 표시됩니다. 그 이상에서는 표입니다.
+- 직원 필터가 켜져 있으면 New Entry의 직원이 그 사람으로 선택됩니다.
+- Client 목록은 위에서부터 열립니다. 직원 필터가 있으면 그 직원의 입력 건수 상위 약 20개 고객이 Recent로 먼저 나오고, 이어서 All이 나옵니다.
+- Client가 CKP이면 Project는 `000`만 선택할 수 있습니다. 다른 Client에서는 Project `000`이 숨겨집니다.
+- Project가 `000`이면 Activity는 600 이상만, 그 외 Project이면 Activity `000`–`012`만 보입니다.
+- 핸드폰에서 New Entry는 항목이 세로로 쌓이고, 모달은 화면 안에서 스크롤됩니다.
+
 ## 기술 스택
 
 - **런타임:** Node.js 20.9.0
@@ -109,13 +119,15 @@ Node 호스트의 Web Service로 배포합니다. 저장소의 `Procfile`은 `we
 
 ### Render
 
-1. [Render](https://render.com)에서 **New Web Service**를 만들고 GitHub 저장소 `ypspy/time-sheet`의 `main` 브랜치를 연결합니다.
-2. 런타임은 Node입니다. Node 버전은 `package.json`의 `engines`와 같이 **20.9.0**입니다.
-3. Build Command: `npm install`
-4. Start Command: `npm start`
-5. Health Check Path: `/health`
+운영 주소는 [https://timesheet-z58n.onrender.com](https://timesheet-z58n.onrender.com)입니다. GitHub `YSSEONG-AUBURN/TIMESHEET`의 `main`에 푸시하면 자동 배포됩니다. 런타임은 Node이고, 버전은 `package.json`의 `engines`와 같이 **20.9.0**입니다.
 
-Environment에 아래를 넣습니다. `.env` 파일은 커밋하지 않습니다.
+| 설정 | 값 |
+|------|-----|
+| Build Command | `yarn` |
+| Start Command | `npm start` |
+| 리전 | Oregon |
+
+`GET /health`로 상태를 확인할 수 있습니다. `.env` 파일은 커밋하지 않습니다. Environment에 아래를 넣습니다.
 
 | 변수 | 값 |
 |------|-----|
@@ -128,7 +140,7 @@ Environment에 아래를 넣습니다. `.env` 파일은 커밋하지 않습니�
 
 SharePoint API를 쓰는 경우에만 `TENANT_ID`, `CLIENT_ID`, `CLIENT_SECRET`, `SHAREPOINT_SITE_ID`를 추가합니다.
 
-배포가 끝나면 `https://<service>.onrender.com`에서 사용자명 `user`와 `PASSWORD`로 로그인합니다.
+배포가 끝나면 [https://timesheet-z58n.onrender.com](https://timesheet-z58n.onrender.com)에서 사용자명 `user`와 `PASSWORD`로 로그인합니다.
 
 ## 스크립트
 
