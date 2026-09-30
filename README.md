@@ -135,12 +135,24 @@ Node 호스트의 Web Service로 배포합니다. 저장소의 `Procfile`은 `we
 | `SESSION_SECRET` | 긴 임의 문자열 |
 | `PASSWORD` | 로그인 비밀번호 |
 | `NODE_ENV` | `production` |
+| `TEAMS_APP_ID` | 독촉을 보낼 때만. Teams 카탈로그 앱 ID |
+| `TEAMS_TEAM_ID` | 17:00 공지 팀 ID |
+| `TEAMS_CHANNEL_ID` | 17:00 공지 채널 ID |
+| `TIMESHEET_PUBLIC_URL` | 개인 채팅에 넣을 사이트 주소. 비우면 운영 URL |
 
 `NODE_ENV=production`이면 HTTPS 뒤에서 세션 쿠키가 Secure로 설정되고, Render 프록시를 신뢰합니다. Atlas Network Access에서 호스트가 DB에 접속할 수 있어야 합니다.
 
 SharePoint API를 쓰는 경우에만 `TENANT_ID`, `CLIENT_ID`, `CLIENT_SECRET`, `SHAREPOINT_SITE_ID`를 추가합니다.
 
 배포가 끝나면 [https://timesheet-z58n.onrender.com](https://timesheet-z58n.onrender.com)에서 사용자명 `user`와 `PASSWORD`로 로그인합니다.
+
+### 타임시트 독촉 Cron
+
+웹 서비스와 별도인 Render Cron입니다. 스케줄은 UTC `* 21-23 * * 1-5`, 명령은 `node scripts/timesheetReminder.js`입니다. 스크립트가 미국 중부시간 영업일 16:30, 16:40, 16:50, 17:00인지 스스로 판단합니다. 같은 `MONGODB_URI`를 Cron 환경에 넣습니다.
+
+미리보기: `node scripts/timesheetReminder.js --dry-run`
+
+보내기 전에 Azure 앱에 Teams 봇(표시 이름 TimeBot)을 켜고, `User.Read.All`과 `TeamsAppInstallation.ReadWriteSelfForUser.All`에 관리자 동의를 합니다. Teams 카탈로그에 앱을 올린 뒤 공지 채널이 있는 팀에 설치합니다. 봇 답장은 처리하지 않습니다.
 
 ## 스크립트
 
@@ -158,6 +170,7 @@ SharePoint API를 쓰는 경우에만 `TENANT_ID`, `CLIENT_ID`, `CLIENT_SECRET`,
 | `node scripts/createAnalysisIndexes.js` | Analysis 탭용 DB 인덱스 생성 (1회) |
 | `node scripts/analyzeYSS.js` | YSS(006) 타임시트 추출·분석 → `docs/analysis/yss/overview.md` 생성 |
 | `node scripts/supplementYSS.js` | YSS 보완 (JWC/WHJ Audit 참조·CKP\|000\|600 보충, dry-run 권장) |
+| `node scripts/timesheetReminder.js` | 영업일 타임시트 독촉. `--dry-run`은 명단만 출력 |
 
 ## 산출물 저장 규칙
 
