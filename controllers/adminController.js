@@ -93,7 +93,7 @@ class AdminController {
    */
   async createEmployee(req, res, next) {
     try {
-      const { employeeCode, employeeName } = req.body;
+      const { employeeCode, employeeName, teamsUpn } = req.body;
       
       if (!employeeCode || !employeeName) {
         if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
@@ -103,7 +103,7 @@ class AdminController {
         return res.redirect('/admin/employees');
       }
       
-      const employee = await adminService.createEmployee({ employeeCode, employeeName });
+      const employee = await adminService.createEmployee({ employeeCode, employeeName, teamsUpn });
       
       if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.json({ ok: true, employee });
@@ -126,10 +126,11 @@ class AdminController {
    */
   async updateEmployee(req, res, next) {
     try {
-      const { employeeCode, employeeName } = req.body;
+      const { employeeCode, employeeName, teamsUpn } = req.body;
       const employee = await adminService.updateEmployee(req.params.id, {
         employeeCode,
         employeeName,
+        teamsUpn,
       });
       
       if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {

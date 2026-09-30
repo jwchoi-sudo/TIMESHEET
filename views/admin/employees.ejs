@@ -58,6 +58,9 @@
         <div class="control is-expanded">
           <input class="input" type="text" name="employeeName" placeholder="Employee Name" required>
         </div>
+        <div class="control is-expanded">
+          <input class="input" type="text" name="teamsUpn" placeholder="Teams email">
+        </div>
         <div class="control">
           <button class="button is-success" type="submit">Add Employee</button>
         </div>
@@ -77,6 +80,7 @@
           <tr>
             <th>Code</th>
             <th>Name</th>
+            <th>Teams email</th>
             <th>Created</th>
             <th>Actions</th>
           </tr>
@@ -84,20 +88,22 @@
         <tbody>
           <% if (activeEmployees.length === 0) { %>
           <tr>
-            <td colspan="4" class="has-text-centered">No active employees found</td>
+            <td colspan="5" class="has-text-centered">No active employees found</td>
           </tr>
           <% } else { %>
             <% activeEmployees.forEach(emp => { %>
             <tr>
               <td><strong><%= emp.employeeCode %></strong></td>
               <td><%= emp.employeeName %></td>
+              <td><%= emp.teamsUpn || '' %></td>
               <td><%= emp.createdAt.toISOString().split('T')[0] %></td>
               <td>
                 <div class="buttons">
                   <button class="button is-small is-warning is-light js-edit-employee" 
                           data-id="<%= emp._id %>"
                           data-code="<%= emp.employeeCode %>"
-                          data-name="<%= emp.employeeName %>">
+                          data-name="<%= emp.employeeName %>"
+                          data-upn="<%= emp.teamsUpn || '' %>">
                     Edit
                   </button>
                   <form method="POST" action="/admin/employees/<%= emp._id %>/deactivate" style="display: inline;">
@@ -134,6 +140,7 @@
             <tr>
               <th>Code</th>
               <th>Name</th>
+              <th>Teams email</th>
               <th>Deactivated</th>
               <th>Actions</th>
             </tr>
@@ -141,20 +148,22 @@
           <tbody>
             <% if (inactiveEmployees.length === 0) { %>
             <tr>
-              <td colspan="4" class="has-text-centered">No inactive employees found</td>
+              <td colspan="5" class="has-text-centered">No inactive employees found</td>
             </tr>
             <% } else { %>
               <% inactiveEmployees.forEach(emp => { %>
               <tr>
                 <td><strong><%= emp.employeeCode %></strong></td>
                 <td><%= emp.employeeName %></td>
+                <td><%= emp.teamsUpn || '' %></td>
                 <td><%= emp.deactivatedAt ? emp.deactivatedAt.toISOString().split('T')[0] : '-' %></td>
                 <td>
                   <div class="buttons">
                     <button class="button is-small is-warning is-light js-edit-employee" 
                             data-id="<%= emp._id %>"
                             data-code="<%= emp.employeeCode %>"
-                            data-name="<%= emp.employeeName %>">
+                            data-name="<%= emp.employeeName %>"
+                            data-upn="<%= emp.teamsUpn || '' %>">
                       Edit
                     </button>
                     <form method="POST" action="/admin/employees/<%= emp._id %>/activate" style="display: inline;">
@@ -210,6 +219,12 @@
             <input class="input" type="text" name="employeeName" id="edit-employee-name" required>
           </div>
         </div>
+        <div class="field">
+          <label class="label">Teams email</label>
+          <div class="control">
+            <input class="input" type="text" name="teamsUpn" id="edit-employee-upn">
+          </div>
+        </div>
         <div class="field is-grouped">
           <div class="control">
             <button class="button is-success" type="submit">Save</button>
@@ -251,6 +266,8 @@ document.addEventListener('DOMContentLoaded', function() {
       
       document.getElementById('edit-employee-code').value = code;
       document.getElementById('edit-employee-name').value = name;
+      const upn = this.getAttribute('data-upn') || '';
+      document.getElementById('edit-employee-upn').value = upn;
       document.getElementById('edit-employee-form').action = '/admin/employees/' + id;
       document.getElementById('edit-employee-modal').classList.add('is-active');
     });
