@@ -3,6 +3,7 @@ jest.mock('../../model/timesheet', () => ({ aggregate: jest.fn() }));
 jest.mock('../../model/reminderDelivery', () => ({
   find: jest.fn(),
   findOne: jest.fn(),
+  findOneAndUpdate: jest.fn(),
   create: jest.fn(),
 }));
 
@@ -47,7 +48,7 @@ describe('runReminder', () => {
     ]));
     Timesheet.aggregate.mockResolvedValue([{ _id: 'ANN', hours: 6 }]);
     ReminderDelivery.find.mockReturnValue(leanOf([]));
-    ReminderDelivery.findOne.mockResolvedValue(null);
+    ReminderDelivery.findOneAndUpdate.mockResolvedValue(null);
     ReminderDelivery.create.mockImplementation(async (doc) => ({ ...doc, save: jest.fn() }));
   });
 
@@ -172,7 +173,8 @@ describe('runReminder', () => {
   });
 
   it('does not send again when that employee is already sent', async () => {
-    ReminderDelivery.findOne.mockResolvedValue({ status: 'sent', updatedAt: tuesdaySlot });
+    ReminderDelivery.findOneAndUpdate.mockResolvedValue(null);
+    ReminderDelivery.create.mockRejectedValue({ code: 11000 });
     const bot = { sendDirect: jest.fn(), sendChannel: jest.fn() };
     await runReminder({
       now: tuesdaySlot,
@@ -185,7 +187,39 @@ describe('runReminder', () => {
       output: jest.fn(),
       logger: logger(),
     });
+    expect(ReminderDelivery.findOneAndUpdate).toHaveBeenCalledTimes(2);
     expect(bot.sendDirect).not.toHaveBeenCalled();
+  });
+
+  it('takes over a failed or stale row without creating', async () => {
+    const row = { employeeCode: 'ANN', status: 'sending', save: jest.fn() };
+    ReminderDelivery.findOneAndUpdate.mockResolvedValue(row);
+    const bot = { sendDirect: jest.fn().mockResolvedValue(undefined), sendChannel: jest.fn() };
+    await runReminder({
+      now: tuesdaySlot,
+      dryRun: false,
+      env: {
+        TENANT_ID: 'tenant', CLIENT_ID: 'client', CLIENT_SECRET: 'secret', TEAMS_APP_ID: 'app',
+      },
+      models: models(),
+      bot,
+      output: jest.fn(),
+      logger: logger(),
+    });
+    expect(ReminderDelivery.create).not.toHaveBeenCalled();
+    expect(bot.sendDirect).toHaveBeenCalledTimes(1);
+    expect(ReminderDelivery.findOneAndUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        $or: [
+          { status: 'failed' },
+          { status: 'sending', updatedAt: { $lte: new Date(tuesdaySlot.getTime() - 5 * 60 * 1000) } },
+        ],
+      }),
+      expect.objectContaining({
+        $unset: expect.objectContaining({ error: expect.anything() }),
+      }),
+      { new: true },
+    );
   });
 
   it('posts only the channel at 17:00', async () => {

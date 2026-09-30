@@ -72,8 +72,10 @@ class TeamsBotService {
       const status = error.response && error.response.status;
       if (method === 'POST' && status === 409) return { data: {} };
       if (status === 404) {
-        const err = new Error(`Teams user not found: ${url}`);
-        throw err;
+        const prefix = method === 'GET'
+          ? 'Teams user not found'
+          : 'Teams app was not found';
+        throw new Error(`${prefix}: ${url}`);
       }
       throw error;
     }

@@ -94,6 +94,39 @@ describe('TeamsBotService', () => {
     expect(urls).toContain('https://smba.trafficmanager.net/amer/v3/conversations/conv-existing/activities');
   });
 
+  it('rejects sendDirect when the user GET returns 404', async () => {
+    const http = { request: jest.fn() };
+    http.request
+      .mockResolvedValueOnce(tokenResponse('graph'))
+      .mockRejectedValueOnce({ response: { status: 404 } });
+
+    const bot = createTeamsBotFromEnv(env(), http);
+    await expect(bot.sendDirect({
+      upn: 'missing@firm.com',
+      employeeCode: 'MISS',
+      text: 'hello',
+    })).rejects.toThrow(/^Teams user not found/);
+  });
+
+  it('rejects sendDirect when app install POST returns 404', async () => {
+    const http = { request: jest.fn() };
+    http.request
+      .mockResolvedValueOnce(tokenResponse('graph'))
+      .mockResolvedValueOnce({ data: { id: 'aad-1' } })
+      .mockRejectedValueOnce({ response: { status: 404 } });
+    TeamsConversation.findOne = jest.fn().mockResolvedValue(null);
+
+    const bot = createTeamsBotFromEnv(env(), http);
+    let message = '';
+    try {
+      await bot.sendDirect({ upn: 'ann@firm.com', employeeCode: 'ANN', text: 'hello' });
+    } catch (error) {
+      message = error.message;
+    }
+    expect(message).toMatch(/^Teams app was not found/);
+    expect(message).not.toMatch(/Teams user not found/);
+  });
+
   it('creates the channel conversation once and posts the text', async () => {
     const http = {
       request: jest.fn()

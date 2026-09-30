@@ -123,27 +123,25 @@ async function loadRoster(date, models) {
 }
 
 async function claim(models, key, nowMs) {
-  const existing = await models.ReminderDelivery.findOne(key);
-  if (claimAction(existing, nowMs) === 'skip') return null;
-  if (!existing) {
-    try {
-      return await models.ReminderDelivery.create({ ...key, status: 'sending' });
-    } catch (error) {
-      if (error.code !== 11000) throw error;
-      const raced = await models.ReminderDelivery.findOne(key);
-      if (claimAction(raced, nowMs) === 'skip') return null;
-      raced.status = 'sending';
-      raced.error = undefined;
-      raced.updatedAt = new Date(nowMs);
-      await raced.save();
-      return raced;
-    }
+  const filter = {
+    ...key,
+    $or: [
+      { status: 'failed' },
+      { status: 'sending', updatedAt: { $lte: new Date(nowMs - STALE_SENDING_MS) } },
+    ],
+  };
+  const update = {
+    $set: { status: 'sending', updatedAt: new Date(nowMs) },
+    $unset: { error: 1 },
+  };
+  const owned = await models.ReminderDelivery.findOneAndUpdate(filter, update, { new: true });
+  if (owned) return owned;
+  try {
+    return await models.ReminderDelivery.create({ ...key, status: 'sending' });
+  } catch (error) {
+    if (error.code !== 11000) throw error;
+    return models.ReminderDelivery.findOneAndUpdate(filter, update, { new: true });
   }
-  existing.status = 'sending';
-  existing.error = undefined;
-  existing.updatedAt = new Date(nowMs);
-  await existing.save();
-  return existing;
 }
 
 async function mark(row, status, error) {

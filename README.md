@@ -148,7 +148,9 @@ SharePoint API를 쓰는 경우에만 `TENANT_ID`, `CLIENT_ID`, `CLIENT_SECRET`,
 
 ### 타임시트 독촉 Cron
 
-웹 서비스와 별도인 Render Cron입니다. 스케줄은 UTC `* 21-23 * * 1-5`, 명령은 `node scripts/timesheetReminder.js`입니다. 스크립트가 미국 중부시간 영업일 16:30, 16:40, 16:50, 17:00인지 스스로 판단합니다. 같은 `MONGODB_URI`를 Cron 환경에 넣습니다.
+웹 서비스와 별도인 Render Cron입니다. Render Cron은 웹 서비스 환경을 상속하지 않습니다. 스케줄은 UTC `* 21-23 * * 1-5`, 명령은 `node scripts/timesheetReminder.js`입니다. 스크립트가 미국 중부시간 영업일 16:30, 16:40, 16:50, 17:00인지 스스로 판단합니다.
+
+Cron 환경에는 `MONGODB_URI`, `TENANT_ID`, `CLIENT_ID`, `CLIENT_SECRET`, `TEAMS_APP_ID`가 필요합니다. 17:00 채널 공지에는 `TEAMS_TEAM_ID`와 `TEAMS_CHANNEL_ID`도 필요합니다. `TIMESHEET_PUBLIC_URL`과 `TEAMS_SERVICE_URL`은 선택입니다.
 
 미리보기: `node scripts/timesheetReminder.js --dry-run`
 
