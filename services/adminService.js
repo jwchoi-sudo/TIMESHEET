@@ -3,6 +3,7 @@ const Client = require('../model/client');
 const Timesheet = require('../model/timesheet');
 const logger = require('../config/logger');
 const moment = require('moment-timezone');
+const { normalizeTeamsUpn } = require('../utils/teamsUpn');
 
 /**
  * 관리자 서비스 레이어
@@ -237,6 +238,14 @@ class AdminService {
     }
   }
   
+  applyTeamsUpn(target, data, { create = false } = {}) {
+    if (!create && !Object.prototype.hasOwnProperty.call(data, 'teamsUpn')) return;
+    const normalized = normalizeTeamsUpn(data.teamsUpn);
+    if (!normalized.ok) throw new Error(normalized.error);
+    if (normalized.upn) target.teamsUpn = normalized.upn;
+    else if (!create) target.teamsUpn = undefined;
+  }
+
   /**
    * 새 직원 추가
    * @param {Object} data - 직원 데이터
@@ -252,11 +261,13 @@ class AdminService {
         throw new Error(`Employee with code ${employeeCode} already exists`);
       }
       
-      const employee = await Employee.create({
+      const doc = {
         employeeCode: employeeCode.toUpperCase(),
         employeeName,
         status: 'active',
-      });
+      };
+      this.applyTeamsUpn(doc, data, { create: true });
+      const employee = await Employee.create(doc);
       
       logger.info('Employee created', { id: employee._id, employeeCode: employee.employeeCode });
       return employee;
@@ -293,6 +304,8 @@ class AdminService {
       if (employeeName) {
         employee.employeeName = employeeName;
       }
+
+      this.applyTeamsUpn(employee, data);
       
       await employee.save();
       logger.info('Employee updated', { id: employee._id });

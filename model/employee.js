@@ -18,6 +18,11 @@ const employeeSchema = new mongoose.Schema({
     required: true,
     trim: true,
   },
+  teamsUpn: {
+    type: String,
+    trim: true,
+    lowercase: true,
+  },
   status: {
     type: String,
     enum: ['active', 'inactive'],
