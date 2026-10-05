@@ -9,7 +9,7 @@ function imageOnDisk(name) {
   return path.resolve(
     path.join(__dirname, '../../assets/markdown'),
     '../../public/images/auditmethodology',
-    name
+    name,
   );
 }
 
@@ -18,16 +18,16 @@ describe('documentation.md figures', () => {
     const source = fs.readFileSync(markdownPath, 'utf8');
 
     expect(source).toContain(
-      'href="../../public/images/auditmethodology/inventory_example.png"'
+      'href="../../public/images/auditmethodology/inventory_example.png"',
     );
     expect(source).toContain(
-      'src="../../public/images/auditmethodology/inventory_example.png" alt="재고실사 예시" style="max-width:100%;height:auto;width:500px"'
+      'src="../../public/images/auditmethodology/inventory_example.png" alt="재고실사 예시" style="max-width:100%;height:auto;width:500px"',
     );
     expect(source).toContain(
-      'href="../../public/images/auditmethodology/book_closing_procedures.png"'
+      'href="../../public/images/auditmethodology/book_closing_procedures.png"',
     );
     expect(source).toContain(
-      'src="../../public/images/auditmethodology/book_closing_procedures.png" alt="장부 마감 절차" style="max-width:100%;height:auto;width:500px"'
+      'src="../../public/images/auditmethodology/book_closing_procedures.png" alt="장부 마감 절차" style="max-width:100%;height:auto;width:500px"',
     );
     expect(source).not.toContain('width="500px"');
     expect(source).not.toContain('src="/images/auditmethodology/');

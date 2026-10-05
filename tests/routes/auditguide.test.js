@@ -17,7 +17,7 @@ function render(routePath) {
       render(view, data) {
         rendered = { view, data };
       },
-    }
+    },
   );
   return rendered;
 }
@@ -28,10 +28,10 @@ describe('audit guide routes', () => {
 
     expect(rendered.view).toBe('markdown');
     expect(rendered.data.markdownContent).toContain(
-      'src="/images/auditmethodology/inventory_example.png"'
+      'src="/images/auditmethodology/inventory_example.png"',
     );
     expect(rendered.data.markdownContent).toContain(
-      'src="/images/auditmethodology/book_closing_procedures.png"'
+      'src="/images/auditmethodology/book_closing_procedures.png"',
     );
     expect(rendered.data.markdownContent).not.toContain('../../public/images/');
   });

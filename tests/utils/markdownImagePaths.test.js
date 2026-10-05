@@ -11,7 +11,7 @@ describe('rewritePdfImagePathsForWeb', () => {
       [
         '<a href="/images/auditmethodology/inventory_example.png">',
         '<img src="/images/auditmethodology/book_closing_procedures.png">',
-      ].join('')
+      ].join(''),
     );
   });
 
