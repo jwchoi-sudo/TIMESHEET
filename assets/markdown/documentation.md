@@ -259,7 +259,7 @@ Sampling을 설명합니다.
 
    재고실사가 마무리되고 현장 철수 전 재고실사리스트에 <b>"상기 실사 결과가 정확함을 확인함"</b>이라고 기재하고 회사 담당자와 감사인이 서명합니다. 또한, 재고실사리스트에는 Test count summary를 표시합니다. 재고실사 후 철수할 때는, 확인한 재고 차이를 설명할 수 있는 감사 증빙을 수령합니다.
 
-   <a href="/images/auditmethodology/inventory_example.png" title="Click to view full-size image"><img src="/images/auditmethodology/inventory_example.png" alt="그림" width="500px"></a>
+   <a href="../../public/images/auditmethodology/inventory_example.png" title="Click to view full-size image"><img src="../../public/images/auditmethodology/inventory_example.png" alt="재고실사 예시" style="max-width:100%;height:auto;width:500px"></a>
 
 **After the Count**
 
@@ -354,7 +354,7 @@ Post Interim Event에서 감사 업무팀은 다음에 대해 논의합니다.
 
 일반적으로 우리가 알고 있는 법인세 반영 전 장부마감 절차(Pre-tax Closing, "클로징")는 다음과 같습니다.
 
-   <a href="/images/auditmethodology/book_closing_procedures.png" title="Click to view full-size image"><img src="/images/auditmethodology/book_closing_procedures.png" alt="그림" width="500px"></a>
+   <a href="../../public/images/auditmethodology/book_closing_procedures.png" title="Click to view full-size image"><img src="../../public/images/auditmethodology/book_closing_procedures.png" alt="장부 마감 절차" style="max-width:100%;height:auto;width:500px"></a>
 
 논의된 클로징 절차는 입증감사절차의 수행에 다음을 시사합니다.
 
