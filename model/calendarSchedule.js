@@ -12,9 +12,20 @@ const calendarScheduleSchema = new mongoose.Schema({
     trim: true,
     default: '',
   },
+  work: {
+    type: String,
+    trim: true,
+    default: '',
+  },
   employees: {
     type: [String],
     default: [],
+  },
+  inCharge: {
+    type: String,
+    trim: true,
+    uppercase: true,
+    default: '',
   },
   dates: {
     type: [String],

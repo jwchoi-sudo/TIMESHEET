@@ -38,7 +38,7 @@ describe('calendarScheduleStore', () => {
     const store = createCalendarStore({ CalendarSchedule: model, googleCalendar: { isConfigured: () => false } });
     const created = await store.create({
       clientAlias: 'dcs_al',
-      projectCode: '100',
+      work: '중간감사',
       employees: 'SJH',
       dates: '2026-10-19',
       color: 'basil',
@@ -62,7 +62,7 @@ describe('calendarScheduleStore', () => {
     const store = createCalendarStore({ CalendarSchedule: model, googleCalendar: {} });
     const updated = await store.update('1', {
       clientAlias: 'DIA',
-      projectCode: '101',
+      work: '중간감사',
       employees: ['JWC', 'WHJ'],
       dates: ['2026-11-02', '2026-11-03'],
       color: 'blueberry',
@@ -71,15 +71,40 @@ describe('calendarScheduleStore', () => {
     expect(updated.employees).toEqual(['JWC', 'WHJ']);
   });
 
-  it('refuses to remove a schedule that is already on the calendar', async () => {
+  it('removes a staged schedule without calling Google', async () => {
+    const model = memoryModel([{
+      _id: '1',
+      status: 'staged',
+      dates: ['2026-11-02'],
+      googleEventIds: [],
+    }]);
+    const googleCalendar = { isConfigured: () => true, syncSchedule: jest.fn() };
+    const store = createCalendarStore({ CalendarSchedule: model, googleCalendar });
+    await store.remove('1');
+    expect(googleCalendar.syncSchedule).not.toHaveBeenCalled();
+    expect(model.rows[0].deleteOne).toHaveBeenCalled();
+  });
+
+  it('removes an on-calendar schedule from Google and locally', async () => {
     const model = memoryModel([{
       _id: '1',
       status: 'calendar',
+      color: 'basil',
       dates: ['2026-11-02'],
       googleEventIds: ['evt-1'],
+      rawSummary: 'DIA Review',
     }]);
-    const store = createCalendarStore({ CalendarSchedule: model, googleCalendar: {} });
-    await expect(store.remove('1')).rejects.toThrow(/staged/);
+    const googleCalendar = {
+      isConfigured: () => true,
+      syncSchedule: jest.fn(async () => []),
+    };
+    const store = createCalendarStore({ CalendarSchedule: model, googleCalendar });
+    await store.remove('1');
+    expect(googleCalendar.syncSchedule).toHaveBeenCalledWith(expect.objectContaining({
+      dates: [],
+      googleEventIds: ['evt-1'],
+    }));
+    expect(model.rows[0].deleteOne).toHaveBeenCalled();
   });
 
   it('writes pending schedules and stores the Google event ids', async () => {
@@ -141,5 +166,54 @@ describe('calendarScheduleStore', () => {
     expect(model.rows).toHaveLength(2);
     expect(model.rows[1].clientAlias).toBe('DIA');
     expect(model.rows[1].googleEventIds).toEqual(['fresh']);
+  });
+
+  it('imports through the latest stored schedule when that day is after the month', async () => {
+    const moment = require('moment-timezone');
+    const model = memoryModel([{
+      _id: '1',
+      googleEventIds: ['known'],
+      dates: ['2026-12-02'],
+      status: 'calendar',
+    }]);
+    const googleCalendar = {
+      isConfigured: () => true,
+      listEvents: jest.fn(async () => []),
+    };
+    const store = createCalendarStore({ CalendarSchedule: model, googleCalendar });
+    await store.importMonth('2026-10', [], []);
+    const start = moment.tz('2026-10-01', 'YYYY-MM-DD', 'America/Chicago').startOf('day').toISOString();
+    const end = moment.tz('2026-12-03', 'YYYY-MM-DD', 'America/Chicago').startOf('day').toISOString();
+    expect(googleCalendar.listEvents).toHaveBeenCalledWith(start, end);
+  });
+
+  it('assigns a free color once and keeps that employee on the same color', async () => {
+    const rows = [{ key: 'basil', employeeCode: 'SJH' }];
+    const ColorLabel = {
+      find: jest.fn(async () => rows.map((row) => ({ ...row }))),
+      findOneAndUpdate: jest.fn(async (query, update) => {
+        const row = { key: query.key, employeeCode: update.employeeCode };
+        rows.push(row);
+        return row;
+      }),
+    };
+    const store = createCalendarStore({
+      CalendarSchedule: memoryModel([]),
+      googleCalendar: {},
+      ColorLabel,
+    });
+    const first = await store.ensureEmployeeColors(
+      [{ code: 'SJH' }, { code: 'YSS' }],
+      () => 0,
+    );
+    const second = await store.ensureEmployeeColors(
+      [{ code: 'SJH' }, { code: 'YSS' }],
+      () => 0,
+    );
+    expect(first.map((row) => row.employeeCode)).toEqual(['SJH', 'YSS']);
+    expect(first[0].key).toBe('basil');
+    expect(first[1].key).not.toBe('basil');
+    expect(second).toEqual(first);
+    expect(ColorLabel.findOneAndUpdate).toHaveBeenCalledTimes(1);
   });
 });

@@ -9,6 +9,7 @@ router.use(flash());
 router.use(isAuthenticated);
 router.get('/', calendarController.index);
 router.get('/new', calendarController.newForm);
+router.post('/works', calendarController.addWork);
 router.post('/import', calendarController.importEvents);
 router.post('/apply', calendarController.apply);
 router.get('/:id/edit', calendarController.editForm);

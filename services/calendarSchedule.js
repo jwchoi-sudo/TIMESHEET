@@ -11,8 +11,29 @@ const COLORS = [
 ];
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const DEFAULT_WORKS = ['중간감사', '기말감사', '재고실사'];
+
+function cleanWork(name, max = 40) {
+  const text = String(name || '').replace(/\s+/g, ' ').trim();
+  if (!text || text.length > max) return '';
+  return text;
+}
+
+function workChoices(saved, extra) {
+  const names = [];
+  const add = (name) => {
+    const text = cleanWork(name && name.name ? name.name : name);
+    if (!text || names.includes(text)) return;
+    names.push(text);
+  };
+  DEFAULT_WORKS.forEach(add);
+  (saved || []).forEach(add);
+  add(extra);
+  return names;
+}
 
 function googleColorId(key) {
+  if (key === 'notice') return '1';
   const found = COLORS.find((color) => color.key === key);
   return found ? found.googleColorId : '10';
 }
@@ -24,7 +45,8 @@ function colorKeyFromGoogle(colorId) {
 
 function eventTitle(clientAlias, projectName, employees) {
   const people = employees && employees.length ? ` (${employees.join(', ')})` : '';
-  return `${clientAlias} ${projectName}${people}`;
+  if (!clientAlias && !people) return projectName || '';
+  return `${clientAlias} ${projectName}${people}`.trim();
 }
 
 function addDays(iso, count) {
@@ -131,6 +153,41 @@ function isRangeStart(iso, dates) {
   return splitContiguous(dates).some((group) => group[0] === iso);
 }
 
+function rangeLink(iso, dates) {
+  const list = new Set(dates || []);
+  const dow = new Date(`${iso}T12:00:00Z`).getUTCDay();
+  const hasPrev = list.has(addDays(iso, -1));
+  const hasNext = list.has(addDays(iso, 1));
+  return {
+    continued: hasPrev && dow !== 0,
+    continues: hasNext && dow !== 6,
+    edgeLeft: hasPrev && dow === 0,
+    edgeRight: hasNext && dow === 6,
+  };
+}
+
+function assignLanes(schedules) {
+  const items = (schedules || []).map((item) => ({
+    id: String(item._id || item.id),
+    dates: [...new Set(item.dates || [])].filter(Boolean).sort(),
+  })).filter((item) => item.dates.length);
+  items.sort((a, b) => a.dates[0].localeCompare(b.dates[0]) || a.id.localeCompare(b.id));
+  const laneEnds = [];
+  const lanes = new Map();
+  items.forEach((item) => {
+    const start = item.dates[0];
+    let lane = laneEnds.findIndex((end) => end < start);
+    if (lane < 0) {
+      lane = laneEnds.length;
+      laneEnds.push(item.dates[item.dates.length - 1]);
+    } else {
+      laneEnds[lane] = item.dates[item.dates.length - 1];
+    }
+    lanes.set(item.id, lane);
+  });
+  return lanes;
+}
+
 function monthCells(cursor) {
   const [year, month] = cursor.split('-').map(Number);
   const lead = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
@@ -142,6 +199,17 @@ function monthCells(cursor) {
   }
   while (cells.length % 7 !== 0) cells.push(null);
   return cells;
+}
+
+function monthGrid(cursor) {
+  const cells = monthCells(cursor);
+  const firstIndex = cells.findIndex(Boolean);
+  const firstIso = cells[firstIndex];
+  return cells.map((iso, index) => (
+    iso
+      ? { iso, outside: false }
+      : { iso: addDays(firstIso, index - firstIndex), outside: true }
+  ));
 }
 
 function shiftMonth(cursor, delta) {
@@ -186,7 +254,8 @@ function currentMonth(now = new Date()) {
 function normalizeScheduleInput(input) {
   const source = input || {};
   const clientAlias = String(source.clientAlias || '').trim().toUpperCase();
-  const projectCode = String(source.projectCode || '').trim();
+  const notice = cleanWork(source.notice, 80);
+  const work = cleanWork(source.work);
   const rawEmployees = Array.isArray(source.employees)
     ? source.employees
     : String(source.employees || '').split(',');
@@ -196,16 +265,63 @@ function normalizeScheduleInput(input) {
   const rawDates = Array.isArray(source.dates) ? source.dates : String(source.dates || '').split(',');
   const dates = [...new Set(rawDates.map((item) => String(item).trim()).filter((item) => ISO_DATE.test(item)))].sort();
   const color = COLORS.some((item) => item.key === source.color) ? source.color : '';
-  if (!clientAlias || !projectCode || employees.length === 0 || dates.length === 0 || !color) {
+  const inCharge = String(source.inCharge || '').trim().toUpperCase();
+  if (notice || (!clientAlias && employees.length === 0)) {
+    const label = notice || work;
+    if (!label || dates.length === 0) {
+      return { ok: false, error: 'Work and days are required for a notice.' };
+    }
+    return {
+      ok: true,
+      value: {
+        clientAlias: '',
+        projectCode: '',
+        work: label,
+        employees: [],
+        dates,
+        color: 'notice',
+        inCharge: '',
+      },
+    };
+  }
+  if (!clientAlias || !work || employees.length === 0 || dates.length === 0 || !color) {
     return {
       ok: false,
-      error: 'Client, project, at least one employee, days, and a color are required.',
+      error: 'Client, work, at least one employee, days, and an in-charge are required.',
     };
   }
   return {
     ok: true,
-    value: { clientAlias, projectCode, employees, dates, color },
+    value: {
+      clientAlias,
+      projectCode: '',
+      work,
+      employees,
+      dates,
+      color,
+      inCharge: employees.includes(inCharge) ? inCharge : '',
+    },
   };
+}
+
+function orderEmployees(codes, inCharge, roster) {
+  const aliasByCode = new Map();
+  (roster || []).forEach((person) => {
+    if (!person || !person.code) return;
+    aliasByCode.set(String(person.code).toUpperCase(), person.alias || person.code);
+  });
+  const list = [...new Set(
+    (codes || []).map((item) => String(item).trim().toUpperCase()).filter((item) => item && item !== '-'),
+  )];
+  const lead = String(inCharge || '').trim().toUpperCase();
+  const isSjh = (code) => {
+    const alias = String(aliasByCode.get(code) || code).toUpperCase();
+    return alias === 'SJH' || code === 'SJH';
+  };
+  const head = list.includes(lead) ? [lead] : [];
+  const tail = list.filter((code) => code !== lead && isSjh(code));
+  const middle = list.filter((code) => code !== lead && !isSjh(code));
+  return head.concat(middle, tail);
 }
 
 function employeeAliases(stored, roster) {
@@ -229,6 +345,36 @@ function asList(value) {
   return [value];
 }
 
+function assignEmployeeColors(colorKeys, existing, employees, randomIndex) {
+  const pick = typeof randomIndex === 'function'
+    ? randomIndex
+    : (length) => Math.floor(Math.random() * length);
+  const usedKeys = new Set();
+  const usedCodes = new Set();
+  (existing || []).forEach((row) => {
+    const key = String((row && row.key) || '').trim();
+    const code = String((row && row.employeeCode) || '').trim().toUpperCase();
+    if (!key || !code) return;
+    usedKeys.add(key);
+    usedCodes.add(code);
+  });
+  const free = (colorKeys || []).filter((key) => !usedKeys.has(key));
+  const pending = [];
+  (employees || []).forEach((person) => {
+    const code = String((person && (person.code || person.employeeCode)) || '').trim().toUpperCase();
+    if (!code || usedCodes.has(code) || pending.includes(code)) return;
+    pending.push(code);
+  });
+  const created = [];
+  pending.forEach((code) => {
+    if (!free.length) return;
+    const raw = pick(free.length);
+    const index = Number.isInteger(raw) ? Math.min(free.length - 1, Math.max(0, raw)) : 0;
+    created.push({ key: free.splice(index, 1)[0], employeeCode: code });
+  });
+  return created;
+}
+
 module.exports = {
   COLORS,
   googleColorId,
@@ -241,13 +387,21 @@ module.exports = {
   parseSummary,
   planGoogleSync,
   monthCells,
+  monthGrid,
   shiftMonth,
   monthLabel,
   currentMonth,
   todayIso,
   isRangeStart,
+  rangeLink,
+  assignLanes,
   employeeAliases,
   normalizeScheduleInput,
+  cleanWork,
+  workChoices,
+  DEFAULT_WORKS,
   projectLabel,
   asList,
+  assignEmployeeColors,
+  orderEmployees,
 };

@@ -12,6 +12,12 @@ const calendarColorLabelSchema = new mongoose.Schema({
     trim: true,
     default: '',
   },
+  employeeCode: {
+    type: String,
+    trim: true,
+    uppercase: true,
+    default: '',
+  },
 });
 
 module.exports = mongoose.model('CalendarColorLabel', calendarColorLabelSchema);

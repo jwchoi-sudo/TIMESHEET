@@ -38,11 +38,11 @@
 
     <div class="calendar-layout">
       <div>
-        <div class="field">
+        <div class="field" id="clientField">
           <label class="label" for="clientAlias">Client</label>
           <div class="control">
             <div class="select is-fullwidth">
-              <select id="clientAlias" name="clientAlias" required>
+              <select id="clientAlias" name="clientAlias">
                 <option value="">Select a client</option>
                 <% clients.forEach(function(client) { %>
                   <option value="<%= client.alias %>" <%= draft.clientAlias === client.alias ? 'selected' : '' %>>
@@ -55,18 +55,30 @@
         </div>
 
         <div class="field">
-          <label class="label" for="projectCode">Project</label>
-          <div class="control">
-            <div class="select is-fullwidth">
-              <select id="projectCode" name="projectCode" required>
-                <option value="">Select a project</option>
-                <% projects.forEach(function(project) { %>
-                  <option value="<%= project.code %>" data-name="<%= project.name %>" <%= draft.projectCode === project.code ? 'selected' : '' %>>
-                    <%= project.code %> · <%= project.name %>
-                  </option>
-                <% }) %>
-              </select>
+          <label class="label" for="work">업무</label>
+          <div id="workControls">
+            <div class="control">
+              <div class="select is-fullwidth">
+                <select id="work" name="work">
+                  <option value="">업무 선택</option>
+                  <% works.forEach(function(name) { %>
+                    <option value="<%= name %>" <%= draft.work === name ? 'selected' : '' %>><%= name %></option>
+                  <% }) %>
+                </select>
+              </div>
             </div>
+            <div class="field has-addons calendar-work-add">
+              <div class="control is-expanded">
+                <input id="newWork" class="input is-small" type="text" maxlength="40" placeholder="새 업무">
+              </div>
+              <div class="control">
+                <button id="addWork" class="button is-small" type="button">추가</button>
+              </div>
+            </div>
+          </div>
+          <label class="label calendar-notice-label" for="notice">공지</label>
+          <div class="control">
+            <input id="notice" class="input is-small" type="text" name="notice" maxlength="80" placeholder="공지" value="<%= draft.notice %>">
           </div>
         </div>
 
@@ -75,8 +87,8 @@
           <div class="calendar-pills">
             <% employees.forEach(function(person) { %>
               <% var picked = draft.employees.indexOf(person.code) >= 0 || draft.employees.indexOf(String(person.alias).toUpperCase()) >= 0; %>
-              <label class="calendar-pill">
-                <input type="checkbox" name="employees" value="<%= person.code %>" data-alias="<%= person.alias %>" <%= picked ? 'checked' : '' %>>
+              <label class="calendar-pill cal-employee <%= person.color ? 'cal-' + person.color : '' %>">
+                <input type="checkbox" name="employees" value="<%= person.code %>" data-alias="<%= person.alias %>" data-color="<%= person.color %>" <%= picked ? 'checked' : '' %>>
                 <%= person.alias %>
               </label>
             <% }) %>
@@ -84,19 +96,19 @@
         </div>
 
         <div class="field">
-          <label class="label">Color</label>
-          <p class="help">Rename a color to an employee. That name is the tag on the calendar index.</p>
-          <div class="calendar-colors">
-            <% colors.forEach(function(swatch) { %>
-              <div class="calendar-color">
-                <label class="calendar-pill">
-                  <input type="radio" name="color" value="<%= swatch.key %>" <%= draft.color === swatch.key ? 'checked' : '' %>>
-                  <span class="cal-swatch cal-<%= swatch.key %>"></span>
-                </label>
-                <input type="hidden" name="colorKey" value="<%= swatch.key %>">
-                <input class="input calendar-color-name" type="text" name="colorName" value="<%= swatch.name %>" maxlength="24" aria-label="<%= swatch.key %> name">
-              </div>
-            <% }) %>
+          <label class="label" for="inCharge">In-charge</label>
+          <div class="control">
+            <div class="select is-fullwidth">
+              <select id="inCharge" name="inCharge">
+                <option value="">Select in-charge</option>
+                <% employees.forEach(function(person) { %>
+                  <% var picked = draft.employees.indexOf(person.code) >= 0 || draft.employees.indexOf(String(person.alias).toUpperCase()) >= 0; %>
+                  <% if (picked || draft.inCharge === person.code) { %>
+                    <option value="<%= person.code %>" data-color="<%= person.color %>" <%= draft.inCharge === person.code ? 'selected' : '' %>><%= person.alias %></option>
+                  <% } %>
+                <% }) %>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -128,7 +140,16 @@
               <label class="calendar-day <%= iso === today ? 'is-today' : '' %> <%= selected ? 'is-selected' : '' %>" data-iso="<%= iso %>">
                 <input type="checkbox" name="dates" value="<%= iso %>" <%= selected ? 'checked' : '' %>>
                 <span class="calendar-day-num <%= isWeekend(iso) ? 'is-weekend' : '' %>"><%= Number(iso.slice(-2)) %></span>
-                <span class="calendar-mark">
+                <% var prevIso = shiftDay(iso, -1); %>
+                <% var nextIso = shiftDay(iso, 1); %>
+                <% var dow = new Date(iso + 'T12:00:00Z').getUTCDay(); %>
+                <% var continued = selected && draft.dates.indexOf(prevIso) >= 0 && dow !== 0; %>
+                <% var continues = selected && draft.dates.indexOf(nextIso) >= 0 && dow !== 6; %>
+                <% var edgeLeft = selected && draft.dates.indexOf(prevIso) >= 0 && dow === 0; %>
+                <% var edgeRight = selected && draft.dates.indexOf(nextIso) >= 0 && dow === 6; %>
+                <% var single = selected && !continues && !continued && !edgeLeft && !edgeRight; %>
+                <span class="calendar-mark<%= continues ? ' is-continues' : '' %><%= continued ? ' is-continued' : '' %><%= edgeLeft ? ' is-edge-left' : '' %><%= edgeRight ? ' is-edge-right' : '' %><%= single ? ' is-single' : '' %>">
+                  <span class="calendar-link cal-<%= draft.color %>"></span>
                   <span class="calendar-tick cal-<%= draft.color %>"></span>
                   <span class="calendar-mark-title"><%= selected && rangeStart(iso) ? title : '' %></span>
                 </span>

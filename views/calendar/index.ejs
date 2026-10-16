@@ -23,6 +23,9 @@
   <% if (typeof messages !== 'undefined' && messages.error) { %>
     <div class="notification is-danger"><%= messages.error %></div>
   <% } %>
+  <% if (syncError) { %>
+    <div class="notification is-danger"><%= syncError %></div>
+  <% } %>
   <% if (!googleConfigured) { %>
     <div class="notification is-warning">
       Google Calendar is not connected. Staging still works. Import and Apply need the Google credentials in the environment.
@@ -30,82 +33,6 @@
   <% } %>
 
   <div class="calendar-board">
-    <section class="calendar-list">
-      <div class="calendar-toolbar">
-        <h2>Schedules</h2>
-        <div class="calendar-actions">
-          <form method="post" action="/calendar/import">
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <input type="hidden" name="month" value="<%= month %>">
-            <button class="button is-small" type="submit">Import from calendar</button>
-          </form>
-          <form method="post" action="/calendar/apply">
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <input type="hidden" name="month" value="<%= month %>">
-            <button class="button is-small is-link" type="submit" <%= (counts.staged + counts.changed) === 0 ? 'disabled' : '' %>>
-              Apply to calendar
-            </button>
-          </form>
-        </div>
-      </div>
-
-      <div class="calendar-stats">
-        <div>
-          <div class="calendar-stat-value"><%= counts.staged %></div>
-          <div class="calendar-stat-label">Staged</div>
-        </div>
-        <div>
-          <div class="calendar-stat-value"><%= counts.changed %></div>
-          <div class="calendar-stat-label">Edited</div>
-        </div>
-        <div>
-          <div class="calendar-stat-value"><%= counts.calendar %></div>
-          <div class="calendar-stat-label">On calendar</div>
-        </div>
-      </div>
-
-      <table class="table is-hoverable is-fullwidth calendar-table">
-        <thead>
-          <tr>
-            <th>Schedule</th>
-            <th>When</th>
-            <th>Status</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <% if (rows.length === 0) { %>
-            <tr><td colspan="4">No schedules yet. New schedule starts one, or import the events already on Google Calendar.</td></tr>
-          <% } %>
-          <% rows.forEach(function(row) { %>
-            <tr>
-              <td>
-                <span class="calendar-index-item">
-                  <span class="cal-swatch cal-<%= row.color %>"></span>
-                  <%= row.title %>
-                </span>
-              </td>
-              <td><%= row.when %></td>
-              <td>
-                <% if (row.status === 'staged') { %>Staged<% } %>
-                <% if (row.status === 'changed') { %>Edited<% } %>
-                <% if (row.status === 'calendar') { %>On calendar<% } %>
-              </td>
-              <td class="has-text-right">
-                <a class="button is-small is-light" href="/calendar/<%= row.id %>/edit">Edit</a>
-                <% if (row.canRemove) { %>
-                  <form method="post" action="/calendar/<%= row.id %>/delete" class="is-inline">
-                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                    <button class="button is-small is-light" type="submit">Remove</button>
-                  </form>
-                <% } %>
-              </td>
-            </tr>
-          <% }) %>
-        </tbody>
-      </table>
-    </section>
-
     <section class="calendar-month">
       <div class="calendar-toolbar">
         <div class="calendar-actions">
@@ -133,17 +60,19 @@
           <% if (!cell.iso) { %>
             <div class="calendar-day is-empty"></div>
           <% } else { %>
-            <div class="calendar-day <%= cell.today ? 'is-today' : '' %>">
+            <div class="calendar-day <%= cell.today ? 'is-today' : '' %><%= cell.outside ? ' is-outside' : '' %>">
               <div class="calendar-day-num <%= isWeekend(cell.iso) ? 'is-weekend' : '' %>"><%= cell.day %></div>
-              <% cell.events.slice(0, 2).forEach(function(event) { %>
-                <a class="calendar-mark" href="/calendar/<%= event.id %>/edit" aria-label="<%= event.title %>">
-                  <span class="calendar-tick cal-<%= event.color %>"></span>
-                  <span class="calendar-mark-title"><%= event.showLabel ? event.title : '' %></span>
-                </a>
+              <% cell.events.forEach(function(event) { %>
+                <% if (event.spacer) { %>
+                  <div class="calendar-mark is-spacer"></div>
+                <% } else { %>
+                  <a class="calendar-mark<%= event.continues ? ' is-continues' : '' %><%= event.continued ? ' is-continued' : '' %><%= event.edgeLeft ? ' is-edge-left' : '' %><%= event.edgeRight ? ' is-edge-right' : '' %><%= (!event.continues && !event.continued && !event.edgeLeft && !event.edgeRight) ? ' is-single' : '' %>" href="/calendar/<%= event.id %>/edit" aria-label="<%= event.title %>">
+                    <span class="calendar-link cal-<%= event.color %>"></span>
+                    <span class="calendar-tick cal-<%= event.color %>"></span>
+                    <span class="calendar-mark-title"><%= event.showLabel ? event.title : '' %></span>
+                  </a>
+                <% } %>
               <% }) %>
-              <% if (cell.events.length > 2) { %>
-                <div class="calendar-more">+<%= cell.events.length - 2 %></div>
-              <% } %>
             </div>
           <% } %>
         <% }) %>
@@ -151,12 +80,12 @@
       <p class="help calendar-grid-help">Click a colored mark or Edit to open that schedule.</p>
 
       <div class="calendar-day-cards" aria-label="Schedules by date">
-        <% var dated = cells.filter(function(cell) { return cell.iso && cell.events.length; }); %>
+        <% var dated = cells.filter(function(cell) { return cell.iso && cell.events.some(function(event) { return !event.spacer; }); }); %>
         <% if (dated.length === 0) { %>
           <p class="help">No schedules this month.</p>
         <% } %>
         <% dated.forEach(function(cell) { %>
-          <% cell.events.forEach(function(event) { %>
+          <% cell.events.forEach(function(event) { if (event.spacer) return; %>
             <article class="entry-card">
               <div class="entry-card-day<%= cell.kind ? ' ' + cell.kind : '' %>"><%= cell.letter %></div>
               <div class="entry-card-body">
@@ -177,5 +106,115 @@
         <% }) %>
       </div>
     </section>
+
+    <section class="calendar-list">
+      <div class="calendar-toolbar">
+        <h2>Schedules</h2>
+        <div class="calendar-actions">
+          <form method="post" action="/calendar/import">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="month" value="<%= month %>">
+            <button class="button is-small" type="submit">Import from calendar</button>
+          </form>
+          <form method="post" action="/calendar/apply">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="month" value="<%= month %>">
+            <button class="button is-small is-link" type="submit" <%= pending === 0 ? 'disabled' : '' %>>
+              Apply to calendar
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="calendar-stats">
+        <div>
+          <div class="calendar-stat-value"><%= counts.staged %></div>
+          <div class="calendar-stat-label">Staged</div>
+        </div>
+        <div>
+          <div class="calendar-stat-value"><%= counts.changed %></div>
+          <div class="calendar-stat-label">Edited</div>
+        </div>
+        <div>
+          <div class="calendar-stat-value"><%= counts.calendar %></div>
+          <div class="calendar-stat-label">On calendar</div>
+        </div>
+      </div>
+
+      <h3 class="calendar-group-title">Staging</h3>
+      <table class="table is-hoverable is-fullwidth calendar-table">
+        <thead>
+          <tr>
+            <th>Schedule</th>
+            <th>When</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (stagingRows.length === 0) { %>
+            <tr><td colspan="4">No staged schedules this month.</td></tr>
+          <% } %>
+          <% stagingRows.forEach(function(row) { %>
+            <tr>
+              <td>
+                <span class="calendar-index-item">
+                  <span class="cal-swatch cal-<%= row.color %>"></span>
+                  <%= row.title %>
+                </span>
+              </td>
+              <td><%= row.when %></td>
+              <td><%= row.status === 'changed' ? 'Edited' : 'Staged' %></td>
+              <td class="has-text-right">
+                <a class="button is-small is-light" href="/calendar/<%= row.id %>/edit">Edit</a>
+                <form method="post" action="/calendar/<%= row.id %>/delete" class="is-inline">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="month" value="<%= month %>">
+                  <button class="button is-small is-light" type="submit">Remove</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+
+      <h3 class="calendar-group-title">On calendar</h3>
+      <table class="table is-hoverable is-fullwidth calendar-table">
+        <thead>
+          <tr>
+            <th>Schedule</th>
+            <th>When</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (calendarRows.length === 0) { %>
+            <tr><td colspan="4">No schedules on the calendar this month.</td></tr>
+          <% } %>
+          <% calendarRows.forEach(function(row) { %>
+            <tr>
+              <td>
+                <span class="calendar-index-item">
+                  <span class="cal-swatch cal-<%= row.color %>"></span>
+                  <%= row.title %>
+                </span>
+              </td>
+              <td><%= row.when %></td>
+              <td>On calendar</td>
+              <td class="has-text-right">
+                <a class="button is-small is-light" href="/calendar/<%= row.id %>/edit">Edit</a>
+                <form method="post" action="/calendar/<%= row.id %>/delete" class="is-inline" onsubmit="return confirm('Remove this schedule from Google Calendar?');">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="month" value="<%= month %>">
+                  <button class="button is-small is-light" type="submit">Remove</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </section>
   </div>
 </div>
+<script src="/javascripts/calendarIndex.js?v=<%= assetVersion %>"></script>

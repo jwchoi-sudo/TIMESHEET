@@ -51,7 +51,12 @@ async function syncSchedule(schedule, options = {}) {
       const response = await http.post(eventsUrl(env.GOOGLE_CALENDAR_ID), action.body, { headers });
       ids.push(response.data.id);
     } else if (action.op === 'delete') {
-      await http.delete(eventsUrl(env.GOOGLE_CALENDAR_ID, action.eventId), { headers });
+      try {
+        await http.delete(eventsUrl(env.GOOGLE_CALENDAR_ID, action.eventId), { headers });
+      } catch (error) {
+        const status = error.response && error.response.status;
+        if (status !== 404 && status !== 410) throw error;
+      }
     }
   }
   return ids;
@@ -66,17 +71,24 @@ async function listEvents(timeMin, timeMax, options = {}) {
     throw error;
   }
   const token = await accessToken(env, http);
-  const response = await http.get(eventsUrl(env.GOOGLE_CALENDAR_ID), {
-    headers: { Authorization: `Bearer ${token}` },
-    params: {
-      singleEvents: true,
-      orderBy: 'startTime',
-      timeMin,
-      timeMax,
-      maxResults: 250,
-    },
-  });
-  return response.data.items || [];
+  const items = [];
+  let pageToken = '';
+  do {
+    const response = await http.get(eventsUrl(env.GOOGLE_CALENDAR_ID), {
+      headers: { Authorization: `Bearer ${token}` },
+      params: {
+        singleEvents: true,
+        orderBy: 'startTime',
+        timeMin,
+        timeMax,
+        maxResults: 250,
+        ...(pageToken ? { pageToken } : {}),
+      },
+    });
+    items.push(...(response.data.items || []));
+    pageToken = response.data.nextPageToken || '';
+  } while (pageToken);
+  return items;
 }
 
 module.exports = {
