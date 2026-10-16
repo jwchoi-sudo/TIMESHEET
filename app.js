@@ -86,7 +86,9 @@ app.use(methodOverride('_method')); // PUT, DELETE 요청 지원
  *    개발 중 캐시를 약하게 해서 최신 파일을 바로 받도록 설정
  * --------------------------------------------------- */
 const isDev = process.env.NODE_ENV !== 'production';
-app.locals.assetVersion = isDev ? Date.now() : (require('./package.json').version || Date.now());
+app.locals.assetVersion = isDev
+  ? Date.now()
+  : (process.env.RENDER_GIT_COMMIT || require('./package.json').version || Date.now());
 app.use(
   express.static(path.join(__dirname, 'public'), {
     etag: !isDev,
