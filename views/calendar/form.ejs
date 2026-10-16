@@ -1,0 +1,144 @@
+<%- include('../partials/navbar') %>
+
+<%
+  function shiftDay(iso, delta) {
+    var parts = iso.split('-');
+    var date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+    date.setUTCDate(date.getUTCDate() + delta);
+    return date.toISOString().slice(0, 10);
+  }
+  function isWeekend(iso) {
+    var dow = new Date(iso + 'T12:00:00Z').getUTCDay();
+    return dow === 0 || dow === 6;
+  }
+  function rangeStart(iso) {
+    return draft.dates.indexOf(iso) >= 0 && draft.dates.indexOf(shiftDay(iso, -1)) < 0;
+  }
+  var formPath = mode === 'edit' ? scheduleId + '/edit' : 'new';
+%>
+
+<div class="calendar-page">
+  <div class="calendar-head">
+    <div>
+      <h1 class="calendar-heading"><%= mode === 'edit' ? 'Edit schedule' : 'New schedule' %></h1>
+      <p class="calendar-lead" id="schedule-title"><%= title %></p>
+    </div>
+    <a class="button is-small is-light" href="/calendar">Back to calendar</a>
+  </div>
+
+  <% if (typeof messages !== 'undefined' && messages.error) { %>
+    <div class="notification is-danger"><%= messages.error %></div>
+  <% } %>
+
+  <form id="calendar-form" method="post" action="<%= action %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% draft.dates.forEach(function(iso) { if (iso.slice(0, 7) !== month) { %>
+      <input type="hidden" name="dates" value="<%= iso %>">
+    <% } }) %>
+
+    <div class="calendar-layout">
+      <div>
+        <div class="field">
+          <label class="label" for="clientAlias">Client</label>
+          <div class="control">
+            <div class="select is-fullwidth">
+              <select id="clientAlias" name="clientAlias" required>
+                <option value="">Select a client</option>
+                <% clients.forEach(function(client) { %>
+                  <option value="<%= client.alias %>" <%= draft.clientAlias === client.alias ? 'selected' : '' %>>
+                    <%= client.alias %> · <%= client.name %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="projectCode">Project</label>
+          <div class="control">
+            <div class="select is-fullwidth">
+              <select id="projectCode" name="projectCode" required>
+                <option value="">Select a project</option>
+                <% projects.forEach(function(project) { %>
+                  <option value="<%= project.code %>" data-name="<%= project.name %>" <%= draft.projectCode === project.code ? 'selected' : '' %>>
+                    <%= project.code %> · <%= project.name %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Employees</label>
+          <div class="calendar-pills">
+            <% employees.forEach(function(person) { %>
+              <% var picked = draft.employees.indexOf(person.code) >= 0 || draft.employees.indexOf(String(person.alias).toUpperCase()) >= 0; %>
+              <label class="calendar-pill">
+                <input type="checkbox" name="employees" value="<%= person.code %>" data-alias="<%= person.alias %>" <%= picked ? 'checked' : '' %>>
+                <%= person.alias %>
+              </label>
+            <% }) %>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Color</label>
+          <p class="help">Rename a color to an employee. That name is the tag on the calendar index.</p>
+          <div class="calendar-colors">
+            <% colors.forEach(function(swatch) { %>
+              <div class="calendar-color">
+                <label class="calendar-pill">
+                  <input type="radio" name="color" value="<%= swatch.key %>" <%= draft.color === swatch.key ? 'checked' : '' %>>
+                  <span class="cal-swatch cal-<%= swatch.key %>"></span>
+                </label>
+                <input type="hidden" name="colorKey" value="<%= swatch.key %>">
+                <input class="input calendar-color-name" type="text" name="colorName" value="<%= swatch.name %>" maxlength="24" aria-label="<%= swatch.key %> name">
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button class="button is-link is-small" type="submit"><%= saveLabel %></button>
+          <a class="button is-light is-small" href="/calendar">Cancel</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="calendar-toolbar">
+          <div class="calendar-actions">
+            <a class="button is-small" data-calendar-month href="/calendar/<%= formPath %>?month=<%= prevMonth %>">Previous</a>
+            <h2 class="calendar-month"><%= monthLabel %></h2>
+            <a class="button is-small" data-calendar-month href="/calendar/<%= formPath %>?month=<%= nextMonth %>">Next</a>
+          </div>
+          <a class="button is-small is-light" data-calendar-month href="/calendar/<%= formPath %>?month=<%= todayMonth %>">Today</a>
+        </div>
+
+        <div class="calendar-grid">
+          <% weekdays.forEach(function(name) { %>
+            <div class="calendar-weekday"><%= name %></div>
+          <% }) %>
+          <% cells.forEach(function(iso) { %>
+            <% if (!iso) { %>
+              <div class="calendar-day is-empty"></div>
+            <% } else { %>
+              <% var selected = draft.dates.indexOf(iso) >= 0; %>
+              <label class="calendar-day <%= iso === today ? 'is-today' : '' %> <%= selected ? 'is-selected' : '' %>" data-iso="<%= iso %>">
+                <input type="checkbox" name="dates" value="<%= iso %>" <%= selected ? 'checked' : '' %>>
+                <span class="calendar-day-num <%= isWeekend(iso) ? 'is-weekend' : '' %>"><%= Number(iso.slice(-2)) %></span>
+                <span class="calendar-mark">
+                  <span class="calendar-tick cal-<%= draft.color %>"></span>
+                  <span class="calendar-mark-title"><%= selected && rangeStart(iso) ? title : '' %></span>
+                </span>
+              </label>
+            <% } %>
+          <% }) %>
+        </div>
+        <p class="help mt-3">Click a day to include it. Days on other months stay selected when you move between months.</p>
+      </div>
+    </div>
+  </form>
+</div>
+<script src="/javascripts/calendarForm.js?v=<%= assetVersion %>"></script>
