@@ -18,6 +18,7 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
 const methodOverride = require('method-override');
+const { methodFromBody } = require('./utils/methodOverride');
 
 // Security / Templates
 const helmet = require('helmet');                 // (선택) 기본 보안 헤더
@@ -79,7 +80,7 @@ app.use(morgan('combined', {
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
-app.use(methodOverride('_method')); // PUT, DELETE 요청 지원
+app.use(methodOverride(methodFromBody)); // PUT, DELETE 요청 지원
 
 /* ---------------------------------------------------
  * 3) Static (CSRF보다 반드시 앞에!)
