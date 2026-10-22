@@ -51,6 +51,12 @@
     <% } %>
 
     <div class="table-container">
+      <style>
+        .table.is-striped tbody tr.monitoring-rank-group td {
+          background-color: #eff5fb;
+          font-weight: 600;
+        }
+      </style>
       <table class="table is-fullwidth is-striped is-hoverable">
         <thead>
           <tr>
@@ -80,7 +86,15 @@
             <td colspan="9" class="has-text-centered">No data available</td>
           </tr>
           <% } else { %>
-            <% weeklyStats.forEach(stat => { %>
+            <% var lastRankKey = ''; %>
+            <% for (var i = 0; i < weeklyStats.length; i++) { %>
+              <% var stat = weeklyStats[i]; %>
+              <% var rankKey = stat.rank ? String(stat.rank) : 'none'; %>
+              <% if (rankKey !== lastRankKey) { lastRankKey = rankKey; %>
+              <tr class="monitoring-rank-group">
+                <td colspan="9"><%= stat.rank ? rankLabel(stat.rank) : 'Unassigned' %></td>
+              </tr>
+              <% } %>
             <tr class="<%= stat.isUnderPerforming ? 'has-background-danger-light' : '' %>">
               <td>
                 <strong><%= stat.employeeCode %></strong><br>
@@ -103,7 +117,7 @@
               </td>
               <% }); %>
             </tr>
-            <% }); %>
+            <% } %>
           <% } %>
         </tbody>
       </table>

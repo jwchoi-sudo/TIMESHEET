@@ -2,6 +2,7 @@ const adminService = require('../services/adminService');
 const exportService = require('../services/exportService');
 const logger = require('../config/logger');
 const moment = require('moment-timezone');
+const { EMPLOYEE_RANKS, employeeRankLabel } = require('../utils/employeeRank');
 
 /**
  * 관리자 컨트롤러
@@ -27,6 +28,8 @@ class AdminController {
         total: result.total,
         search,
         status,
+        ranks: EMPLOYEE_RANKS,
+        rankLabel: employeeRankLabel,
         messages: res.locals.messages || {},
       });
     } catch (error) {
@@ -59,6 +62,7 @@ class AdminController {
         weekInfo,
         weekDays,
         currentWeekOffset: weekOffset,
+        rankLabel: employeeRankLabel,
         messages: res.locals.messages || {},
       });
     } catch (error) {
@@ -93,7 +97,7 @@ class AdminController {
    */
   async createEmployee(req, res, next) {
     try {
-      const { employeeCode, employeeName, teamsUpn } = req.body;
+      const { employeeCode, employeeName, teamsUpn, rank } = req.body;
       
       if (!employeeCode || !employeeName) {
         if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
@@ -103,7 +107,7 @@ class AdminController {
         return res.redirect('/admin/employees');
       }
       
-      const employee = await adminService.createEmployee({ employeeCode, employeeName, teamsUpn });
+      const employee = await adminService.createEmployee({ employeeCode, employeeName, teamsUpn, rank });
       
       if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {
         return res.json({ ok: true, employee });
@@ -126,11 +130,12 @@ class AdminController {
    */
   async updateEmployee(req, res, next) {
     try {
-      const { employeeCode, employeeName, teamsUpn } = req.body;
+      const { employeeCode, employeeName, teamsUpn, rank } = req.body;
       const employee = await adminService.updateEmployee(req.params.id, {
         employeeCode,
         employeeName,
         teamsUpn,
+        rank,
       });
       
       if (req.xhr || req.headers.accept?.indexOf('application/json') !== -1) {

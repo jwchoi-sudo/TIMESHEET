@@ -23,6 +23,11 @@ const employeeSchema = new mongoose.Schema({
     trim: true,
     lowercase: true,
   },
+  rank: {
+    type: Number,
+    enum: [1, 2, 3, 4, 5, 6, 7],
+    index: true,
+  },
   status: {
     type: String,
     enum: ['active', 'inactive'],

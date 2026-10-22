@@ -4,6 +4,7 @@ const Timesheet = require('../model/timesheet');
 const logger = require('../config/logger');
 const moment = require('moment-timezone');
 const { normalizeTeamsUpn } = require('../utils/teamsUpn');
+const { parseEmployeeRank } = require('../utils/employeeRank');
 
 /**
  * 관리자 서비스 레이어
@@ -163,6 +164,7 @@ class AdminService {
           return {
             employeeCode: emp.employeeCode,
             employeeName: emp.employeeName,
+            rank: emp.rank || null,
             weeklyHours: 0,
             workDays: 0,
             dailyDetails: fullWeekDays,
@@ -199,6 +201,7 @@ class AdminService {
         return {
           employeeCode: stat._id,
           employeeName: emp.employeeName,
+          rank: emp.rank || null,
           weeklyHours: stat.weeklyHours,
           workDays: stat.workDays,
           dailyDetails: fullWeekDays,
@@ -207,10 +210,12 @@ class AdminService {
       });
 
       allStats.sort((a, b) => {
-        if (a.isUnderPerforming === b.isUnderPerforming) {
-          return a.employeeCode.localeCompare(b.employeeCode);
+        const rankDiff = (a.rank || 99) - (b.rank || 99);
+        if (rankDiff !== 0) return rankDiff;
+        if (a.isUnderPerforming !== b.isUnderPerforming) {
+          return a.isUnderPerforming ? -1 : 1;
         }
-        return a.isUnderPerforming ? -1 : 1;
+        return a.employeeCode.localeCompare(b.employeeCode);
       });
 
       return allStats;
@@ -246,6 +251,13 @@ class AdminService {
     else if (!create) target.teamsUpn = undefined;
   }
 
+  applyRank(target, data, { create = false } = {}) {
+    if (!create && !Object.prototype.hasOwnProperty.call(data, 'rank')) return;
+    const parsed = parseEmployeeRank(data.rank);
+    if (!parsed.ok) throw new Error(parsed.error);
+    target.rank = parsed.rank;
+  }
+
   /**
    * 새 직원 추가
    * @param {Object} data - 직원 데이터
@@ -267,6 +279,7 @@ class AdminService {
         status: 'active',
       };
       this.applyTeamsUpn(doc, data, { create: true });
+      this.applyRank(doc, data, { create: true });
       const employee = await Employee.create(doc);
       
       logger.info('Employee created', { id: employee._id, employeeCode: employee.employeeCode });
@@ -306,7 +319,8 @@ class AdminService {
       }
 
       this.applyTeamsUpn(employee, data);
-      
+      this.applyRank(employee, data);
+
       await employee.save();
       logger.info('Employee updated', { id: employee._id });
       return employee;

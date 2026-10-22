@@ -21,6 +21,7 @@ describe('adminService teamsUpn', () => {
       employeeCode: 'ckp',
       employeeName: 'Kim',
       teamsUpn: ' Kim@Firm.com ',
+      rank: 6,
     });
 
     expect(Employee.create).toHaveBeenCalledWith(expect.objectContaining({

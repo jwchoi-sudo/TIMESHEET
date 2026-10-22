@@ -41,6 +41,7 @@ describe('adminController teamsUpn', () => {
       employeeCode: 'ckp',
       employeeName: 'Kim',
       teamsUpn: ' Kim@Firm.com ',
+      rank: undefined,
     });
   });
 
@@ -55,6 +56,7 @@ describe('adminController teamsUpn', () => {
       employeeCode: 'CKP',
       employeeName: 'Kim',
       teamsUpn: '',
+      rank: undefined,
     });
   });
 });
