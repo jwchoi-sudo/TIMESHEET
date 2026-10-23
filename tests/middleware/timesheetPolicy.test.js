@@ -48,7 +48,7 @@ describe('enforceTimesheetPolicy', () => {
       ok: false,
       errors: [{
         type: 'field',
-        msg: 'Only vacation (CKP / 000 / 605) can be dated after today',
+        msg: '휴가(CKP / 000 / 605) 이외에는 미래 일정을 넣을 수 없습니다.',
         path: 'timesheetDate',
         location: 'body',
       }],

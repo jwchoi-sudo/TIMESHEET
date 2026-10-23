@@ -9,6 +9,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const openModal  = (el) => el?.classList.add('is-active');
   const closeModal = (el) => el?.classList.remove('is-active');
   const closeAllModals = () => $$('.modal').forEach(closeModal);
+  const FUTURE_ENTRY_MESSAGE = '휴가(CKP / 000 / 605) 이외에는 미래 일정을 넣을 수 없습니다.';
+
+  function chicagoToday() {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+  }
+
+  function futureEntryBlock(entryForm) {
+    const data = Object.fromEntries(new FormData(entryForm).entries());
+    const hours = Number(data.hoursWorked);
+    const day = String(data.timesheetDate || '').slice(0, 10);
+    const vacation = String(data.clientCode || '').trim() === 'CKP'
+      && String(data.projectCode || '').trim() === '000'
+      && String(data.activityCode || '').trim() === '605';
+    if (!(hours > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day <= chicagoToday() || vacation) {
+      return '';
+    }
+    return FUTURE_ENTRY_MESSAGE;
+  }
 
   /* =============================
    *  Bulma modal triggers
@@ -329,6 +347,11 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     btnSave?.addEventListener('click', async () => {
+      const futureMsg = futureEntryBlock(form);
+      if (futureMsg) {
+        alert(futureMsg);
+        return;
+      }
       try {
         const res = await fetch(form.action || '/', {
           method: 'POST',
@@ -377,6 +400,15 @@ document.addEventListener('DOMContentLoaded', () => {
     btnClear?.addEventListener('click', () => form.reset());
     btnCloseX?.addEventListener('click', () => closeModal(entryModal));
   }
+
+  $$('form[action*="/edit/"]').forEach((editForm) => {
+    editForm.addEventListener('submit', (event) => {
+      const futureMsg = futureEntryBlock(editForm);
+      if (!futureMsg) return;
+      event.preventDefault();
+      alert(futureMsg);
+    });
+  });
 
   /* =============================
    *  Markdown TOC (left) + heading IDs + smooth scroll + scroll spy

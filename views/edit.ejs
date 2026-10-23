@@ -1,5 +1,8 @@
 <section class="section">
   <div class="container">
+    <% if (typeof messages !== 'undefined' && messages.error) { %>
+      <div class="notification is-danger"><%= messages.error %></div>
+    <% } %>
     <div class="columns">
       <div class="column">
         <h2 class="title">EDIT Timesheet</h2>

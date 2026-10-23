@@ -29,7 +29,7 @@ describe('assertTimesheetPolicy', () => {
   it('rejects a future non-vacation date stored as UTC midnight', () => {
     const data = { ...normal, timesheetDate: utcMidnight(chicagoDay(1)) };
     expect(() => assertTimesheetPolicy({ existing: null, data })).toThrow(
-      'Only vacation (CKP / 000 / 605) can be dated after today',
+      '휴가(CKP / 000 / 605) 이외에는 미래 일정을 넣을 수 없습니다.',
     );
   });
 

@@ -155,7 +155,7 @@ describe('TimesheetService', () => {
         activityCode: '010',
         hoursWorked: 8,
         timesheetDate: new Date('2099-01-01T00:00:00.000Z'),
-      })).rejects.toThrow('Only vacation (CKP / 000 / 605) can be dated after today');
+      })).rejects.toThrow('휴가(CKP / 000 / 605) 이외에는 미래 일정을 넣을 수 없습니다.');
       expect(save).not.toHaveBeenCalled();
     });
   });

@@ -40,7 +40,7 @@ function assertTimesheetPolicy({ existing, data }) {
   const hours = Number(data.hoursWorked);
   if (hours > 0 && isAfterToday(data.timesheetDate) && !isVacationCodes(data)) {
     throw policyError(
-      'Only vacation (CKP / 000 / 605) can be dated after today',
+      '휴가(CKP / 000 / 605) 이외에는 미래 일정을 넣을 수 없습니다.',
       'timesheetDate',
     );
   }
