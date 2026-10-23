@@ -10,6 +10,16 @@ describe('TimesheetService', () => {
     jest.clearAllMocks();
   });
 
+  function existingNormal() {
+    return {
+      clientCode: 'CLIENT1',
+      projectCode: '100',
+      activityCode: '010',
+      hoursWorked: 8,
+      timesheetDate: new Date('2020-01-01T00:00:00.000Z'),
+    };
+  }
+
   describe('getTimesheets', () => {
     it('should return timesheets with pagination', async () => {
       const mockTimesheets = [
@@ -133,23 +143,80 @@ describe('TimesheetService', () => {
       expect(result).toEqual(mockSaved);
       expect(mockTimesheet.save).toHaveBeenCalled();
     });
+
+    it('does not save a future non-vacation entry', async () => {
+      const save = jest.fn();
+      Timesheet.mockImplementation(() => ({ save }));
+
+      await expect(timesheetService.createTimesheet({
+        employeeCode: '001',
+        clientCode: 'CLIENT1',
+        projectCode: '100',
+        activityCode: '010',
+        hoursWorked: 8,
+        timesheetDate: new Date('2099-01-01T00:00:00.000Z'),
+      })).rejects.toThrow('Only vacation (CKP / 000 / 605) can be dated after today');
+      expect(save).not.toHaveBeenCalled();
+    });
   });
 
   describe('updateTimesheet', () => {
     it('should update timesheet', async () => {
       const mockUpdated = { _id: '1', employeeCode: '001', hoursWorked: 9 };
+      Timesheet.findById = jest.fn().mockResolvedValue(existingNormal());
       Timesheet.findByIdAndUpdate = jest.fn().mockResolvedValue(mockUpdated);
 
-      const result = await timesheetService.updateTimesheet('1', { hoursWorked: 9 });
+      const result = await timesheetService.updateTimesheet('1', {
+        ...existingNormal(),
+        hoursWorked: 9,
+      });
 
       expect(result).toEqual(mockUpdated);
-      expect(Timesheet.findByIdAndUpdate).toHaveBeenCalledWith('1', { hoursWorked: 9 }, expect.any(Object));
+      expect(Timesheet.findByIdAndUpdate).toHaveBeenCalledWith(
+        '1',
+        expect.objectContaining({ hoursWorked: 9 }),
+        expect.any(Object),
+      );
     });
 
     it('should throw AppError if timesheet not found', async () => {
-      Timesheet.findByIdAndUpdate = jest.fn().mockResolvedValue(null);
+      Timesheet.findById = jest.fn().mockResolvedValue(null);
+      Timesheet.findByIdAndUpdate = jest.fn();
 
       await expect(timesheetService.updateTimesheet('1', {})).rejects.toThrow(AppError);
+      expect(Timesheet.findByIdAndUpdate).not.toHaveBeenCalled();
+    });
+
+    it('saves zero hours', async () => {
+      Timesheet.findById = jest.fn().mockResolvedValue(existingNormal());
+      Timesheet.findByIdAndUpdate = jest.fn().mockResolvedValue({ _id: '1', hoursWorked: 0 });
+
+      await timesheetService.updateTimesheet('1', {
+        ...existingNormal(),
+        hoursWorked: 0,
+        timesheetDate: new Date('2099-01-01T00:00:00.000Z'),
+      });
+
+      expect(Timesheet.findByIdAndUpdate).toHaveBeenCalled();
+    });
+
+    it('rejects a vacation code change before update', async () => {
+      Timesheet.findById = jest.fn().mockResolvedValue({
+        clientCode: 'CKP',
+        projectCode: '000',
+        activityCode: '605',
+        hoursWorked: 8,
+      });
+      Timesheet.findByIdAndUpdate = jest.fn();
+
+      await expect(timesheetService.updateTimesheet('1', {
+        clientCode: 'ACME',
+        projectCode: '100',
+        activityCode: '010',
+        hoursWorked: 8,
+        timesheetDate: '2020-01-01',
+      })).rejects.toThrow('Vacation entries must stay CKP / 000 / 605');
+      expect(Timesheet.findByIdAndUpdate).not.toHaveBeenCalled();
     });
   });
 

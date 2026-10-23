@@ -14,6 +14,7 @@ const { isAuthenticated } = require('../controllers/middlewares');
 // Validation & Rate Limiting
 const { validateTimesheetCreate, validateTimesheetUpdate } = require('../middleware/validators/timesheetValidator');
 const { timesheetLimiter } = require('../middleware/rateLimiter');
+const { enforceTimesheetPolicy } = require('../middleware/timesheetPolicy');
 
 /* GET home page with pagination */
 router.get('/', isAuthenticated, timesheetController.getTimesheets.bind(timesheetController));
@@ -27,6 +28,7 @@ router.post(
   isAuthenticated,
   timesheetLimiter,
   validateTimesheetUpdate,
+  enforceTimesheetPolicy,
   changelog.updateDocumentAndLogChanges,
   timesheetController.updateTimesheet.bind(timesheetController)
 );

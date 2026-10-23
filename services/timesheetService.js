@@ -1,6 +1,7 @@
 const Timesheet = require('../model/timesheet');
 const AppError = require('../utils/AppError');
 const { normalizeEmployeeCode } = require('../utils/timesheetListQuery');
+const { assertTimesheetPolicy } = require('./timesheetPolicy');
 
 /**
  * Timesheet 서비스 레이어
@@ -103,6 +104,7 @@ class TimesheetService {
    * @returns {Promise<Object>} - 생성된 Timesheet 문서
    */
   async createTimesheet(data) {
+    assertTimesheetPolicy({ existing: null, data });
     const timesheet = new Timesheet(data);
     return await timesheet.save();
   }
@@ -114,6 +116,11 @@ class TimesheetService {
    * @returns {Promise<Object>} - 수정된 Timesheet 문서
    */
   async updateTimesheet(id, data) {
+    const existing = await Timesheet.findById(id);
+    if (!existing) {
+      throw new AppError('Timesheet not found', 404);
+    }
+    assertTimesheetPolicy({ existing, data });
     const timesheet = await Timesheet.findByIdAndUpdate(id, data, {
       new: true,
       runValidators: true,
