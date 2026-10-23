@@ -9,7 +9,7 @@ function run(body) {
   const req = {
     params: { id: 'abc' },
     body,
-    accepts: () => true,
+    accepts: () => 'json',
     flash: jest.fn(),
   };
   const res = {
@@ -89,7 +89,7 @@ describe('enforceTimesheetPolicy', () => {
         hoursWorked: 8,
         timesheetDate: '2020-01-01',
       },
-      accepts: () => false,
+      accepts: () => 'html',
       flash: jest.fn(),
     };
     const res = {

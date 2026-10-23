@@ -9,7 +9,7 @@ async function enforceTimesheetPolicy(req, res, next) {
     return next();
   } catch (error) {
     if (error.statusCode !== 400) return next(error);
-    if (req.accepts('json')) {
+    if (req.accepts(['html', 'json']) === 'json') {
       return res.status(400).json({
         ok: false,
         errors: [{

@@ -132,7 +132,7 @@
               <% const currentDate = moment().tz("America/Chicago").format() %>
               <td data-label="Created At"><input class="input" type="date" name="entryDate"     value="<%- currentDate.split('T')[0] %>" readonly></td>
               <td data-label="Date"><input class="input" type="date" name="timesheetDate" id="timesheetDate" value="<%- currentDate.split('T')[0] %>"></td>
-              <td data-label="Hours Worked"><input class="input" type="number" name="hoursWorked" step="0.25" min="0.01" value="0"></td>
+              <td data-label="Hours Worked"><input class="input" type="number" name="hoursWorked" step="0.25" min="0.25" value="0"></td>
             </tr>
           </tbody>
         </table>

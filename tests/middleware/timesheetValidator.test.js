@@ -6,7 +6,7 @@ const {
 function run(chain, body, acceptsJson) {
   const req = {
     body: { ...body },
-    accepts: (type) => type === 'json' && acceptsJson,
+    accepts: () => (acceptsJson ? 'json' : 'html'),
     flash: jest.fn(),
   };
   const res = {
