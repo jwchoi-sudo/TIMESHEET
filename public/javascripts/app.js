@@ -340,9 +340,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         const ct = res.headers.get('content-type') || '';
-        if (!res.ok) throw new Error(`Save failed (${res.status})`);
         const data = ct.includes('application/json') ? await res.json() : { ok: true };
-        if (data.ok === false) throw new Error(data.error || 'Save failed');
+        if (!res.ok || data.ok === false) {
+          const msg = data.errors && data.errors[0] && data.errors[0].msg;
+          throw new Error(msg || data.message || `Save failed (${res.status})`);
+        }
 
         // accumulate to modal summary (use timesheetDate instead of entryDate)
         const payload = Object.fromEntries(new FormData(form).entries());
@@ -365,7 +367,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       } catch (err) {
         console.error(err);
-        alert('Save failed. Check server logs.');
+        alert(err.message || 'Save failed. Check server logs.');
       }
     });
 
