@@ -12,7 +12,7 @@ const changelog = require('../controllers/changelog');
 const { isAuthenticated } = require('../controllers/middlewares');
 
 // Validation & Rate Limiting
-const { validateTimesheet } = require('../middleware/validators/timesheetValidator');
+const { validateTimesheetCreate, validateTimesheetUpdate } = require('../middleware/validators/timesheetValidator');
 const { timesheetLimiter } = require('../middleware/rateLimiter');
 
 /* GET home page with pagination */
@@ -26,7 +26,7 @@ router.post(
   '/edit/:id',
   isAuthenticated,
   timesheetLimiter,
-  validateTimesheet,
+  validateTimesheetUpdate,
   changelog.updateDocumentAndLogChanges,
   timesheetController.updateTimesheet.bind(timesheetController)
 );
@@ -36,7 +36,7 @@ router.post(
   '/',
   isAuthenticated,
   timesheetLimiter,
-  validateTimesheet,
+  validateTimesheetCreate,
   timesheetController.createTimesheet.bind(timesheetController)
 );
 

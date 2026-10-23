@@ -32,14 +32,8 @@ const timesheetSchema = new mongoose.Schema({
     hoursWorked: {
       type: Number,
       required: true,
-      validate: {
-        validator: function(value) {
-          // Add your custom validation logic here
-          console.log(value);
-          return value !== 0;
-        },
-        message: 'hoursWorked cannot be below or equal to zero',
-      },
+      min: [0, 'Hours worked must be between 0 and 24'],
+      max: [24, 'Hours worked must be between 0 and 24'],
     },
     notes: String,
   },{
