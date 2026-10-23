@@ -131,4 +131,40 @@
       </p>
     </div>
   </div>
+
+  <div class="box">
+    <h2 class="title is-5">Zero entries</h2>
+    <div class="table-container">
+      <table class="table is-fullwidth is-striped is-hoverable">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Date</th>
+            <th>Client</th>
+            <th>Project</th>
+            <th>Activity</th>
+            <th>Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (typeof zeroEntries === 'undefined' || zeroEntries.length === 0) { %>
+          <tr>
+            <td colspan="6" class="has-text-centered">No zero entries this week</td>
+          </tr>
+          <% } else { %>
+            <% zeroEntries.forEach(function (row) { %>
+            <tr>
+              <td><%= row.employeeCode %></td>
+              <td><%= row.timesheetDate %></td>
+              <td><%= row.clientCode %></td>
+              <td><%= row.projectCode %></td>
+              <td><%= row.activityCode %></td>
+              <td><%= row.updatedAt %></td>
+            </tr>
+            <% }); %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>

@@ -107,6 +107,7 @@ class AdminService {
               $gte: weekStart,
               $lte: weekEnd,
             },
+            hoursWorked: { $ne: 0 },
           },
         },
         {
@@ -223,6 +224,17 @@ class AdminService {
       logger.error('Error getting weekly timesheet stats:', error);
       return [];
     }
+  }
+
+  async getZeroHourEntries(weekOffset = 0) {
+    const { weekStart, weekEnd } = this.getWeekDateRange(weekOffset);
+    return Timesheet.find({
+      hoursWorked: 0,
+      timesheetDate: { $gte: weekStart, $lte: weekEnd },
+    })
+      .sort({ employeeCode: 1, timesheetDate: 1 })
+      .select('employeeCode timesheetDate clientCode projectCode activityCode updatedAt')
+      .lean();
   }
   
   /**

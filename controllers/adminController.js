@@ -45,6 +45,19 @@ class AdminController {
     try {
       const weekOffset = parseInt(req.query.week || '0', 10);
       const weeklyStats = await adminService.getWeeklyTimesheetStats(weekOffset);
+      const zeroRows = await adminService.getZeroHourEntries(weekOffset);
+      const zeroEntries = zeroRows.map((row) => ({
+        employeeCode: row.employeeCode,
+        timesheetDate: row.timesheetDate
+          ? moment(row.timesheetDate).utc().format('YYYY-MM-DD')
+          : '',
+        clientCode: row.clientCode || '',
+        projectCode: row.projectCode || '',
+        activityCode: row.activityCode || '',
+        updatedAt: row.updatedAt
+          ? moment(row.updatedAt).tz('America/Chicago').format('YYYY-MM-DD HH:mm')
+          : '',
+      }));
       const weekInfo = adminService.getWeekDateRange(weekOffset);
       const weekDays = [];
       for (let i = 0; i < 7; i++) {
@@ -59,6 +72,7 @@ class AdminController {
       res.render('admin/monitoring', {
         markdown: false,
         weeklyStats,
+        zeroEntries,
         weekInfo,
         weekDays,
         currentWeekOffset: weekOffset,
