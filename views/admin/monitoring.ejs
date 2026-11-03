@@ -56,18 +56,27 @@
           background-color: #eff5fb;
           font-weight: 600;
         }
+        .monitoring-weekend-head {
+          color: #3c3489;
+        }
+        .tag.monitoring-weekend-hours,
+        .tag.monitoring-total-hours {
+          background-color: #eef2ff;
+          color: #3c3489;
+        }
       </style>
       <table class="table is-fullwidth is-striped is-hoverable">
         <thead>
           <tr>
             <th rowspan="2">Employee</th>
-            <th rowspan="2" class="has-text-centered">Week Total</th>
+            <th rowspan="2" class="has-text-centered">주간 관리시간</th>
+            <th rowspan="2" class="has-text-centered">주간 총시간</th>
             <th colspan="7" class="has-text-centered">Daily hours (Mon–Fri 8h target)</th>
           </tr>
           <tr>
             <% if (typeof weekDays !== 'undefined' && weekDays.length) { %>
-              <% weekDays.forEach(wd => { %>
-              <th class="has-text-centered" title="<%= wd.dateFull %>"><%= wd.dayOfWeek %> <small class="has-text-weight-normal">(<%= wd.date %>)</small></th>
+              <% weekDays.forEach(function (wd, idx) { %>
+              <th class="has-text-centered <%= (idx === 0 || idx === 6) ? 'monitoring-weekend-head' : '' %>" title="<%= wd.dateFull %>"><%= wd.dayOfWeek %> <small class="has-text-weight-normal">(<%= wd.date %>)</small></th>
               <% }); %>
             <% } else { %>
               <th class="has-text-centered">Sun</th>
@@ -83,7 +92,7 @@
         <tbody>
           <% if (typeof weeklyStats === 'undefined' || weeklyStats.length === 0) { %>
           <tr>
-            <td colspan="9" class="has-text-centered">No data available</td>
+            <td colspan="10" class="has-text-centered">No data available</td>
           </tr>
           <% } else { %>
             <% var lastRankKey = ''; %>
@@ -92,7 +101,7 @@
               <% var rankKey = stat.rank ? String(stat.rank) : 'none'; %>
               <% if (rankKey !== lastRankKey) { lastRankKey = rankKey; %>
               <tr class="monitoring-rank-group">
-                <td colspan="9"><%= stat.rank ? rankLabel(stat.rank) : 'Unassigned' %></td>
+                <td colspan="10"><%= stat.rank ? rankLabel(stat.rank) : 'Unassigned' %></td>
               </tr>
               <% } %>
             <tr class="<%= stat.isUnderPerforming ? 'has-background-danger-light' : '' %>">
@@ -105,12 +114,21 @@
                   <%= stat.weeklyHours > 0 ? stat.weeklyHours % 1 === 0 ? stat.weeklyHours : stat.weeklyHours.toFixed(1) : '0' %>
                 </span>
               </td>
+              <td class="has-text-centered">
+                <span class="tag monitoring-total-hours">
+                  <%= stat.totalHours > 0 ? stat.totalHours % 1 === 0 ? stat.totalHours : stat.totalHours.toFixed(1) : '0' %>
+                </span>
+              </td>
               <% stat.dailyDetails.forEach(day => { %>
               <td class="has-text-centered">
                 <% if (day.hours === 0) { %>
                   <span class="tag is-light">-</span>
+                <% } else if (day.isWeekend) { %>
+                  <span class="tag monitoring-weekend-hours">
+                    <%= day.hours % 1 === 0 ? day.hours : day.hours.toFixed(1) %>
+                  </span>
                 <% } else { %>
-                  <span class="tag <%= day.isWeekend ? 'is-light' : (day.isMet ? 'is-success' : 'is-warning') %>">
+                  <span class="tag <%= day.isMet ? 'is-success' : 'is-warning' %>">
                     <%= day.hours % 1 === 0 ? day.hours : day.hours.toFixed(1) %>
                   </span>
                 <% } %>
@@ -125,7 +143,9 @@
 
     <div class="content mt-4">
       <p class="is-size-7">
-        숫자 = 입력 시간 (월~금 8 이상 목표) &nbsp;|&nbsp;
+        주간 관리시간 = 월~금 합계 (40시간 목표) &nbsp;|&nbsp;
+        <span class="tag monitoring-total-hours">주간 총시간</span> = 토·일 포함 &nbsp;|&nbsp;
+        <span class="tag monitoring-weekend-hours">토·일</span> = 8시간·40시간 목표에 미포함 &nbsp;|&nbsp;
         <span class="tag is-light">-</span> = 미입력 &nbsp;|&nbsp;
         <span style="background-color: #ffeaea; padding: 2px 6px;">빨간 배경</span> = 주간 목표 미달성
       </p>

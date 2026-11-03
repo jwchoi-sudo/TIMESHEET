@@ -92,20 +92,35 @@ class AdminService {
   }
 
   /**
+   * 화면의 일~토 달력 날짜와 같은 UTC 자정 범위.
+   * 입력 날짜는 UTC 자정으로 저장되므로, 중부시간 주 경계로는 일요일이 빠진다.
+   */
+  getCalendarWeekRange(weekOffset = 0) {
+    const { weekStart } = this.getWeekDateRange(weekOffset);
+    const startDay = moment(weekStart).tz('America/Chicago').format('YYYY-MM-DD');
+    const endDay = moment(weekStart).tz('America/Chicago').add(6, 'days').format('YYYY-MM-DD');
+    return {
+      rangeStart: new Date(`${startDay}T00:00:00.000Z`),
+      rangeEnd: new Date(`${endDay}T23:59:59.999Z`),
+    };
+  }
+
+  /**
    * 주간 타임시트 통계 조회
    * @param {Number} weekOffset - 0: 이번 주, -1: 지난주
    * @returns {Promise<Array>} 직원별 주간 통계 배열
    */
   async getWeeklyTimesheetStats(weekOffset = 0) {
     try {
-      const { weekStart, weekEnd } = this.getWeekDateRange(weekOffset);
+      const { weekStart } = this.getWeekDateRange(weekOffset);
+      const { rangeStart, rangeEnd } = this.getCalendarWeekRange(weekOffset);
 
       const stats = await Timesheet.aggregate([
         {
           $match: {
             timesheetDate: {
-              $gte: weekStart,
-              $lte: weekEnd,
+              $gte: rangeStart,
+              $lte: rangeEnd,
             },
             hoursWorked: { $ne: 0 },
           },
@@ -118,6 +133,7 @@ class AdminService {
                 $dateToString: {
                   format: '%Y-%m-%d',
                   date: '$timesheetDate',
+                  timezone: 'UTC',
                 },
               },
             },
@@ -167,6 +183,7 @@ class AdminService {
             employeeName: emp.employeeName,
             rank: emp.rank || null,
             weeklyHours: 0,
+            totalHours: 0,
             workDays: 0,
             dailyDetails: fullWeekDays,
             isUnderPerforming: true,
@@ -195,6 +212,13 @@ class AdminService {
           });
         }
 
+        const roundHours = (value) => Math.round(value * 100) / 100;
+        const weeklyHours = roundHours(
+          fullWeekDays.filter((d) => !d.isWeekend).reduce((sum, d) => sum + d.hours, 0)
+        );
+        const totalHours = roundHours(
+          fullWeekDays.reduce((sum, d) => sum + d.hours, 0)
+        );
         // 월~금만 8시간 미달 여부로 미달성 판단 (토·일 제외)
         const weekdayUnder = fullWeekDays.some(
           (d, idx) => idx >= 1 && idx <= 5 && d.hours > 0 && d.hours < 8
@@ -203,10 +227,11 @@ class AdminService {
           employeeCode: stat._id,
           employeeName: emp.employeeName,
           rank: emp.rank || null,
-          weeklyHours: stat.weeklyHours,
+          weeklyHours,
+          totalHours,
           workDays: stat.workDays,
           dailyDetails: fullWeekDays,
-          isUnderPerforming: stat.weeklyHours < 40 || weekdayUnder,
+          isUnderPerforming: weeklyHours < 40 || weekdayUnder,
         };
       });
 
@@ -227,10 +252,10 @@ class AdminService {
   }
 
   async getZeroHourEntries(weekOffset = 0) {
-    const { weekStart, weekEnd } = this.getWeekDateRange(weekOffset);
+    const { rangeStart, rangeEnd } = this.getCalendarWeekRange(weekOffset);
     return Timesheet.find({
       hoursWorked: 0,
-      timesheetDate: { $gte: weekStart, $lte: weekEnd },
+      timesheetDate: { $gte: rangeStart, $lte: rangeEnd },
     })
       .sort({ employeeCode: 1, timesheetDate: 1 })
       .select('employeeCode timesheetDate clientCode projectCode activityCode updatedAt')

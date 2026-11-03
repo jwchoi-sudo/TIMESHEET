@@ -12,6 +12,7 @@ jest.mock('../../config/logger', () => ({
   warn: jest.fn(),
 }));
 
+const moment = require('moment-timezone');
 const Timesheet = require('../../model/timesheet');
 const Employee = require('../../model/employee');
 const adminService = require('../../services/adminService');
@@ -28,6 +29,38 @@ describe('zero hour monitoring', () => {
     await adminService.getWeeklyTimesheetStats(0);
 
     expect(Timesheet.aggregate.mock.calls[0][0][0].$match.hoursWorked).toEqual({ $ne: 0 });
+  });
+
+  it('shows weekend hours in the day cell and total, not in the 40h week total', async () => {
+    const sunday = moment().tz('America/Chicago').startOf('week');
+    const sundayKey = sunday.format('YYYY-MM-DD');
+    const mondayKey = sunday.clone().add(1, 'day').format('YYYY-MM-DD');
+    Timesheet.aggregate.mockResolvedValue([{
+      _id: 'AA',
+      weeklyHours: 14,
+      workDays: 2,
+      dailyDetails: [
+        { date: sundayKey, hours: 6, isMet: false },
+        { date: mondayKey, hours: 8, isMet: true },
+      ],
+    }]);
+    Employee.find.mockResolvedValue([
+      { employeeCode: 'AA', employeeName: 'Ann', rank: 1 },
+    ]);
+
+    const stats = await adminService.getWeeklyTimesheetStats(0);
+    const row = stats.find((item) => item.employeeCode === 'AA');
+
+    expect(row.dailyDetails[0]).toEqual(expect.objectContaining({
+      date: sundayKey,
+      hours: 6,
+      isWeekend: true,
+    }));
+    expect(row.weeklyHours).toBe(8);
+    expect(row.totalHours).toBe(14);
+    expect(row.isUnderPerforming).toBe(true);
+    const match = Timesheet.aggregate.mock.calls[0][0][0].$match.timesheetDate;
+    expect(match.$gte.toISOString()).toBe(`${sundayKey}T00:00:00.000Z`);
   });
 
   it('loads zero-hour rows for the selected week', async () => {
